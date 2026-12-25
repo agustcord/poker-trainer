@@ -128,4 +128,41 @@ for (const required of ['index.html', 'manifest.webmanifest', 'sw.js']) {
   }
 }
 
-console.log('PASS check-offline-assets: cero recursos externos en runtime; PWA (index.html, manifest.webmanifest, sw.js) presente');
+// K3 / K-C6: fuentes WOFF2 locales presentes, válidas y precacheadas en el Service Worker.
+const fontErrors = [];
+const fontsDir = join(DIST, 'fonts');
+const woff2Files =
+  existsSync(fontsDir) && statSync(fontsDir).isDirectory()
+    ? readdirSync(fontsDir).filter((name) => name.endsWith('.woff2')).sort()
+    : [];
+
+if (woff2Files.length < 7) {
+  fontErrors.push(`se esperaban >= 7 archivos .woff2 en dist/fonts/, hallados ${woff2Files.length}`);
+}
+
+const swContent = readFileSync(join(DIST, 'sw.js'), 'utf8');
+for (const name of woff2Files) {
+  const full = join(fontsDir, name);
+  const size = statSync(full).size;
+  if (size <= 1024) {
+    fontErrors.push(`dist/fonts/${name} demasiado chico (${size} bytes <= 1024)`);
+  }
+  const headerBuf = readFileSync(full);
+  const magic = headerBuf.subarray(0, 4).toString('latin1');
+  if (magic !== 'wOF2') {
+    fontErrors.push(`dist/fonts/${name} header inválido ("${magic}" != "wOF2")`);
+  }
+  if (!swContent.includes(`fonts/${name}`)) {
+    fontErrors.push(`dist/sw.js no precachea fonts/${name}`);
+  }
+}
+
+if (fontErrors.length > 0) {
+  console.error(`FAIL check-offline-assets: ${fontErrors.length} problema(s) de fuentes offline:`);
+  for (const e of fontErrors) console.error(`  ${e}`);
+  process.exit(1);
+}
+
+console.log(
+  `PASS check-offline-assets: cero recursos externos en runtime; PWA (index.html, manifest.webmanifest, sw.js) presente; ${woff2Files.length} WOFF2 locales válidos y precacheados en sw.js`,
+);

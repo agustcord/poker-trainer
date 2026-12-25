@@ -1,7 +1,8 @@
-// T8 (ani-devops) — Pipeline único de verificación del MVP (§5 T8 micro-paso 5, G20).
-// Ejecuta 8 pasos en orden estricto, aborta en el primer fallo y persiste el resultado en
-// benchmarks/verify-report.json. Verifica además el JSON de resultados de Playwright:
-// stats.skipped === 0, stats.unexpected === 0, stats.expected >= 7, stats.flaky === 0.
+// T8 (ani-devops) — Pipeline único de verificación del MVP (§5 T8 micro-paso 5, G20; R4 §4.3 K3).
+// Ejecuta 10 pasos en orden estricto, aborta en el primer fallo y persiste el resultado en
+// benchmarks/verify-report.json. Verifica además la sonda (probe-kicker.json: violations === 0 y
+// totalHands >= 10000) y el JSON de resultados de Playwright:
+// stats.skipped === 0, stats.unexpected === 0, stats.expected >= 10, stats.flaky === 0.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync, readdirSync, statSync } from 'node:fs';
@@ -12,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 const REPORT_PATH = join(ROOT, 'benchmarks', 'verify-report.json');
 const PLAYWRIGHT_RESULTS_PATH = join(ROOT, 'benchmarks', 'playwright-results.json');
+const PROBE_REPORT_PATH = join(ROOT, 'benchmarks', 'probe-kicker.json');
 const NPM = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const NPX = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 
@@ -19,6 +21,7 @@ const steps = [
   { name: 'typecheck', command: NPM, args: ['run', 'typecheck'] },
   { name: 'lint', command: NPM, args: ['run', 'lint'] },
   { name: 'content:validate', command: NPM, args: ['run', 'content:validate'] },
+  { name: 'game:validate', command: NPM, args: ['run', 'game:validate'] },
   {
     name: 'audit-rfi',
     command: NPX,
@@ -26,6 +29,7 @@ const steps = [
     args: ['tsx', `"${resolve(ROOT, 'scripts', 'audit-rfi.ts')}"`],
   },
   { name: 'test', command: NPM, args: ['test'] },
+  { name: 'game:probe', command: NPM, args: ['run', 'game:probe'] },
   { name: 'build', command: NPM, args: ['run', 'build'] },
   {
     name: 'check-offline-assets',
@@ -122,6 +126,23 @@ for (const step of steps) {
     console.error(`\nFAIL verify: paso "${step.name}" terminó con exit ${exitCode}`);
     process.exit(1);
   }
+  if (step.name === 'game:probe') {
+    try {
+      if (!existsSync(PROBE_REPORT_PATH)) throw new Error(`falta ${PROBE_REPORT_PATH}`);
+      const probe = JSON.parse(readFileSync(PROBE_REPORT_PATH, 'utf8'));
+      report.probeStats = { totalHands: probe.totalHands, violations: probe.violations };
+      if (probe.violations !== 0 || !(probe.totalHands >= 10000)) {
+        throw new Error(`sonda inválida: totalHands=${probe.totalHands}, violations=${probe.violations}`);
+      }
+    } catch (error) {
+      report.failedStep = 'game:probe-report';
+      writeReport(report);
+      console.error(
+        `\nFAIL verify: reporte de sonda inválido: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      process.exit(1);
+    }
+  }
 }
 
 const gtoHits = checkNoGtoLabel();
@@ -158,7 +179,7 @@ const flaky = stats.flaky ?? 0;
 report.playwrightStats = { expected, unexpected, skipped, flaky };
 report.browser = detectBrowser();
 
-if (skipped !== 0 || unexpected !== 0 || expected < 7 || flaky !== 0) {
+if (skipped !== 0 || unexpected !== 0 || expected < 10 || flaky !== 0) {
   report.failedStep = 'playwright-results-check';
   writeReport(report);
   console.error(
@@ -167,9 +188,16 @@ if (skipped !== 0 || unexpected !== 0 || expected < 7 || flaky !== 0) {
   process.exit(1);
 }
 
+if (report.steps.length !== 10) {
+  report.failedStep = 'steps-count-check';
+  writeReport(report);
+  console.error(`\nFAIL verify: se esperaban 10 pasos ejecutados y hubo ${report.steps.length}`);
+  process.exit(1);
+}
+
 report.passed = true;
 report.failedStep = null;
 writeReport(report);
 console.log(
-  `\nPASS verify: 8/8 pasos en verde | Playwright expected=${expected} unexpected=${unexpected} skipped=${skipped} flaky=${flaky} | navegador=${report.browser.name} ${report.browser.version ?? ''}`,
+  `\nPASS verify: 10/10 pasos en verde | Playwright expected=${expected} unexpected=${unexpected} skipped=${skipped} flaky=${flaky} | sonda totalHands=${report.probeStats?.totalHands} violations=${report.probeStats?.violations} | navegador=${report.browser.name} ${report.browser.version ?? ''}`,
 );
