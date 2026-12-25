@@ -586,3 +586,26 @@ yocto-queue v0.1.0 — MIT
 zod v3.24.1 — MIT
 
 Dataset RFI: lo2cin4/preflop-opening-ranges — licencia MIT (LICENSE vendorizado en src/content/vendor/LICENSE, SHA fijado en PROVENANCE.json).
+
+================================================================
+Kicker Poker Coach
+================================================================
+
+Origen: proyecto "tutor_poker" (prototipo "Kicker"), fuera de este repositorio.
+Autoría: generado por otro agente para el Capitán con OpenCodeDesign. El artefacto original no traía archivo de licencia ni repositorio Git.
+Adopción: el código y el diseño se adoptan con autorización explícita del Capitán. El original no se modifica; se conserva intacto como referencia.
+
+SHA-256 del artefacto de origen adoptado:
+  App.jsx    170530 B  cd4b952640c08d15be2f6b769cd31a488921e226c6be21bd02f16a736250a6e8
+  DESIGN.md    7092 B  0f02645ec8aec16b58fc21b3f122795e12412151c42cf789636da284c755e99b
+
+Alcance de la adopción: pantallas Jugar/Revisar/Progreso/Aprender, mesa de 4 asientos, coach de
+mesa con veredicto por decisión, personajes (Nora, Viktor, Máximo), lecciones con quiz y estética.
+El motor de juego del artefacto de origen (evaluador propio, equidad y mazo con Math.random) NO se
+adopta: se reemplaza por el motor determinista y sembrado de este repositorio.
+Ver NOTICE-kicker.md para el detalle.
+
+Tipografías incorporadas localmente (WOFF2, subset latin, sin CDN en runtime):
+  Fraunces (pesos 500, 600, 700) — SIL Open Font License 1.1 — texto en public/fonts/OFL-Fraunces.txt
+  DM Sans  (pesos 400, 500, 600, 700) — SIL Open Font License 1.1 — texto en public/fonts/OFL-DMSans.txt
+
