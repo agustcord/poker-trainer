@@ -148,7 +148,7 @@ async function main(): Promise<void> {
         'Criterio desktopPass: p95 postflop < 200 ms (10 flop + 5 turn + 5 river) y maxFrameGapMs < 100 ms. ' +
         `p95 postflop=${spike.p95PostflopMs.toFixed(2)} ms, p95 global=${spike.p95Ms.toFixed(2)} ms, maxFrameGapMs=${spike.maxFrameGapMs.toFixed(2)} ms, preflopMcMeanMs=${spike.preflopMcMeanMs.toFixed(2)} ms. ` +
         'Por contrato R2 (plan §7.2) equityMode queda fijado en "precomputed" por seguridad para producción (snapshot de build para los 408 spots); workerModeApprovedDesktop indica solo si el Worker quedó aprobado en desktop para uso opcional de recálculo en vivo. ' +
-        'Android pendiente de medición real por el Capitán según SPIKE_RUNBOOK.md (no bloquea T2).',
+        'Android pendiente de medición real en dispositivo físico (no bloquea T2).',
     };
     writeFileSync(path.join(BENCH_DIR, 'circuit-breaker.json'), JSON.stringify(circuitBreaker, null, 2) + '\n', 'utf8');
 

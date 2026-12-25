@@ -22,7 +22,7 @@ const steps = [
   {
     name: 'audit-rfi',
     command: NPX,
-    // Ruta absoluta entre comillas: ROOT contiene espacios ("Jonatan Agustín").
+    // Ruta absoluta entre comillas: ROOT puede contener espacios.
     args: ['tsx', `"${resolve(ROOT, 'scripts', 'audit-rfi.ts')}"`],
   },
   { name: 'test', command: NPM, args: ['test'] },
