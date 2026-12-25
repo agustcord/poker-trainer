@@ -10,3 +10,8 @@ test-results/
 benchmarks/playwright-results.json
 *.log
 .DS_Store
+
+# Notas internas de benchmarking (rutas locales)
+SPIKE_RUNBOOK.md
+benchmarks/circuit-breaker.json
+benchmarks/verify-report.json
