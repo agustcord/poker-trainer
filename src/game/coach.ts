@@ -234,80 +234,83 @@ export function evaluateDecision(
     takenLabel = g.street === 'preflop' || toCall > 0 ? `Subí a ${fmt(amount)}` : `Aposté ${fmt(amount)}`;
   }
   let verdict: Verdict = 'ajuste';
-  let title = 'Jugada distinta a la sugerida';
-  let text = '';
+  let title = 'Jugada distinta, sin pérdida clara';
+  let text = `Tu mano tiene ${eq}% de probabilidad de ganar y tu jugada difiere de la sugerida, pero no regala fichas de forma clara.`;
   let leak: LeakKey | null = null;
-  const coachLine = `El coach recomendaba: ${advice.label}`;
+  const coachLine = `Mejor opción: ${advice.label}`;
   const rec = advice.action;
 
   if (takenShort === rec) {
     verdict = 'acierto';
     if (rec === 'raise') {
-      title = g.street === 'preflop' || toCall > 0 ? 'Subida por valor' : 'Apuesta por valor';
-      text = `Tu equidad estimada (${eq}%) respalda ${takenLabel.toLowerCase()}. Cobras valor a manos peores y a proyectos.`;
+      title = g.street === 'preflop' || toCall > 0 ? 'Bien: subiste con mano fuerte' : 'Bien: apostaste para cobrar';
       if (advice.sizing && Math.abs(amount - advice.sizing) / Math.max(1, advice.sizing) > 0.4) {
-        text += ' El tamaño es distinto al sugerido, pero la intención es correcta.';
+        text = `Tu mano tiene ${eq}% de probabilidad de ganar y tu jugada cobra a manos peores. Apostaste un monto distinto al sugerido, pero la idea es buena.`;
+      } else {
+        text = `Tu mano tiene ${eq}% de probabilidad de ganar, un buen respaldo. Cobrás fichas a manos peores y apurás a los proyectos.`;
       }
     } else if (rec === 'call') {
-      title = advice.allInCall ? 'All-in rentable' : 'Pot odds a favor';
-      text = `Equidad estimada ${eq}% frente a un precio del bote del ${po}%: pagar era rentable a largo plazo.`;
+      title = advice.allInCall ? 'Bien: pagaste todo con ventaja' : 'Bien: pagaste con buen precio';
+      text = `Tu mano tiene ${eq}% de chances de ganar y seguir te pedía al menos ${po}%. Como supera ese precio, pagar gana fichas a la larga.`;
     } else if (rec === 'check') {
-      title = g.street === 'preflop' && toCall === 0 ? 'Check gratis' : 'Control correcto';
+      title = g.street === 'preflop' && toCall === 0 ? 'Bien: viste la mesa gratis' : 'Bien: cuidaste el bote';
       text =
         toCall === 0 && g.street === 'preflop'
-          ? `Nadie subió en tu ciega grande: ver el flop gratis con ${eq}% de equidad es lo prudente.`
-          : `Con ${eq}% de equidad y sin apuesta previa, controlar el bote era la opción más rentable.`;
+          ? `Nadie subió en tu ciega y tu mano tiene ${eq}% de probabilidad de ganar. Pasar sin poner fichas era lo correcto.`
+          : `Con ${eq}% de probabilidad de ganar y sin apuesta rival, pasar evita agrandar el bote con mano modesta.`;
     } else {
-      title = 'Fold correcto';
-      text = `Tu equidad estimada (${eq}%) estaba por debajo del precio del bote (${po}%). Retirarte ahorra fichas.`;
+      title = 'Bien: te retiraste a tiempo';
+      text = `Tu probabilidad de ganar (${eq}%) era menor que el ${po}% que pedía el precio del bote. Retirarte ahorra fichas.`;
     }
   } else if (rec === 'check' && takenShort === 'raise') {
     if (eq < 36 && g.street !== 'preflop') {
       verdict = 'error';
       leak = 'Farol sin plan';
-      title = 'Farol sin plan';
-      text = `Tu equidad estimada era de ${eq}%: ${takenLabel.toLowerCase()} no tiene respaldo de valor ni un proyecto lo bastante fuerte. El coach recomendaba pasar.`;
+      title = 'Apostaste fuerte sin mano para bancarlo';
+      text = `Tu mano solo tiene ${eq}% de probabilidad de ganar y no respalda una apuesta tan grande. Pasar controlaba el bote sin arriesgar de más.`;
     } else {
       verdict = 'ajuste';
-      title = 'Apuesta distinta a la sugerida';
-      text = `El coach prefería pasar y controlar el bote, pero tu apuesta es una desviación defendible si tienes un plan para las próximas calles. ${coachLine}.`;
+      title = 'Jugada discutible, no grave';
+      text = `Tu mano tiene ${eq}% de probabilidad de ganar: pasar era más seguro, pero apostar se defiende si tenés un plan claro para las próximas rondas.`;
     }
   } else if (rec === 'check' && takenShort === 'fold') {
     verdict = 'error';
     leak = 'Fold de más';
-    title = 'Regalaste la mano';
-    text = 'No había apuesta que igualar: pasar era gratis. Retirarse aquí entrega tu equity sin pelear el bote.';
+    title = 'Te fuiste cuando pasar era gratis';
+    text = `Nadie te pidió fichas para seguir y pasar no costaba nada. Al retirarte con ${eq}% de probabilidad de ganar regalaste tu chance de pelear el bote.`;
   } else if (rec === 'fold' && (takenShort === 'call' || takenShort === 'raise')) {
     verdict = 'error';
     leak = takenShort === 'call' ? 'Pot odds' : 'Farol sin plan';
-    title = takenShort === 'call' ? 'Call sin pot odds' : 'Subida sin respaldo';
-    text = `Tu equidad estimada (${eq}%) no alcanzaba el precio del bote (${po}%). ${takenShort === 'call' ? 'Pagar' : 'Subir'} pierde fichas a largo plazo: el coach recomendaba retirarse.`;
+    title = takenShort === 'call' ? 'Pagaste caro para tus chances' : 'Subiste sin mano para bancarlo';
+    text =
+      takenShort === 'call'
+        ? `Tu mano tiene ${eq}% de probabilidad de ganar y seguir te pedía al menos ${po}%. Igualar con precio desfavorable pierde fichas a la larga.`
+        : `Tu mano tiene ${eq}% de probabilidad de ganar y el precio pedía ${po}%. Subir aquí arriesga mucho sin respaldo suficiente.`;
   } else if (rec === 'call' && takenShort === 'fold') {
     verdict = 'error';
     leak = 'Fold de más';
-    title = 'Fold demasiado conservador';
-    text = `Tenías ${eq}% de equidad frente a un precio del bote del ${po}%: igualar era rentable. ${coachLine}.`;
+    title = 'Te fuiste cuando podías seguir barato';
+    text = `Tu mano tiene ${eq}% de chances de ganar y seguir te pedía al menos ${po}%. Como superabas ese precio, retirarte regaló valor.`;
   } else if (rec === 'call' && takenShort === 'raise') {
     verdict = 'ajuste';
-    title = 'Subida agresiva';
-    text = `Tu equidad (${eq}%) da para igualar, pero no llega al umbral de valor para subir. No es un error grave; evita inflar el bote con manos medias. ${coachLine}.`;
+    title = 'Subida agresiva, no grave';
+    text = `Tu ${eq}% de probabilidad de ganar alcanzaba para igualar el precio de ${po}%, pero no para subir por valor. Inflar el bote con mano media arriesga de más.`;
   } else if (rec === 'raise' && takenShort === 'check') {
     verdict = 'error';
     leak = 'Valor perdido';
-    title = 'Valor perdido';
-    text = `Con ${eq}% de equidad tenías una apuesta por valor. Pasar regala una calle para cobrar: ${coachLine.toLowerCase()}.`;
+    title = 'Dejaste de cobrar con buena mano';
+    text = `Con ${eq}% de probabilidad de ganar tu mano estaba por delante y podía cobrar. Pasar dejó sobre la mesa las fichas que manos peores te habrían pagado.`;
   } else if (rec === 'raise' && takenShort === 'call') {
     verdict = 'ajuste';
-    title = 'Igualaste en vez de subir';
-    text = `Igualar no es un error grave, pero tu equidad (${eq}%) daba para subir por valor. ${coachLine}.`;
+    title = 'Pagaste, pero podías cobrar más';
+    text = `Igualar es aceptable con ${eq}% de probabilidad de ganar, pero tu mano daba para subir y cobrar más a manos peores. No es un error grave.`;
   } else if (rec === 'raise' && takenShort === 'fold') {
     verdict = 'error';
     leak = 'Fold de más';
-    title = 'Fold de más';
-    text = `Tenías ${eq}% de equidad: el coach recomendaba ${advice.label.toLowerCase()}. Retirarse con una mano fuerte regala el bote.`;
+    title = 'Te fuiste con una mano fuerte';
+    text = `Tu probabilidad de ganar (${eq}%) daba para apostar o subir y cobrar valor. Al retirarte entregaste un bote que podías pelear con ventaja.`;
   } else {
     verdict = 'ajuste';
-    text = `${coachLine}. La jugada es distinta, pero no hay una pérdida clara de equity en este spot.`;
   }
   return {
     verdict,

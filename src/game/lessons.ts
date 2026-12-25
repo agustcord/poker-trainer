@@ -1,6 +1,6 @@
-// Lecciones del lector único: las 5 lecciones de Kicker (textos aprobados, copiados verbatim de
-// `App.jsx` L850–946) y las 12 lecciones de `R` (`curriculum.json` + `TITLE_COPY`) en el mismo
-// formato: id, título, idea clave, ejemplo, error típico y quiz de 3 opciones con 1 correcta.
+// Lecciones del lector único reescritas para enseñar sin jerga: una idea por lección,
+// pasos breves que empiezan con verbo, ejemplo autocontenido con cuentas exactas y quiz situacional.
+// Las 12 lecciones de `R` conservan `id` y `title` de `TITLE_COPY` por contrato de persistencia y tests.
 
 import { TITLE_COPY } from '../content/copy/rules.es';
 
@@ -9,6 +9,24 @@ export interface LessonQuiz {
   options: [string, string, string];
   answer: 0 | 1 | 2;
   explain: string;
+}
+
+/** Datos estructurados del ejemplo para que la UI dibuje las cartas y la cuenta real. */
+export interface LessonExampleSetup {
+  /** Códigos de carta del motor (`cardCode`): rango `2..9,T,J,Q,K,A` + palo `s,h,d,c`. */
+  hole: [string, string];
+  /** Códigos de carta comunes (largo 0, 3, 4 o 5), sin repetirse entre mano y mesa. */
+  board?: string[];
+  /** Fichas que ya hay en el bote antes de tu decisión (incluye la apuesta rival a igualar). */
+  pot: number;
+  /** Fichas adicionales que tenés que poner para seguir (0 si nadie te apuesta). */
+  toCall: number;
+  /** Probabilidad de ganar aproximada del ejemplo, en %, si se menciona en el texto. */
+  winPct?: number;
+  /** Precio mínimo en % (aprox. `round(toCall / (pot + toCall) * 100)`), si `toCall > 0`. */
+  neededPct?: number;
+  /** Etiqueta corta y llana del punto que enseña el ejemplo. */
+  teachLabel: string;
 }
 
 export interface Lesson {
@@ -23,6 +41,7 @@ export interface Lesson {
   example: string;
   mistake: string;
   quiz: LessonQuiz;
+  exampleSetup?: LessonExampleSetup;
 }
 
 export const KICKER_LESSONS: readonly Lesson[] = [
@@ -30,115 +49,170 @@ export const KICKER_LESSONS: readonly Lesson[] = [
     id: 'pot-odds',
     source: 'kicker',
     tag: 'Fundamento',
-    title: 'Pot odds sin calculadora',
-    minutes: 4,
-    summary: 'El precio del bote te dice qué porcentaje de las veces tenés que ganar para que pagar sea rentable.',
-    idea: 'Si tu equidad estimada es mayor que el precio del bote, igualar gana dinero a largo plazo. Si es menor, pierde.',
+    title: 'El precio del bote',
+    minutes: 3,
+    summary: 'Sabés enseguida si te conviene igualar una apuesta o retirarte sin hacer cuentas largas.',
+    idea: 'Compará tu probabilidad de ganar con la parte del bote final que tenés que poner vos: si es mayor, igualá.',
     steps: [
-      'Mirá cuánto tenés que pagar para seguir (toCall).',
-      'Sumá ese pago al bote que ya hay: ese es el bote final si igualás.',
-      'Dividí tu pago por el bote final: ese porcentaje es el precio del bote.',
-      'Compará ese número con tu equidad estimada. Si tu equity es mayor, la call es rentable.',
+      'Mirá cuántas fichas te piden para igualar y cuántas hay en el bote.',
+      'Sumá tu pago al bote actual para saber cuál será el bote final.',
+      'Dividí tu pago por el bote final y pasalo a porcentaje: es el precio del bote.',
+      'Compará ese porcentaje con tu probabilidad de ganar para decidir si igualás.',
     ],
-    example: 'Bote de 120, el rival apuesta 40. Si igualás, el bote final es 200 y ponés 40: 40 ÷ 200 = 20%. Necesitás ganar más del 20% de las veces.',
-    mistake: 'Pagar solo porque “tenés una sensación” o porque “ya pusiste mucho”. Lo invertido antes ya no es tuyo: mirá solo el precio de ahora.',
+    example:
+      'Hay 150 fichas en el bote y te piden 50 para igualar. El bote final sería 200 y ponés 50: necesitás 25% y tu proyecto tiene 35% de chances de ganar, así que igualás.',
+    mistake:
+      'Es fácil igualar porque «ya pusiste mucho», pero esas fichas ya son del bote. Te cuesta plata perseguir manos que no llegan al precio.',
     quiz: {
-      question: 'El bote era de 120 y tu rival apuesta 40. Si igualás, el bote final será 200. ¿Qué equity mínima necesitás para que la call sea rentable?',
-      options: ['15%', '20%', '33%'],
+      question:
+        'Hay 200 fichas en el bote y te piden 50 para igualar. Tu mano tiene 15% de probabilidad de ganar. ¿Qué hacés acá?',
+      options: ['Igualar los 50 que piden', 'Retirarte y no poner más', 'Subir la apuesta a 200'],
       answer: 1,
-      explain: '40 ÷ 200 = 20%. Con más de 20% de equidad estimada, igualar es rentable a largo plazo.',
+      explain:
+        'Necesitás al menos 20% (50 sobre un bote final de 250) y tenés 15%: igualar pierde fichas a la larga. La barra la llama equidad; es tu probabilidad de ganar estimada.',
+    },
+    exampleSetup: {
+      hole: ['As', '5s'],
+      board: ['Ks', '9s', '2d'],
+      pot: 150,
+      toCall: 50,
+      winPct: 35,
+      neededPct: 25,
+      teachLabel: '25% de precio: igualar conviene',
     },
   },
   {
     id: 'posicion',
     source: 'kicker',
-    tag: 'Mesa',
+    tag: 'Fundamento',
     title: 'El botón manda',
-    minutes: 3,
-    summary: 'Actuar último después del flop te da información antes de decidir. La posición vale tanto como las cartas.',
-    idea: 'El botón habla último en cada calle posterior al flop: ves qué hacen los demás antes de elegir.',
+    minutes: 2,
+    summary: 'Elegís mejores manos y controlás el bote cuando hablás después que tus rivales.',
+    idea: 'En el botón hablás último después de las tres cartas comunes: mirá qué hacen todos antes de decidir.',
     steps: [
-      'Ubicá el botón (D) en la mesa: marca al dealer y define las posiciones.',
-      'Después del flop, el primer asiento a la izquierda del botón actúa primero; el botón actúa último.',
-      'Con posición podés controlar el tamaño del bote y elegir si apostar por valor o pasar.',
-      'Fuera de posición, sé más selectivo: las manos medias pierden valor cuando hablás primero.',
+      'Buscá la ficha D en la mesa: ese asiento es el botón y actúa último.',
+      'Mirá cuántos rivales quedaron y qué hicieron antes de tu turno.',
+      'Jugá más manos desde el botón y sé más exigente si actuás primero.',
     ],
-    example: 'Desde el botón ves que el rival pasa en el river. Con top pair, apostás por valor con más confianza que si tuvieras que hablar primero.',
-    mistake: 'Jugar la misma gama de manos desde cualquier asiento. El mismo A♠8♠ vale mucho más en el botón que en UTG.',
+    example:
+      'Con A♠ 8♠ en el botón y 100 fichas en el bote, ves que dos rivales pasan tras las tres cartas comunes. Actuás último y tenés información: podés apostar 50 o pasar sin arriesgar.',
+    mistake:
+      'Es fácil jugar las mismas manos desde cualquier asiento, pero hablar primero con manos medias te obliga a adivinar y pierde fichas.',
     quiz: {
-      question: '¿Qué asiento actúa último después del flop?',
-      options: ['La ciega grande', 'El botón (dealer)', 'UTG, a la izquierda de la ciega grande'],
+      question:
+        'Tenés A♠ 8♠ y hablás primero después de las tres cartas comunes, con 100 en el bote. No sabés qué harán los dos rivales que faltan. ¿Qué hacés acá?',
+      options: ['Apostar 80 de entrada', 'Pasar y ver qué hacen', 'Apostar todo de golpe'],
       answer: 1,
-      explain: 'El botón es el último en hablar en flop, turn y river. Por eso la posición es una ventaja.',
+      explain:
+        'Pasar te deja ver qué hacen los dos rivales sin poner fichas y cuida el bote con una pareja media. Apostar fuerte a ciegas arriesga más de lo necesario.',
+    },
+    exampleSetup: {
+      hole: ['As', '8s'],
+      board: ['Kd', '8c', '3h'],
+      pot: 100,
+      toCall: 0,
+      teachLabel: 'Actuar último te da información',
     },
   },
   {
     id: 'valor',
     source: 'kicker',
     tag: 'Apuestas',
-    title: 'Apuestas por valor',
-    minutes: 4,
-    summary: 'Cuando tu mano gana a manos peores que te pagarían, apostar es cómo cobrás. Pasar regala esa oportunidad.',
-    idea: 'Apostá por valor con manos fuertes, normalmente entre 1/2 y 3/4 del bote. Si te pagan con peores, ganás; si se retiran, te llevás el bote.',
+    title: 'Apostar para cobrar',
+    minutes: 3,
+    summary: 'Cobrás más fichas cuando tu mano es buena y dejás de regalar rondas gratis.',
+    idea: 'Si manos peores que la tuya te pueden igualar, apostá entre la mitad y tres cuartas partes del bote.',
     steps: [
-      'Preguntate: ¿qué manos peores me pagarían esta apuesta?',
-      'Si hay varias, apostá por valor con un tamaño de mitad a tres cuartos del bote.',
-      'En el river, con top pair o mejor, no regales el check: cobrá.',
-      'Si el board es muy coordinado y el rival representa una mano mayor, ajustá y controlá.',
+      'Mirá tu mano y pensá qué manos más débiles te igualarían una apuesta.',
+      'Apostá entre la mitad y tres cuartos del bote si hay varias manos peores.',
+      'Pasá para cuidar el bote si tu mano es media y el bote ya es grande.',
     ],
-    example: 'Tenés A♠Q♠ en un board A♦8♠3♠. Parejas de ases peores, Ocho-Tres y proyectos de color pagan una apuesta de 1/2 bote. Apostar cobra.',
-    mistake: 'Pasar el river con top pair cuando nadie apostó. Ese check deja de cobrar a todas las manos peores que habrían pagado.',
+    example:
+      'Tenés A♠ Q♠ y en la mesa hay A♦ 8♣ 3♥, con 100 fichas en el bote y nadie apostó. Apostás 60 porque ases más débiles te igualan, y cobrás esas fichas extra si te pagan.',
+    mistake:
+      'Es fácil pasar en la última carta por miedo a perder, pero regalás las fichas que manos peores te habrían pagado.',
     quiz: {
-      question: 'Tenés top pair en el river y nadie apostó antes. ¿Qué suele ser más rentable?',
-      options: ['Pasar siempre para no arriesgar', 'Apostar por valor, por ejemplo 1/2 a 3/4 bote', 'Retirarte'],
-      answer: 1,
-      explain: 'Si manos peores te pagan, la apuesta gana dinero a largo plazo. Pasar con una mano fuerte desperdicia valor.',
+      question:
+        'En la última carta común tenés un rey de par alto y hay 120 fichas en el bote. El rival viene igualando con parejas más débiles y nadie apostó. ¿Qué hacés acá?',
+      options: ['Apostar 70 por valor', 'Pasar para no arriesgar', 'Apostar 10 muy chico'],
+      answer: 0,
+      explain:
+        'Apostar 70 cobra a las parejas menores que te igualan. Pasar regala esas fichas y apostar 10 apenas suma al bote.',
+    },
+    exampleSetup: {
+      hole: ['As', 'Qs'],
+      board: ['Ad', '8c', '3h'],
+      pot: 100,
+      toCall: 0,
+      teachLabel: 'Apostar para cobrar a manos peores',
     },
   },
   {
     id: 'farol',
     source: 'kicker',
-    tag: 'Agresión',
-    title: 'Faroles con equity',
-    minutes: 5,
-    summary: 'Un buen semi-farol tiene proyectos: puede ganar si te pagan y también si se retiran. El aire sin plan solo quema fichas.',
-    idea: 'Farolear funciona mejor con equity de respaldo (proyectos de color o escalera) y en boards donde el rival muestra debilidad.',
+    tag: 'Apuestas',
+    title: 'Faroles con respaldo',
+    minutes: 3,
+    summary: 'Elegís bien cuándo apostar con mano débil para no quemar fichas contra quien no se retira.',
+    idea: 'Farolear funciona mejor si tu mano puede mejorar y el bote tiene pocos rivales que ya mostraron fuerza.',
     steps: [
-      'Elegí manos con 6 o más outs: proyectos de color abiertos o escaleras.',
-      'Contá la historia: si apostaste en flop y el board cambia, tu apuesta de turn debe tener sentido.',
-      'Evitá farolear en botes multiway: con más rivales, alguien suele tener una mano hecha.',
-      'Si te vuelven a subir, evaluá pot odds y retirate si tu proyecto no alcanza.',
+      'Contá cuántas cartas del mazo te dejarían una mano fuerte.',
+      'Mirá cuántos rivales siguen: contra menos gente es más fácil que se retiren.',
+      'Apostá solo si la historia de tus apuestas es creíble para el rival.',
+      'Retirate sin dudar si te suben y tu proyecto no tiene buen precio.',
     ],
-    example: 'En Q♣10♠4♥ tenés K♦J♦: proyecto abierto de escalera y dos overcards. Apostar como semi-farol puede ganar el bote ahora o mejorar después.',
-    mistake: 'Apostar el river con 7-2 sin proyecto “para representar”. Sin equity de respaldo, dependés solo de que el rival se retire.',
+    example:
+      'Tenés K♦ J♦ y en la mesa hay Q♣ 10♠ 4♥, con 100 fichas en el bote. Apostás 60: ganás el bote si el rival se retira y aún tenés cerca de 32% de completar escalera si te iguala.',
+    mistake:
+      'Es fácil apostar fuerte con mano débil contra tres rivales, pero alguien suele tener buena mano y te cuesta las fichas de más.',
     quiz: {
-      question: '¿Cuál es el mejor candidato para un semi-farol?',
-      options: ['7-2 sin proyecto en un board seco', 'Un proyecto de color con dos overcards', 'Una pareja baja sin posibilidad de mejorar'],
-      answer: 1,
-      explain: 'El semi-farol combina dos formas de ganar: que el rival se retire o que completes tu proyecto.',
+      question:
+        'Hay 90 fichas en el bote tras las tres cartas comunes y quedan dos rivales que te pagan seguido. Tenés 7♣ 2♦ sin proyecto. ¿Qué hacés acá?',
+      options: ['Apostar 90 de farol puro', 'Apostar todo para asustar', 'Pasar y cuidar tus fichas'],
+      answer: 2,
+      explain:
+        'Con 7♣ 2♦ sin proyecto solo ganás si todos se retiran, y dos rivales rara vez lo hacen juntos. Pasar evita perder más fichas en un bote difícil.',
+    },
+    exampleSetup: {
+      hole: ['Kd', 'Jd'],
+      board: ['Qc', 'Ts', '4h'],
+      pot: 100,
+      toCall: 0,
+      teachLabel: 'Farol con proyecto: dos formas de ganar',
     },
   },
   {
     id: 'tamano',
     source: 'kicker',
-    tag: 'Sizing',
+    tag: 'Apuestas',
     title: 'Cuánto apostar',
-    minutes: 3,
-    summary: 'El tamaño de tu apuesta cambia lo que el rival debe pagar y lo que representa tu mano. Ni mínimo tímido ni overbet sin motivo.',
-    idea: 'Por valor, usá 1/2 a 3/4 del bote. En boards mojados con proyectos, acercate a 3/4 para cobrar caro. Las apuestas mínimas regalan precio.',
+    minutes: 2,
+    summary: 'Elegís apuestas que cobran valor a manos peores sin regalar precio barato a los proyectos.',
+    idea: 'Por valor apostá entre la mitad y tres cuartos del bote, y acercate a tres cuartos si hay proyectos.',
     steps: [
-      'Calculá el bote que habrá después de tu apuesta para elegir el porcentaje.',
-      'Apostá al menos la ciega grande si es una apuesta nueva.',
-      'Con proyectos rivales, subí el tamaño hacia 3/4 del bote.',
-      'Si tu mano es media y el bote ya es grande, controlá con check en vez de inflarlo.',
+      'Calculá cuántas fichas hay en el bote antes de apostar.',
+      'Apostá la mitad del bote como base cuando quieras cobrar valor.',
+      'Acercate a tres cuartos del bote si la mesa tiene proyectos de color o escalera.',
+      'Evitá apuestas mínimas: casi cualquier proyecto puede igualarlas barato.',
     ],
-    example: 'Bote de 100 en el flop. Una apuesta de 50 a 75 es estándar: le da al rival un precio incómodo para proyectos y cobra a peores manos.',
-    mistake: 'Apostar 10 en un bote de 100. Es barato para cualquier proyecto y no cobra valor real a las manos peores.',
+    example:
+      'Hay 100 fichas en el bote y tenés K♠ Q♠ sobre K♥ 9♣ 4♦. Apostás 50: cobrás a manos peores y al rival le cuesta 50 entrar en un bote final de 200 (25%) para sus proyectos.',
+    mistake:
+      'Es tentador apostar 10 en un bote de 100 para no arriesgar, pero le regalás precio a los proyectos para que te ganen después.',
     quiz: {
-      question: 'Bote de 100 en el flop, querés apostar por valor. ¿Qué tamaño es el más estándar?',
-      options: ['10 (10% del bote)', '55 (55% del bote)', '150 (150% del bote)'],
+      question:
+        'En la mesa hay 9♥ 7♥ 2♣ (muchos proyectos de corazón) y un bote de 120 fichas. Tenés una pareja alta de ases y nadie apostó. ¿Qué hacés acá?',
+      options: ['Apostar 15 muy barato', 'Apostar 85 por valor', 'Apostar 240 de golpe'],
       answer: 1,
-      explain: 'Entre 1/2 y 3/4 del bote es el rango habitual para valor: cobra a peores manos sin arriesgar de más.',
+      explain:
+        'Apostar 85 (cerca de tres cuartos de 120) encarece los proyectos de corazón y cobra a peores manos. Apostar 15 les deja mejorar casi gratis.',
+    },
+    exampleSetup: {
+      hole: ['Ks', 'Qs'],
+      board: ['Kh', '9c', '4d'],
+      pot: 100,
+      toCall: 0,
+      teachLabel: 'Apostar la mitad del bote por valor',
     },
   },
 ];
@@ -147,277 +221,418 @@ export const CURRICULUM_LESSONS: readonly Lesson[] = [
   {
     id: 'u1-l1-manos-y-posicion',
     source: 'poker-trainer',
-    tag: 'Preflop',
+    tag: 'Manos iniciales',
     title: TITLE_COPY.title_lesson_u1_l1,
-    minutes: 4,
-    summary: 'La misma mano vale distinto según el asiento: desde las primeras posiciones abrís solo manos fuertes; desde el botón, más manos.',
-    idea: 'Posición y fuerza de la mano van juntas: en UTG y HJ el rango de apertura es cerrado; en CO, BTN y SB se abre con más manos jugables.',
+    minutes: 3,
+    summary: 'Elegís qué manos jugar según tu asiento para evitar entrar con desventaja.',
+    idea: 'Cuanto antes actués en el reparto, más fuerte debe ser tu mano inicial para jugarla.',
     steps: [
-      'Mirá tu asiento antes de mirar las cartas: define cuántas manos podés abrir.',
-      'Con manos premium (parejas altas, ases y reyes con kicker fuerte) abrí siempre.',
-      'Con manos jugables de posición (conectores, ases suited) abrí desde CO, BTN o SB.',
-      'Con manos de descarte (kickers bajos desconectados) te retirás sin dudar.',
+      'Ubicá tu asiento respecto al botón antes de mirar tus dos cartas.',
+      'Elegí solo parejas altas y ases fuertes si sos de los primeros en hablar.',
+      'Sumá manos del mismo palo o conectadas cuando te acerqués al botón.',
+      'Retirate rápido con dos cartas bajas y desconectadas de distinto palo.',
     ],
-    example: 'Con A♠Q♠ desde el botón abrís por valor; con 7♦2♣ desde UTG te retirás: la mano no aguanta una subida.',
-    mistake: 'Abrir la misma gama de manos desde cualquier asiento: las manos medias fuera de posición pierden valor después del flop.',
+    example:
+      'Tenés A♠ Q♠ y podés entrar: desde el botón es mano para subir, y también desde asientos medios. Con 7♦ 2♣ te retirás desde casi cualquier asiento porque pierde valor.',
+    mistake:
+      'Es fácil jugar un as débil porque «es un as», pero con seis rivales detrás suele quedar segunda y te cuesta pagos caros.',
     quiz: {
-      question: '¿Con qué gama conviene abrir desde UTG?',
-      options: ['Cualquier as con kicker bajo', 'Parejas altas y ases con kicker fuerte', '72o para balancear'],
-      answer: 1,
-      explain: 'UTG es la posición más cerrada: solo entran manos fuertes que aguantan la acción de los tres asientos que quedan detrás.',
+      question:
+        'Sos el primero en hablar después de las ciegas. Tenés K♠ 9♦ y seis rivales todavía no hablaron en un bote inicial de 30 fichas. ¿Qué hacés acá?',
+      options: ['Retirarte sin dudar', 'Subir a 60 por valor', 'Igualar 20 para ver'],
+      answer: 0,
+      explain:
+        'K♠ 9♦ de distinto palo juega mal contra seis rivales que aún pueden subir. Te retirás y ahorrás las fichas que pierde al quedar segunda.',
+    },
+    exampleSetup: {
+      hole: ['As', 'Qs'],
+      board: [],
+      pot: 30,
+      toCall: 20,
+      teachLabel: 'Las mejores manos rinden desde cualquier asiento',
     },
   },
   {
     id: 'u1-l2-apertura-por-posicion',
     source: 'poker-trainer',
-    tag: 'Preflop',
+    tag: 'Manos iniciales',
     title: TITLE_COPY.title_lesson_u1_l2,
-    minutes: 4,
-    summary: 'El chart de apertura se abre a medida que te acercás al botón: UTG es la posición más cerrada y BTN/SB la más amplia.',
-    idea: 'Abrir desde posiciones tardías te da iniciativa y posición después del flop; desde las primeras, el mismo chart exige más fuerza.',
+    minutes: 3,
+    summary: 'Sabés con qué tamaño entrar y qué tan amplio jugar al acercarte al botón.',
+    idea: 'Abrí subiendo a unas tres veces la ciega grande, pero solo con las manos que recomienda tu asiento.',
     steps: [
-      'Ubicá tu posición: UTG, HJ, CO, BTN o SB.',
-      'Usá el chart de apertura de esa posición como guía del rango.',
-      'Abrí con un tamaño estándar (por ejemplo 2,5 bb) para no regalar precio.',
-      'Si la mano queda fuera del chart de tu asiento, te retirás.',
+      'Fijate cuántos asientos quedan por detrás de vos antes de entrar.',
+      'Usá la lista de manos de apertura de tu asiento como guía fija.',
+      'Subí a un tamaño parejo, unas tres veces la ciega grande, sin cambiarlo por mano.',
+      'Descartá la mano si queda fuera de la lista de tu posición.',
     ],
-    example: 'K♠J♠ se abre desde CO y BTN, pero desde UTG queda fuera del chart: la misma mano cambia de decisión con el asiento.',
-    mistake: 'Abrir manos marginales desde UTG solo porque “son del mismo palo”: fuera de posición el flop se vuelve difícil de jugar.',
+    example:
+      'La ciega grande vale 20 y abrís subiendo a 60. K♠ J♠ entra en la lista desde el botón, pero desde el primer asiento se descarta para no jugar a oscuras contra todos.',
+    mistake:
+      'Es común abrir manos medias desde los primeros asientos por aburrimiento: terminás jugando grande sin posición y perdiendo fichas.',
     quiz: {
-      question: '¿En qué posición podés abrir más manos?',
-      options: ['UTG', 'BTN', 'HJ'],
+      question:
+        'Estás en el botón con J♦ 10♦ del mismo palo y nadie entró antes en el bote de 30 fichas (la ciega grande vale 20). ¿Qué hacés acá?',
+      options: ['Igualar 20 sin subir', 'Subir a 60 para abrir', 'Retirarte de inmediato'],
       answer: 1,
-      explain: 'El botón actúa último después del flop y tiene la posición a favor: por eso su rango de apertura es el más amplio.',
+      explain:
+        'Desde el botón J♦ 10♦ del mismo palo es buena mano de apertura y actuás último después. Igualar sin subir regala entrada barata a las ciegas.',
+    },
+    exampleSetup: {
+      hole: ['Ks', 'Js'],
+      board: [],
+      pot: 30,
+      toCall: 20,
+      teachLabel: 'Misma mano, distinta decisión según asiento',
     },
   },
   {
     id: 'u1-l3-defensa-y-3bet',
     source: 'poker-trainer',
-    tag: 'Preflop',
+    tag: 'Manos iniciales',
     title: TITLE_COPY.title_lesson_u1_l3,
-    minutes: 4,
-    summary: 'Frente a una apertura rival pagás manos que aguantan el flop o resubís por valor con las premium; las manos medias fuera de posición se descartan.',
-    idea: 'La defensa frente a un open se reparte entre pagar (manos con buena realización) y resubir (3-bet de valor con premium).',
+    minutes: 3,
+    summary: 'Respondés bien a una subida rival: igualás con manos útiles, resubís fuerte y descartás lo débil.',
+    idea: 'Contra una subida, igualá solo si tu mano aguanta ver cartas o resubí con manos muy fuertes.',
     steps: [
-      'Compará la fuerza de tu mano con el rango de apertura del rival.',
-      'Con premium (QQ+, AK) resubí (3-bet) por valor.',
-      'Con manos jugables que aguantan el flop, pagá para ver el flop.',
-      'Si el rival vuelve a subir (4-bet), respetá su rango fuerte y descartá las manos medias.',
+      'Mirá desde qué asiento abrió el rival y cuánto subió.',
+      'Resubí subiendo de nuevo con parejas de reinas o más altas y ases con rey.',
+      'Igualá con manos del mismo palo o parejas medias solo si el precio es razonable.',
+      'Retirate con manos medias desconectadas fuera de posición.',
     ],
-    example: 'Frente a un open desde CO, con QQ resubís por valor; con A♠8♠ desde la ciega grande pagás para ver el flop.',
-    mistake: 'Pagar fuera de posición con manos desconectadas solo porque “la apuesta es chica”: el flop llega con desventaja de posición.',
+    example:
+      'El bote tenía 30 y el rival subió a 60: hay 90 en el centro y te piden 60. Con Q♠ Q♥ resubís a 180 para cobrar valor; con 8♦ 6♣ te retirás sin pagar.',
+    mistake:
+      'Es fácil igualar fuera de posición solo porque la apuesta parece chica, pero después actuás primero y perdés fichas en rondas difíciles.',
     quiz: {
-      question: '¿Qué hacés con QQ frente a una apertura rival?',
-      options: ['Retirarte siempre', 'Resubir (3-bet) por valor', 'Pagar y pasar en todas las calles'],
-      answer: 1,
-      explain: 'QQ está por delante de casi todo el rango de apertura: resubir por valor cobra a manos peores y toma iniciativa.',
+      question:
+        'Un rival abre a 60. Tenés J♠ 9♦ de distinto palo y te piden 40 para igualar desde la ciega grande. ¿Qué hacés acá?',
+      options: ['Igualar 40 sin posición', 'Resubir a 180 de farol', 'Retirarte y ahorrar 40'],
+      answer: 2,
+      explain:
+        'J♠ 9♦ de distinto palo rinde mal fuera de posición contra una apertura: igualar termina costando más en las próximas rondas. Retirarte salva tus fichas.',
+    },
+    exampleSetup: {
+      hole: ['Qs', 'Qh'],
+      board: [],
+      pot: 90,
+      toCall: 60,
+      teachLabel: 'Resubir por valor con mano fuerte',
     },
   },
   {
     id: 'u2-l4-pot-odds',
     source: 'poker-trainer',
-    tag: 'Pot odds',
+    tag: 'Precio del bote',
     title: TITLE_COPY.title_lesson_u2_l4,
-    minutes: 4,
-    summary: 'Comparás tu equidad estimada con el precio que pide el pozo: si tu equidad supera ese porcentaje, pagar es rentable; si no, te retirás.',
-    idea: 'El precio del pozo es lo que pagás dividido por el pozo final. Si tu equidad estimada es mayor que ese número, igualar gana a largo plazo.',
+    minutes: 3,
+    summary: 'Decidís con una cuenta rápida si el precio que te cobra el bote justifica igualar.',
+    idea: 'Si tu probabilidad de ganar supera la parte del bote final que ponés vos, igualar gana fichas a la larga.',
     steps: [
-      'Calculá cuánto tenés que pagar para igualar.',
-      'Sumá ese pago al pozo actual: ese es el pozo final si igualás.',
-      'Dividí tu pago por el pozo final: ese porcentaje es el precio del pozo.',
-      'Compará con tu equidad estimada: si la supera, pagás; si no, te retirás.',
+      'Anotá mentalmente cuánto tenés que poner para igualar.',
+      'Sumá ese pago al bote que ya está en el centro.',
+      'Dividí tu pago por esa suma: ese porcentaje es el precio del bote.',
+      'Igualá si tu probabilidad de ganar lo supera; si no, retirate.',
     ],
-    example: 'El pozo es 120 y el rival apuesta 40: si igualás, el pozo final es 200 y ponés 40, así que el precio es 40 ÷ 200 = 20%. Con más de 20% de equidad, pagar es rentable.',
-    mistake: 'Pagar solo porque “ya pusiste fichas”: lo invertido antes ya no es tuyo. La decisión mira solo el precio de ahora.',
+    example:
+      'Hay 180 fichas en el bote (ya incluida la apuesta rival) y te piden 60: el bote final sería 240 y ponés 60, o sea 25%. Tu mano tiene 12% de probabilidad de ganar y te retirás.',
+    mistake:
+      'Es común dividir tu pago solo por el bote previo y olvidarte de tu aporte: ese error achica el precio real y te hace igualar de más.',
     quiz: {
-      question: 'Pozo de 120 y apuesta rival de 40. ¿Qué porcentaje de equidad pide el pozo?',
-      options: ['20%', '33%', '40%'],
+      question:
+        'El bote previo era de 90, tu rival apuesta 30 y te piden 30 para igualar. Tu proyecto tiene 28% de probabilidad de ganar. ¿Qué hacés acá?',
+      options: ['Igualar los 30 ahora', 'Subir a 120 de golpe', 'Retirarte de la mano'],
       answer: 0,
-      explain: '40 ÷ (120 + 40 + 40) = 40 ÷ 200 = 20%. Con más de 20% de equidad estimada, igualar es rentable.',
+      explain:
+        'Ponés 30 en un bote final de 150 (90 + 30 + 30), es decir 20%. Como tu 28% supera ese 20%, igualar es rentable a la larga.',
+    },
+    exampleSetup: {
+      hole: ['7c', '6d'],
+      board: ['Ah', 'Ks', 'Qd'],
+      pot: 180,
+      toCall: 60,
+      winPct: 12,
+      neededPct: 25,
+      teachLabel: '12% de chances contra 25% de precio: retirate',
     },
   },
   {
     id: 'u2-l5-outs-y-equity',
     source: 'poker-trainer',
-    tag: 'Pot odds',
+    tag: 'Precio del bote',
     title: TITLE_COPY.title_lesson_u2_l5,
-    minutes: 4,
-    summary: 'Contás tus outs limpios (sin doble conteo) y los convertís en equidad con la regla mental: en flop multiplicás por 4 y en turn por 2.',
-    idea: 'Cada out limpio vale alrededor de 2% por carta que falta salir: con dos cartas por salir (flop) multiplicás por 4 y con una (turn) por 2.',
+    minutes: 3,
+    summary: 'Calculás tus chances de mejorar en segundos para saber si conviene seguir pagando.',
+    idea: 'Contá tus cartas buenas sin repetir: multiplicalas por 4 si faltan dos cartas comunes y por 2 si falta una.',
     steps: [
-      'Identificá las cartas que mejoran tu mano a una mano ganadora.',
-      'Descartá outs sucios: los que también completan una mano mayor del rival.',
-      'Multiplicá los outs limpios por 4 en el flop o por 2 en el turn.',
-      'Compará esa equidad con el precio del pozo para decidir si pagás.',
+      'Contá cuántas cartas que no salieron te dan la mejor mano.',
+      'Restá las que también completan una mano mayor al rival.',
+      'Multiplicá por 4 tras las tres primeras cartas comunes, o por 2 tras la cuarta.',
+      'Compará ese porcentaje con el precio del bote antes de igualar.',
     ],
-    example: 'Con proyecto abierto de color tenés 9 outs limpios: en el flop son ≈ 36% de equidad y en el turn ≈ 18%.',
-    mistake: 'Contar de más cartas que ya están en el board o en tu mano: eso infla la equidad y convierte un retiro correcto en una paga cara.',
+    example:
+      'Tenés K♥ J♥ sobre Q♥ 8♥ 2♣: 9 corazones libres dan color y 9 × 4 = 36%. Igualar cuesta 40 sobre un bote final de 160 (25%): como 36% supera 25%, conviene igualar.',
+    mistake:
+      'Es fácil contar cartas que ya salieron o que le completan color mayor al rival: inflar tus chances te hace pagar sin necesidad.',
     quiz: {
-      question: '¿Cuánta equidad aproximada te da un proyecto de color de 9 outs en el turn?',
-      options: ['18%', '36%', '50%'],
-      answer: 0,
-      explain: 'En el turn queda una sola carta por salir: 9 outs × 2 ≈ 18% de equidad.',
+      question:
+        'Tras la cuarta carta común (queda solo una por salir) tenés un proyecto abierto de escalera con 8 cartas buenas limpias. Hay 150 en el bote y te piden 50. ¿Qué hacés acá?',
+      options: ['Igualar 50 por el bote', 'Retirarte y guardar 50', 'Subir la apuesta a 200'],
+      answer: 1,
+      explain:
+        'Con una sola carta por salir, 8 × 2 da apenas 16%. Como igualar pide 25% (50 sobre un bote final de 200), retirarte ahorra fichas.',
+    },
+    exampleSetup: {
+      hole: ['Kh', 'Jh'],
+      board: ['Qh', '8h', '2c'],
+      pot: 120,
+      toCall: 40,
+      winPct: 36,
+      neededPct: 25,
+      teachLabel: '9 cartas buenas: 36% contra 25% de precio',
     },
   },
   {
     id: 'u2-l6-spr-y-compromiso',
     source: 'poker-trainer',
-    tag: 'SPR',
+    tag: 'Fichas y bote',
     title: TITLE_COPY.title_lesson_u2_l6,
-    minutes: 4,
-    summary: 'El SPR (stack detrás ÷ pozo) dice cuánto margen tenés: con SPR bajo te comprometés por valor; con SPR alto cuidás el stack con manos medias.',
-    idea: 'Con SPR bajo el stack que queda pesa menos que el pozo y una mano fuerte se compromete; con SPR alto, apostar de más arriesga fichas sin necesidad.',
+    minutes: 3,
+    summary: 'Decidís cuándo vale la pena poner todas tus fichas y cuándo cuidar tu pila con mano media.',
+    idea: 'Si tus fichas restantes son pocas veces el bote y tenés buena mano, comprometete; si son muchas, no arriesgues todo.',
     steps: [
-      'Dividí el stack que queda entre el tamaño del pozo para obtener el SPR.',
-      'Con SPR bajo y mano fuerte, comprometé el stack por valor.',
-      'Con SPR alto y mano media, controlá el tamaño del pozo.',
-      'Revisá si tu mano aguanta una subida antes de comprometerte.',
+      'Dividí tus fichas restantes por las fichas que hay en el bote.',
+      'Comprometé tus fichas con un resultado menor a 2 y una mano fuerte.',
+      'Controlá el bote pasando cuando el resultado supera 10 con mano media.',
+      'Pensá qué manos mejores te igualan antes de poner todas tus fichas.',
     ],
-    example: 'Pozo de 100 con 150 fichas detrás (SPR 1,5): con top pair estás comprometido. Pozo de 20 con 900 detrás (SPR 45): con pareja media conviene controlar.',
-    mistake: 'Comprometer todo el stack con una mano media en un pozo chico: con SPR alto, una sola apuesta grande arriesga mucho por poco.',
+    example:
+      'Hay 100 en el bote y te quedan 150 fichas: tenés apenas 1,5 veces el bote detrás. Con un par de ases apostás lo que falta por valor y te comprometés con la mano.',
+    mistake:
+      'Es fácil meter toda la pila con una pareja media cuando te quedan muchas fichas, pero solo te igualan manos mejores y perdés mucho.',
     quiz: {
-      question: '¿Qué significa un SPR alto?',
-      options: ['Que conviene comprometer todo el stack', 'Que hay mucho stack detrás y conviene cautela', 'Que el pozo ya es más grande que el stack'],
-      answer: 1,
-      explain: 'SPR alto = mucho stack detrás frente al pozo: las manos medias no justifican comprometerlo.',
+      question:
+        'Hay 40 fichas en el bote y te quedan 900 detrás. Tenés un diez de par medio y un rival sube fuerte en cada ronda. ¿Qué hacés acá?',
+      options: ['Apostar todas tus fichas', 'Igualar subidas grandes', 'Pasar y cuidar tus fichas'],
+      answer: 2,
+      explain:
+        'Con 900 detrás y un bote de 40, arriesgar toda tu pila con un diez de par medio es demasiado. Pasar controla el tamaño de las pérdidas.',
+    },
+    exampleSetup: {
+      hole: ['Ah', 'Ad'],
+      board: ['Ks', '8h', '3c'],
+      pot: 100,
+      toCall: 0,
+      teachLabel: 'Pocas fichas detrás: comprometete con fuerza',
     },
   },
   {
     id: 'u3-l7-rango-y-textura',
     source: 'poker-trainer',
-    tag: 'Texturas',
+    tag: 'Cartas comunes',
     title: TITLE_COPY.title_lesson_u3_l7,
-    minutes: 4,
-    summary: 'La textura del board y la ventaja de rango definen el plan: en board seco y con ventaja de rango apostás chico; en board mojado cobrás caro los proyectos.',
-    idea: 'Un board seco tiene pocas combinaciones de proyectos; uno mojado conecta muchos proyectos. El tamaño de la apuesta sigue a la textura y a quién favorece el rango.',
+    minutes: 3,
+    summary: 'Adaptás tu tamaño de apuesta a las cartas comunes para no regalar mejoras baratas.',
+    idea: 'En mesas muy conectadas apostá más fuerte para cobrar a los proyectos; en mesas simples alcanza con poco.',
     steps: [
-      'Clasificá el board: seco (pocas conexiones) o mojado (muchos proyectos).',
-      'Preguntate qué rango favorece: si tenés ventaja, apostá chico en seco.',
-      'En board mojado, apostá más grande para cobrarle caro a los proyectos.',
-      'Si el board favorece al rival, pagá solo con la equidad suficiente.',
+      'Mirá si las tres cartas comunes tienen palos repetidos o cartas seguidas.',
+      'Clasificá la mesa como simple si casi no hay proyectos posibles.',
+      'Apostá cerca de la mitad en mesa seca y cerca de tres cuartos en mesa conectada.',
+      'Revisá si esas cartas favorecen más al rango rival que al tuyo.',
     ],
-    example: 'En K♠7♦2♣ (seco) la apuesta chica funciona; en Q♥J♥8♦ (mojado) la apuesta grande protege tu mano.',
-    mistake: 'Apostar siempre el mismo tamaño sin mirar la textura: en board mojado una apuesta chica deja al rival barato para mejorar.',
+    example:
+      'Tenés K♠ K♦ y la mesa muestra 9♥ 7♥ 6♣ (dos corazones y cartas seguidas), con 100 en el bote. Apostás 75 en lugar de 30 para que los proyectos no mejoren barato.',
+    mistake:
+      'Es cómodo apostar siempre lo mismo en toda mesa, pero apostar poco en mesas conectadas deja que te superen por muy poco precio.',
     quiz: {
-      question: '¿Qué tamaño suele convenir en un board mojado con proyectos?',
-      options: ['Chico, 25% del pozo', 'Grande, cerca de 75% del pozo', 'Ninguno: siempre pasar'],
-      answer: 1,
-      explain: 'En boards mojados hay muchos proyectos: apostar grande les cobra un precio caro por seguir.',
+      question:
+        'La mesa muestra A♦ 7♣ 2♠, tres cartas de palos distintos y separadas. Tenés un par de reyes y hay 100 fichas en el bote, sin apuestas previas. ¿Qué hacés acá?',
+      options: ['Apostar 50 por valor', 'Apostar 95 por valor', 'Pasar y no arriesgar'],
+      answer: 0,
+      explain:
+        'En una mesa seca como A♦ 7♣ 2♠, apostar la mitad del bote ya cobra a parejas medianas y controla el bote. Apostar 95 arriesga de más sin necesidad.',
+    },
+    exampleSetup: {
+      hole: ['Ks', 'Kd'],
+      board: ['9h', '7h', '6c'],
+      pot: 100,
+      toCall: 0,
+      teachLabel: 'Mesa conectada: apostá más fuerte',
     },
   },
   {
     id: 'u3-l8-cbet-valor-y-bluff',
     source: 'poker-trainer',
-    tag: 'Texturas',
+    tag: 'Apuestas',
     title: TITLE_COPY.title_lesson_u3_l8,
-    minutes: 4,
-    summary: 'La c-bet de valor cobra a manos peores; la de farol en board seco aprovecha que el rival no conectó, con un tamaño chico.',
-    idea: 'Después de abrir preflop, la apuesta del flop (c-bet) puede ser de valor (cobra a manos peores) o de farol (aprovecha un board que favorece tu rango).',
+    minutes: 3,
+    summary: 'Sabés cuándo seguir apostando tras tu subida inicial para cobrar o llevar el bote.',
+    idea: 'Apostá después de abrir si conectaste con la mesa, o en mesa seca que favorece tu rango aunque no conectaste.',
     steps: [
-      'Mirá si el flop favorece tu rango de apertura o al del rival.',
-      'Con mano fuerte, apostá por valor con un tamaño acorde a la textura.',
-      'En board seco que favorece tu rango, apostá chico también con manos sin valor.',
-      'En board mojado o multiway, reservá el farol: hay más manos que te pagan.',
+      'Recordá qué manos abre tu asiento y cuáles favorecen esa subida.',
+      'Apostá por valor con un tamaño acorde a la mesa si conectaste fuerte.',
+      'Apostá chico en mesa seca a tu favor aunque no hayas conectado.',
+      'Frená el farol si la mesa está muy conectada o hay varios rivales.',
     ],
-    example: 'En A♦8♠3♠ con A♠Q♠ apostás por valor; en un board seco sin conexión, una apuesta chica de farol es creíble.',
-    mistake: 'Farolear en boards mojados y multiway: es más probable que alguien tenga una mano hecha o un proyecto que te pague.',
+    example:
+      'Abriste desde el botón y salen A♦ 8♠ 3♠, con 80 en el bote y un solo rival. Con Q♠ J♠ no tenés par, pero el as favorece tu apertura: apostás 25 de farol.',
+    mistake:
+      'Es fácil seguir apostando por inercia tras abrir en todas las mesas, pero en mesas conectadas te igualan y perdés el doble.',
     quiz: {
-      question: '¿Cuándo tiene más sentido una c-bet de farol?',
-      options: ['En board seco que favorece tu rango', 'En board mojado multiway', 'Cuando el rival resubió fuerte'],
-      answer: 0,
-      explain: 'En board seco el rival conecta menos veces: una apuesta chica se lleva el pozo con frecuencia.',
+      question:
+        'Abriste antes de las cartas comunes y salieron 9♥ 8♥ 7♦, con dos rivales que te pagan seguido. Tenés K♠ 4♣ sin par ni proyecto y hay 140 en el bote. ¿Qué hacés acá?',
+      options: ['Apostar 75 de farol', 'Pasar sin apostar más', 'Apostar 140 del bote'],
+      answer: 1,
+      explain:
+        'En una mesa conectada contra dos rivales tu K♠ 4♣ no mejora fácil ni asusta. Pasar evita regalar fichas con una mano débil.',
+    },
+    exampleSetup: {
+      hole: ['Qs', 'Js'],
+      board: ['Ad', '8s', '3s'],
+      pot: 80,
+      toCall: 0,
+      teachLabel: 'Mesa seca a tu favor: apuesta chica creíble',
     },
   },
   {
     id: 'u3-l9-defensa-postflop',
     source: 'poker-trainer',
-    tag: 'Texturas',
+    tag: 'Precio del bote',
     title: TITLE_COPY.title_lesson_u3_l9,
-    minutes: 4,
-    summary: 'Para defender una c-bet mirás pot odds y cuánta equidad te queda: con proyecto suficiente pagás; con mano media y precio caro, te retirás.',
-    idea: 'Enfrentar una c-bet es un problema de precio: tu equidad estimada contra el rango rival se compara con el precio que pide el pozo.',
+    minutes: 3,
+    summary: 'Defendés tu mano frente a una apuesta rival sin pagar de más ni retirarte por miedo.',
+    idea: 'Frente a una apuesta rival, igualá solo si tu probabilidad de ganar supera el precio del bote.',
     steps: [
-      'Calculá el precio del pozo de la c-bet.',
-      'Estimá tu equidad: outs limpios o mano hecha que aguanta.',
-      'Pagá si tu equidad supera el precio; retirate si no alcanza.',
-      'Con manos medias de bluff catcher, pagá solo si el rival apuesta mucho.',
+      'Calculá el precio del bote: tu pago dividido por el bote final.',
+      'Estimá tu probabilidad de ganar con tu mano hecha o tus cartas buenas.',
+      'Igualá si superás ese precio y retirate si te quedás corto.',
+      'Mirá qué tan fuerte juega este rival antes de seguir pagando.',
     ],
-    example: 'Frente a una c-bet de medio pozo necesitás más de 25% de equidad para pagar; un proyecto de color limpio la tiene.',
-    mistake: 'Pagar la c-bet con cualquier pareja baja “porque ya invertí”: sin equidad suficiente, cada pago pierde fichas a largo plazo.',
+    example:
+      'El bote junta 150 fichas con la apuesta rival incluida y te piden 50: el bote final sería 200 (25%). Tu proyecto tiene 36% de probabilidad de ganar, así que igualás.',
+    mistake:
+      'Es común igualar una apuesta media «para no dejarse pasar por encima», pero con mano débil y mal precio cada igualada pierde fichas.',
     quiz: {
-      question: 'Frente a una c-bet, ¿qué número comparás con tu equidad?',
-      options: ['El stack total', 'El precio del pozo (pot odds)', 'La ciega grande'],
-      answer: 1,
-      explain: 'Defender una apuesta es comparar tu equidad estimada con el precio que pide el pozo.',
+      question:
+        'Hay 160 fichas en el bote y un rival apuesta 80. Tenés una pareja baja de seises y estimás 15% de probabilidad de ganar. ¿Qué hacés acá?',
+      options: ['Igualar los 80 de apuesta', 'Subir la apuesta a 300', 'Retirarte sin poner más'],
+      answer: 2,
+      explain:
+        'Igualar te pide 25% (80 sobre un bote final de 320) y tu mano solo llega a 15%. Retirarte corta una pérdida a la larga.',
+    },
+    exampleSetup: {
+      hole: ['Ah', '5h'],
+      board: ['Kh', '9h', '2d'],
+      pot: 150,
+      toCall: 50,
+      winPct: 36,
+      neededPct: 25,
+      teachLabel: '36% de chances contra 25% de precio',
     },
   },
   {
     id: 'u3-l10-turn-y-river-acotado',
     source: 'poker-trainer',
-    tag: 'Turn y river',
+    tag: 'Cartas comunes',
     title: TITLE_COPY.title_lesson_u3_l10,
-    minutes: 4,
-    summary: 'En turn y river las cartas por salir son pocas: con valor delgado apostá si te pagan manos peores; en river la equidad ya es exacta frente al pozo.',
-    idea: 'En el river ya no hay cartas por salir: la equidad se vuelve exacta y se compara con el precio del pozo; en turn solo queda una carta y los proyectos valen menos.',
+    minutes: 3,
+    summary: 'Ajustás tus decisiones en las dos últimas cartas comunes, cuando cambia el azar.',
+    idea: 'En la última carta común ya no hay proyectos posibles: compará tu probabilidad de ganar con el precio del bote.',
     steps: [
-      'En turn, contá los outs que quedan y multiplicá por 2.',
-      'Con valor delgado, apostá solo si manos peores te pagan.',
-      'En river, compará tu equidad exacta con el precio del pozo.',
-      'Si el precio del pozo supera tu equidad, te retirás.',
+      'Multiplicá por 2 tus cartas buenas cuando aparece la cuarta común.',
+      'Olvidate de proyectos en la quinta carta común: tu mano ya está cerrada.',
+      'Igualá apuestas rivales solo si tu probabilidad de ganar supera el precio del bote.',
+      'Apostá por valor solo si manos más débiles todavía te pueden igualar.',
     ],
-    example: 'En river con equity exacta de 35% frente a un pozo que pide 25%, pagar es rentable; si pide 45%, te retirás.',
-    mistake: 'Pagar en el river con proyectos que ya no pueden completarse: sin cartas por salir, solo cuenta la mano que tenés.',
+    example:
+      'En la última carta común hay 150 fichas en el bote y te piden 50 para igualar: necesitás 25% (bote final 200). Tu mano gana el 35% de las veces, así que igualás.',
+    mistake:
+      'Es fácil igualar en la última carta «porque falta una sola», pero los proyectos fallidos ya no pueden mejorar: solo cuenta tu mano hecha.',
     quiz: {
-      question: 'En el river, ¿por qué se dice que la equidad es exacta?',
-      options: ['Porque ya no quedan cartas por salir', 'Porque el rival muestra sus cartas', 'Porque el pozo deja de crecer'],
-      answer: 0,
-      explain: 'En el river el board está completo: la mano está definida y no hay azar por salir.',
+      question:
+        'Llegaste a la cuarta carta común con un proyecto abierto de escalera (8 cartas buenas) y el bote actual junta 200 fichas. Te piden 100 para igualar. ¿Qué hacés acá?',
+      options: ['Igualar 100 a ciegas', 'Retirarte de la mano', 'Subir a 300 de golpe'],
+      answer: 1,
+      explain:
+        'Con una sola carta por salir tenés cerca de 16% (8 × 2) y el bote pide 33% (100 sobre 300). Igualar cuesta más de lo que ganás a la larga.',
+    },
+    exampleSetup: {
+      hole: ['Kd', 'Qd'],
+      board: ['Ks', '9c', '4h', '2d', '7s'],
+      pot: 150,
+      toCall: 50,
+      winPct: 35,
+      neededPct: 25,
+      teachLabel: 'Última carta: 35% contra 25% de precio',
     },
   },
   {
     id: 'u4-l11-calling-station',
     source: 'poker-trainer',
-    tag: 'Perfiles',
+    tag: 'Rivales',
     title: TITLE_COPY.title_lesson_u4_l11,
-    minutes: 4,
-    summary: 'Contra un rival que paga mucho, el valor se cobra más fino y los faroles se recortan: no se retira lo suficiente.',
-    idea: 'Un calling station llega al showdown con un rango ancho: apostar por valor rinde más y farolear rinde menos porque se retira poco.',
+    minutes: 3,
+    summary: 'Ganás más contra quien iguala de más apostando valor y dejando de lado el farol.',
+    idea: 'Contra un rival que paga todo, apostá por valor con manos buenas y medias y casi no farolees.',
     steps: [
-      'Reconocé al rival que paga mucho y casi no sube.',
-      'Apostá por valor con manos medias y tamaños moderados.',
-      'Recortá los faroles: sin fold equity no cobran.',
-      'No intentes expulsarlo del pozo con apuestas chicas: pagará igual.',
+      'Observá si el rival iguala muchas apuestas y casi nunca se retira.',
+      'Apostá por valor con parejas buenas y manos que le ganan a lo que paga.',
+      'Bajá el tamaño de tus faroles o eliminalos directamente.',
+      'Evitá subir de agresión por frustración: seguí cobrando a manos débiles.',
     ],
-    example: 'Contra una calling station apostás por valor con top pair y evitás faroles sin respaldo.',
-    mistake: 'Insistir con faroles contra un rival que no se retira: es quemar fichas que el valor fino sí cobraría.',
+    example:
+      'Tenés A♠ J♠ sobre J♦ 7♣ 3♥ y el bote es de 100. Frente a un rival que iguala con parejas de sietes o proyectos, apostás 70 por valor y evitás faroles.',
+    mistake:
+      'Es frustrante que te iguale con cualquier cosa, pero farolearle más solo le entrega tus fichas cuando te paga con mano peor.',
     quiz: {
-      question: '¿Qué ajuste conviene contra un calling station?',
-      options: ['Más faroles y menos valor', 'Valor más fino y menos faroles', 'Retirarse de todas las manos'],
-      answer: 1,
-      explain: 'Si el rival paga demasiado, apostar por valor cobra más; si se retira poco, los faroles dejan de ser rentables.',
+      question:
+        'Este rival te igualó las últimas cinco apuestas y casi nunca se retira. Ahora tenés A♠ 9♠ sobre 9♦ 4♣ 2♥, con 100 en el bote y sin apuesta previa. ¿Qué hacés acá?',
+      options: ['Apostar 60 por valor', 'Pasar para atraparlo', 'Apostar 300 de golpe'],
+      answer: 0,
+      explain:
+        'Como este rival iguala con manos peores, apostar 60 cobra valor directo. Pasar pierde esa ganancia y apostar 300 aleja a las manos que le ganás.',
+    },
+    exampleSetup: {
+      hole: ['As', '9s'],
+      board: ['9d', '4c', '2h'],
+      pot: 100,
+      toCall: 0,
+      teachLabel: 'Contra quien paga mucho: cobrá valor',
     },
   },
   {
     id: 'u4-l12-nit',
     source: 'poker-trainer',
-    tag: 'Perfiles',
+    tag: 'Rivales',
     title: TITLE_COPY.title_lesson_u4_l12,
-    minutes: 4,
-    summary: 'El nit solo agresiona con rangos fuertes: respetá su subida y pagá con más equidad; su pasividad acotada habilita presión medida.',
-    idea: 'Un nit juega pocas manos y sube solo con lo mejor de su rango: cuando agrede, la equidad necesaria para pagar sube.',
+    minutes: 3,
+    summary: 'Sabés cuándo respetar al rival muy cerrado que solo sube con manos fuertes.',
+    idea: 'Contra un rival que juega muy pocas manos, retirate ante su fuerza y presioná chico cuando muestra duda.',
     steps: [
-      'Reconocé al rival que juega pocas manos y se retira mucho.',
-      'Cuando sube, achicá su rango a manos fuertes y pagá con más equidad.',
-      'Cuando pasa, podés presionar con apuestas chicas por su rango acotado.',
-      'No pagues sus apuestas grandes con manos medias.',
+      'Confirmá que el rival juega pocas manos y se retira seguido.',
+      'Apostá chico para llevarte el bote si pasa en una mesa simple.',
+      'Tomá como mano muy fuerte cualquier apuesta grande o resubida suya.',
+      'Pagale esas apuestas solo con manos que superen ese nivel.',
     ],
-    example: 'Si un nit sube en el river, su rango es fuerte: pagás solo con manos que le ganan a ese rango.',
-    mistake: 'Pagarle sin respetar su rango fuerte o farolearlo de más cuando muestra fuerza: termina en pagos caros.',
+    example:
+      'En la última carta común hay 200 fichas en el bote (apuesta de 50 incluida) y te piden 50: el precio es 20% (50 sobre 250). Con un par medio frente a este rival tan cerrado, te retirás.',
+    mistake:
+      'Es fácil querer pagarle igual por orgullo cuando muestra fuerza, pero le igualás a un rango tan fuerte que perdés fichas de más.',
     quiz: {
-      question: '¿Cómo conviene responder a la agresión de un nit?',
-      options: ['Pagar con cualquier pareja', 'Respetar su rango fuerte y pagar con más equidad', 'Farolear en todas las calles'],
-      answer: 1,
-      explain: 'El nit agrede con un rango fuerte: pagar exige más equidad que contra un rival más suelto.',
+      question:
+        'Un rival que juega muy pocas manos ahora apuesta fuerte en una mesa con as y rey. Tenés J♥ J♦, hay 220 en el bote y te piden 120. ¿Qué hacés acá?',
+      options: ['Igualar los 120 ahora', 'Subir a 400 a ciegas', 'Retirarte y ahorrar'],
+      answer: 2,
+      explain:
+        'Que un rival tan cerrado apueste fuerte con as y rey en la mesa indica mano muy superior a J♥ J♦. Igualar 120 con tan poco respaldo pierde fichas.',
+    },
+    exampleSetup: {
+      hole: ['8s', '8d'],
+      board: ['Kh', 'Qc', '5s', '2d', '3c'],
+      pot: 200,
+      toCall: 50,
+      neededPct: 20,
+      teachLabel: 'Rival cerrado apuesta: respetá su fuerza',
     },
   },
 ];

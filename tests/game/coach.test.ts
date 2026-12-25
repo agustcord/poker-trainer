@@ -211,4 +211,113 @@ describe('coach — veredicto por decisión, anti-resulting, sellos y descargos 
       expect(/\d/.test(withoutInterpolations), `dígito literal en plantilla: ${tpl}`).toBe(false);
     }
   });
+
+  it('feedback post-acción: title y text breves, en español llano, sin «pot odds» ni siglas, coachLine post-acción', () => {
+    const seeds = [2025, 98765, 24680];
+    const allEvaluations: Array<ReturnType<typeof evaluateDecision>> = [];
+    for (const seed of seeds) {
+      const { snapshots } = playSampleHands(seed, 8, true);
+      for (const s of snapshots) {
+        for (const taken of ['fold', 'check', 'call', 'raise'] as ActionType[]) {
+          const legal = legalActions(s.before, 0);
+          if (taken === 'check' && !legal.canCheck) continue;
+          if (taken === 'call' && !legal.canCall) continue;
+          allEvaluations.push(evaluateDecision(s.before, taken, 60, s.shown));
+        }
+      }
+    }
+    expect(allEvaluations.length).toBeGreaterThan(50);
+
+    const verdicts = new Set(allEvaluations.map((e) => e.verdict));
+    expect(verdicts.has('acierto')).toBe(true);
+    expect(verdicts.has('ajuste')).toBe(true);
+    expect(verdicts.has('error')).toBe(true);
+
+    for (const ev of allEvaluations) {
+      expect(ev.title.length).toBeGreaterThan(0);
+      expect(ev.title.length, `title largo: ${ev.title}`).toBeLessThanOrEqual(48);
+      expect(ev.text.length).toBeGreaterThan(0);
+      expect(ev.text.length, `text largo: ${ev.text}`).toBeLessThanOrEqual(240);
+      expect(ev.coachLine.length, `coachLine largo: ${ev.coachLine}`).toBeLessThanOrEqual(90);
+      expect(ev.coachLine).not.toContain('El coach recomendaba');
+      expect(ev.coachLine).not.toMatch(/coach recomendaba/i);
+
+      const combined = `${ev.title} ${ev.text} ${ev.coachLine}`;
+      expect(combined).not.toMatch(/pot\s*odds/i);
+      expect(`${ev.title} ${ev.text}`).not.toMatch(/\bequidad\b/i);
+      expect(`${ev.title} ${ev.text}`).not.toMatch(/\b(GTO|solver|SPR|EV|all-in|call|fold|check|bluff|spot)\b/i);
+      // Sin reproche personal: nada de «te equivocaste» ni «tu error».
+      expect(`${ev.title} ${ev.text}`).not.toMatch(/te equivocaste|tu error/i);
+    }
+  });
+
+  it('evaluateDecision interpola los porcentajes reales y conserva la matriz veredicto/fuga', () => {
+    const baseGame = createSession({ seed: 4242 }).game;
+    const baseAdvice: Advice = {
+      ...getAdvice(baseGame),
+      action: 'call',
+      label: 'Igualar 50',
+      equityPct: 35,
+      potOddsPct: 25,
+      allInCall: false,
+      sizing: null,
+      sizingVerb: '',
+    };
+
+    // Caso con números conocidos: interpolación exacta, sin dígitos quemados.
+    const exact = evaluateDecision(baseGame, 'call', 50, baseAdvice);
+    expect(exact.verdict).toBe('acierto');
+    expect(exact.text).toContain('35%');
+    expect(exact.text).toContain('25%');
+
+    // Matriz (recomendado × tomado): fija los invariantes de lógica ya probada.
+    const matrix: Array<{
+      rec: ActionType;
+      taken: ActionType;
+      eq: number;
+      street?: 'preflop' | 'flop';
+      verdict: 'acierto' | 'ajuste' | 'error';
+      leak: string | null;
+    }> = [
+      { rec: 'fold', taken: 'fold', eq: 10, verdict: 'acierto', leak: null },
+      { rec: 'check', taken: 'check', eq: 40, street: 'preflop', verdict: 'acierto', leak: null },
+      { rec: 'check', taken: 'check', eq: 40, street: 'flop', verdict: 'acierto', leak: null },
+      { rec: 'call', taken: 'call', eq: 35, verdict: 'acierto', leak: null },
+      { rec: 'raise', taken: 'raise', eq: 70, verdict: 'acierto', leak: null },
+      { rec: 'check', taken: 'raise', eq: 20, street: 'flop', verdict: 'error', leak: 'Farol sin plan' },
+      { rec: 'check', taken: 'raise', eq: 45, street: 'flop', verdict: 'ajuste', leak: null },
+      { rec: 'check', taken: 'fold', eq: 40, street: 'flop', verdict: 'error', leak: 'Fold de más' },
+      { rec: 'fold', taken: 'call', eq: 10, verdict: 'error', leak: 'Pot odds' },
+      { rec: 'fold', taken: 'raise', eq: 10, verdict: 'error', leak: 'Farol sin plan' },
+      { rec: 'call', taken: 'fold', eq: 35, verdict: 'error', leak: 'Fold de más' },
+      { rec: 'call', taken: 'raise', eq: 35, verdict: 'ajuste', leak: null },
+      { rec: 'raise', taken: 'check', eq: 70, verdict: 'error', leak: 'Valor perdido' },
+      { rec: 'raise', taken: 'call', eq: 70, verdict: 'ajuste', leak: null },
+      { rec: 'raise', taken: 'fold', eq: 70, verdict: 'error', leak: 'Fold de más' },
+    ];
+
+    for (const row of matrix) {
+      const g = cloneGame(baseGame);
+      if (row.street) g.street = row.street;
+      // Forzamos currentBet > bet para que toCall > 0 en las ramas que lo requieren.
+      g.currentBet = 50;
+      g.players[0].bet = 0;
+      g.players[0].stack = 500;
+      const advice: Advice = {
+        ...baseAdvice,
+        action: row.rec,
+        equityPct: row.eq,
+        allInCall: false,
+        sizing: row.rec === 'raise' ? 100 : null,
+      };
+      const ev = evaluateDecision(g, row.taken, 100, advice);
+      expect(
+        { verdict: ev.verdict, leak: ev.leak },
+        `${row.rec} -> ${row.taken} (eq=${row.eq})`,
+      ).toEqual({ verdict: row.verdict, leak: row.leak });
+      expect(ev.text.length).toBeLessThanOrEqual(240);
+      expect(ev.title).not.toMatch(/pot\s*odds/i);
+      expect(ev.text).not.toMatch(/pot\s*odds/i);
+    }
+  });
 });
