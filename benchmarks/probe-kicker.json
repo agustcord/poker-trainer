@@ -1,0 +1,25 @@
+{
+  "probe": "kicker-invariants",
+  "handsPerSeed": 500,
+  "seeds": 20,
+  "totalHands": 10000,
+  "heroDecisions": 26690,
+  "npcActions": 105742,
+  "violations": 0,
+  "violationSamples": [],
+  "checks": {
+    "chipConservation": true,
+    "stacksNonNegative": true,
+    "legalActions": true,
+    "heroDecisionsEvaluated": true,
+    "deterministicHash": true,
+    "antiResulting": true
+  },
+  "determinism": {
+    "seed": 1263092555,
+    "traceHashA": "e7c0998b",
+    "traceHashB": "e7c0998b",
+    "equal": true
+  },
+  "traceHash": "ba7334d5"
+}

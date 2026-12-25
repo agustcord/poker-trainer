@@ -72,13 +72,13 @@ describe('memoryAdapter — StoragePort determinista y limpio por instancia', ()
     expect(await s.getMeta('totalXp')).toBe(120);
   });
 
-  it('exportAll incluye schemaVersion 1 y copias aisladas del estado interno', async () => {
+  it('exportAll incluye schemaVersion 2 y copias aisladas del estado interno', async () => {
     const s = createMemoryStorage();
     await s.putDecisionRecord(makeDecisionRecord({ id: 'rec-exp' }));
     await s.putSrsRecord(makeSrsRecord({ conceptId: 'c-manos-premium' }));
     await s.setMeta('totalXp', 40);
     const backup = await s.exportAll();
-    expect(backup.schemaVersion).toBe(1);
+    expect(backup.schemaVersion).toBe(2);
     expect(backup.exportedAt.length).toBeGreaterThan(0);
     expect(backup.decisionLog).toHaveLength(1);
     expect(backup.srsCards).toHaveLength(1);
@@ -97,6 +97,9 @@ describe('memoryAdapter — StoragePort determinista y limpio por instancia', ()
       exportedAt: new Date(BASE_TIMESTAMP).toISOString(),
       decisionLog: [makeDecisionRecord({ id: 'nuevo' })],
       srsCards: [makeSrsRecord({ conceptId: 'c-nuevo' })],
+      handLog: [],
+      sessionLog: [],
+      lessonProgress: [],
       meta: { totalXp: 10 },
     };
     await s.importAll(backup);
@@ -122,9 +125,9 @@ describe('memoryAdapter — StoragePort determinista y limpio por instancia', ()
 });
 
 describe('migrations — DB_VERSION/SCHEMA_VERSION, exportBackup, importBackup, ensureSchemaVersion', () => {
-  it('DB_VERSION y SCHEMA_VERSION son 1', () => {
-    expect(DB_VERSION).toBe(1);
-    expect(SCHEMA_VERSION).toBe(1);
+  it('DB_VERSION y SCHEMA_VERSION son 2 (v2 aditiva de Kicker R4)', () => {
+    expect(DB_VERSION).toBe(2);
+    expect(SCHEMA_VERSION).toBe(2);
   });
 
   it('exportBackup fija exportedAt desde nowMs (determinista) y valida con zod', async () => {
@@ -133,7 +136,7 @@ describe('migrations — DB_VERSION/SCHEMA_VERSION, exportBackup, importBackup, 
     const nowMs = Date.UTC(2026, 2, 15, 12, 30, 0);
     const backup = await exportBackup(s, nowMs);
     expect(backup.exportedAt).toBe(new Date(nowMs).toISOString());
-    expect(backup.schemaVersion).toBe(1);
+    expect(backup.schemaVersion).toBe(2);
     expect(backup.decisionLog).toHaveLength(1);
     const again = await exportBackup(s, nowMs);
     expect(again).toEqual(backup);
@@ -193,16 +196,16 @@ describe('migrations — DB_VERSION/SCHEMA_VERSION, exportBackup, importBackup, 
     ).toThrow(/Backup inválido/);
   });
 
-  it('ensureSchemaVersion escribe schemaVersion 1 en kv_meta si falta', async () => {
+  it('ensureSchemaVersion escribe schemaVersion 2 en kv_meta si falta', async () => {
     const s = createMemoryStorage();
     await ensureSchemaVersion(s);
-    expect(await s.getMeta('schemaVersion')).toBe(1);
+    expect(await s.getMeta('schemaVersion')).toBe(2);
   });
 
   it('ensureSchemaVersion rechaza una DB con schemaVersion superior sin borrar datos', async () => {
     const s = createMemoryStorage();
     await s.putDecisionRecord(makeDecisionRecord({ id: 'no-borrar' }));
-    await s.setMeta('schemaVersion', 2);
+    await s.setMeta('schemaVersion', 3);
     await expect(ensureSchemaVersion(s)).rejects.toThrow(/dbVersionMismatch/);
     expect((await s.getAllDecisionRecords()).map((r) => r.id)).toEqual(['no-borrar']);
   });

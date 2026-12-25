@@ -1,12 +1,16 @@
-// Versionado y backup/restore de la base local (§3.5).
+// Versionado y backup/restore de la base local (§3.5; v2 aditiva R4).
 // `DB_VERSION` es la versión de IndexedDB (onupgradeneeded); `SCHEMA_VERSION` es la versión lógica
 // del contenido guardado en `kv_meta`. Abrir/importar algo de versión superior se rechaza con
 // `dbVersionMismatch` en el mensaje, SIN borrar datos.
+//
+// v2 agrega stores aditivos (`hand_log`, `session_log`, `lesson_progress`); los registros v1
+// (`decision_log`, `srs_cards`, `kv_meta`) no se reescriben. `parseBackupFile` acepta backups
+// `schemaVersion` 1 y 2 y los normaliza a la versión lógica vigente.
 
 import { backupFileSchema, type BackupFile, type StoragePort } from './types';
 
-export const DB_VERSION = 1;
-export const SCHEMA_VERSION = 1;
+export const DB_VERSION = 2;
+export const SCHEMA_VERSION = 2;
 
 const MAX_ISSUES_IN_MESSAGE = 10;
 
@@ -18,8 +22,8 @@ function describeIssues(error: { issues: Array<{ path: Array<string | number>; m
 }
 
 /**
- * Valida un backup crudo con zod (`schemaVersion === 1` obligatorio) y normaliza
- * `meta.schemaVersion`. Lanza Error descriptivo si es inválido; nunca escribe nada.
+ * Valida un backup crudo con zod (`schemaVersion` 1 o 2) y normaliza `meta.schemaVersion` y los
+ * arreglos v2 (vacíos si el backup es v1). Lanza Error descriptivo si es inválido; nunca escribe.
  */
 export function parseBackupFile(raw: unknown): BackupFile {
   const result = backupFileSchema.safeParse(raw);
@@ -45,6 +49,9 @@ export function parseBackupFile(raw: unknown): BackupFile {
     exportedAt: parsed.exportedAt,
     decisionLog: parsed.decisionLog as BackupFile['decisionLog'],
     srsCards: parsed.srsCards as unknown as BackupFile['srsCards'],
+    handLog: (parsed.handLog ?? []) as BackupFile['handLog'],
+    sessionLog: (parsed.sessionLog ?? []) as BackupFile['sessionLog'],
+    lessonProgress: (parsed.lessonProgress ?? []) as BackupFile['lessonProgress'],
     meta,
   };
 }
@@ -78,11 +85,20 @@ export async function exportBackup(storage: StoragePort, nowMs: number): Promise
     schemaVersion: SCHEMA_VERSION,
     exportedAt: new Date(nowMs).toISOString(),
   });
-  return normalized as BackupFile;
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: normalized.exportedAt,
+    decisionLog: normalized.decisionLog as BackupFile['decisionLog'],
+    srsCards: normalized.srsCards as unknown as BackupFile['srsCards'],
+    handLog: (normalized.handLog ?? []) as BackupFile['handLog'],
+    sessionLog: (normalized.sessionLog ?? []) as BackupFile['sessionLog'],
+    lessonProgress: (normalized.lessonProgress ?? []) as BackupFile['lessonProgress'],
+    meta: normalized.meta,
+  };
 }
 
 /**
- * Importa un backup crudo: valida zod (`schemaVersion === 1`) antes de escribir nada.
+ * Importa un backup crudo: valida zod (`schemaVersion` 1 o 2) antes de escribir nada.
  * Si la validación falla, lanza y la DB previa queda intacta.
  */
 export async function importBackup(storage: StoragePort, raw: unknown): Promise<BackupFile> {
