@@ -1,0 +1,99 @@
+/* Kicker R4 — cuaderno coach: portado de K App.jsx (CSS) sin tweaks ni CDN. */
+.kicker-surface .side-note{font-size:10.5px;line-height:1.45;color:var(--faint);padding:0 4px}
+.kicker-surface .play-side{display:flex;flex-direction:column;gap:12px;position:sticky;top:76px;min-width:0}
+.kicker-surface .coach{position:relative;overflow:hidden;color:var(--ink);border-radius:var(--r); background: repeating-linear-gradient(180deg, transparent 0 31px, rgba(29,40,36,.045) 31px 32px), linear-gradient(180deg, var(--paper-2) 0%, var(--paper) 100%); border:1px solid rgba(15,24,20,.35); box-shadow:var(--shadow-deep), inset 0 1px 0 rgba(255,255,255,.65); padding:var(--pad);}
+.kicker-surface .coach::after{content:'';position:absolute;right:-22px;bottom:-22px;width:64px;height:64px;transform:rotate(45deg); background:rgba(29,40,36,.08);border:1px solid rgba(29,40,36,.1);pointer-events:none;}
+.kicker-surface .coach-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.kicker-surface .coach-kicker{display:flex;align-items:center;gap:7px;font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin-bottom:4px}
+.kicker-surface .coach-kicker::before{content:'';width:6px;height:6px;border-radius:50%;background:#c67a1e}
+.kicker-surface .coach-title{font-family:var(--font-display);font-size:23px;font-weight:600;line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
+.kicker-surface .coach-title:focus{outline:none}
+.kicker-surface .seg{display:inline-flex;padding:2px;border-radius:9px;background:rgba(29,40,36,.09);border:1px solid rgba(29,40,36,.13)}
+.kicker-surface .seg button{border:0;background:transparent;color:var(--ink-2);font-size:10.5px;font-weight:700;letter-spacing:.02em; padding:5px 8px;border-radius:7px;min-height:28px;line-height:1.2;white-space:nowrap;}
+.kicker-surface .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper-2);box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.kicker-surface .coach-body{margin-top:14px;padding-top:14px;border-top:1px solid var(--paper-line);position:relative;z-index:1}
+.kicker-surface .stamp{display:inline-block;padding:3px 9px 2px;border:1.5px solid currentColor;border-radius:4px; font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;line-height:1.5; transform:rotate(-1.5deg);color:#9a5a0c;background:rgba(255,255,255,.35);}
+.kicker-surface .stamp--good{color:#1e7c56;background:rgba(109,214,164,.16)}
+.kicker-surface .stamp--bad{color:#b23c31;background:rgba(255,120,103,.14)}
+.kicker-surface .stamp--mid{color:#8a6413;background:rgba(242,193,78,.18)}
+.kicker-surface .advice__action{font-family:var(--font-display);font-size:clamp(28px,3vw,34px);font-weight:600;line-height:1.05;letter-spacing:-.015em;margin:9px 0 4px;color:var(--ink);text-wrap:balance}
+.kicker-surface .advice__concept{font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:.02em}
+.kicker-surface .equity-viz{display:flex;flex-direction:column;gap:7px;margin:14px 0 12px;padding:12px 13px;border-radius:12px;background:rgba(255,255,255,.42);border:1px solid var(--paper-line)}
+.kicker-surface .meter-row{display:flex;align-items:center;gap:9px}
+.kicker-surface .meter-label{flex:0 0 72px;font-size:10.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.kicker-surface .meter-track{position:relative;flex:1;height:9px;border-radius:999px;background:rgba(29,40,36,.12);overflow:hidden}
+.kicker-surface .meter-fill{height:100%;border-radius:inherit;min-width:3px;transition:width .35s ease}
+.kicker-surface .meter-fill--eq{background:linear-gradient(90deg,#2d6a53,#173f32)}
+.kicker-surface .meter-fill--price{background:linear-gradient(90deg,#e3a14a,#c67a1e)}
+.kicker-surface .meter-val{flex:0 0 36px;text-align:right;font-size:12px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.kicker-surface .advice__reason{font-size:13.5px;line-height:1.58;color:#26332e;text-wrap:pretty}
+.kicker-surface .advice__foot{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(29,40,36,.2);font-size:10px;line-height:1.45;color:#6c7a73}
+.kicker-surface .coach-thinking{display:flex;gap:11px;align-items:flex-start;padding:4px 0 2px}
+.kicker-surface .coach-thinking__icon{flex:0 0 auto;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(29,40,36,.09);color:var(--ink);margin-top:2px}
+.kicker-surface .coach-thinking__title{font-family:var(--font-display);font-size:21px;font-weight:600;line-height:1.15;color:var(--ink);margin-bottom:3px}
+.kicker-surface .coach-thinking__text{font-size:13px;line-height:1.55;color:#33413b}
+.kicker-surface .coach-exam{padding:4px 0 0}
+.kicker-surface .coach-exam__q{font-family:var(--font-display);font-size:25px;font-weight:600;line-height:1.12;color:var(--ink);margin:8px 0 7px;letter-spacing:-.01em}
+.kicker-surface .coach-exam__text{font-size:13px;line-height:1.55;color:#33413b}
+.kicker-surface .coach-exam__hint{margin-top:12px;display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:var(--ink-2);background:rgba(255,255,255,.45);border:1px solid var(--paper-line);border-radius:10px;padding:9px 11px}
+.kicker-surface .feedback{margin-top:16px;padding-top:14px;border-top:1px solid var(--paper-line);position:relative;z-index:1}
+.kicker-surface .feedback__label{font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:#7a8881;margin-bottom:7px}
+.kicker-surface .feedback__card{border-radius:13px;padding:13px 13px 12px;border:1px solid rgba(29,40,36,.14);background:rgba(255,255,255,.42)}
+.kicker-surface .feedback__card.v-good{background:rgba(109,214,164,.16);border-color:rgba(35,132,92,.3)}
+.kicker-surface .feedback__card.v-bad{background:rgba(255,120,103,.12);border-color:rgba(190,68,55,.34)}
+.kicker-surface .feedback__card.v-mid{background:rgba(242,193,78,.16);border-color:rgba(174,128,29,.3)}
+.kicker-surface .feedback__top{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;margin-bottom:6px;flex-wrap:wrap}
+.kicker-surface .feedback__title{font-family:var(--font-display);font-size:20px;font-weight:600;line-height:1.12;color:var(--ink);letter-spacing:-.01em}
+.kicker-surface .feedback__text{font-size:13px;line-height:1.55;color:#2b3833}
+.kicker-surface .feedback__moves{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kicker-surface .move-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:7px;font-size:10.5px;font-weight:700;background:rgba(29,40,36,.08);color:var(--ink);border:1px solid rgba(29,40,36,.12)}
+.kicker-surface .move-chip span{font-weight:600;color:var(--ink-2)}
+.kicker-surface .feedback__coach{font-size:11px;font-weight:700;color:var(--ink-2);margin-top:8px}
+.kicker-surface .coach-empty{margin-top:16px;padding-top:14px;border-top:1px solid var(--paper-line);display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.5;color:var(--ink-2);position:relative;z-index:1}
+.kicker-surface .coach-empty svg{flex:0 0 auto;margin-top:2px;color:#9a5a0c}
+.kicker-surface .side-note{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 17px;}
+.kicker-surface .side-note__title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.kicker-surface .side-note__title b{color:var(--accent);font-weight:700}
+.kicker-surface .rival-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid var(--line);font-size:12px}
+.kicker-surface .rival-row:first-of-type{border-top:0}
+.kicker-surface .rival-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:var(--seat-color)}
+.kicker-surface .rival-row b{font-weight:700;color:var(--text);min-width:56px}
+.kicker-surface .rival-row span{color:var(--muted);font-size:11.5px}
+.kicker-surface .side-note__foot{margin-top:9px;padding-top:10px;border-top:1px dashed var(--line);font-size:10.5px;color:var(--faint);line-height:1.45}
+.kicker-surface .meter-fill{display:block}
+
+/* K2 — Sellos de procedencia (SealBadge) y descargos honestos en papel y en oscuro */
+.kicker-surface .coach-seal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 4px;
+}
+.kicker-surface .seal-badge {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  border-width: 1px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.kicker-surface .coach-disclaimers {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #55645d;
+}
+.kicker-surface .ci95-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #55645d;
+  margin-top: 2px;
+}
+.kicker-surface .review-seal-cell {
+  margin-top: 8px;
+  display: inline-flex;
+}

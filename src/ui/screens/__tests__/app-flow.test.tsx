@@ -1,30 +1,30 @@
 // @vitest-environment jsdom
-// T7 — Tests de integración de la app real (jsdom, `createMemoryStorage()` inyectado por
-// `storageOverride` y reloj fijo por `initialNowMs`):
-//  1. flujo lección completo de 9 decisiones con 1 error → repaso final → desbloqueo
-//  2. mapa recién onboarded: 12 nodos, sólo la primera lección desbloqueada
-//  3. drill de fuga con 6 decisiones exactas
-//  4. import inválido: mensaje en pantalla y XP previo intacto
-//  5. persistencia tras desmontar y volver a montar
-//  6. rama `?spike=1` (harness de T1) sigue viva
-//  7. contrato de scoring: `data-grade` mostrado === `grade` persistido en 30 combinaciones
+// Plan R4 (K2) — Tests de integración de la superficie Kicker real (`App` → `KickerApp`) en jsdom con
+// `createMemoryStorage()` inyectado por `storageOverride`:
+//  1. arranque directo en Jugar (sin Onboarding ni Mapa) y 4 pestañas principales
+//  2. navegación por pestañas y por hash, incluido `#/aprender/desafios`
+//  3. partida real hasta «Siguiente mano», «Última jugada» con sello y hand_log persistido e idempotente
+//  4. persistencia entre montajes (mano, stack e historial de Revisión) y modo «Después» sin spoiler
+//  5. Aprender con 17 lecciones, quiz de 3 opciones y progreso persistido en `lesson_progress`
+//  6. Desafíos confinados con TableExercise + FeedbackPanel sellado y botón de vuelta a Aprender
+//  7. reinicio honesto de sesión conservando el historial cerrado
+//  8. rama `?spike=1` (harness de T1) sigue viva
+//  9. contrato de scoring: `data-grade` mostrado === `grade` persistido en 30 combinaciones
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../../../App';
-import type { ButtonId, DecisionRecord, ProfileId, Spot } from '../../../domain/types';
+import { LESSONS } from '../../../game/lessons';
+import type { ProfileId, Spot } from '../../../domain/types';
 import { createMemoryStorage } from '../../../storage/memoryAdapter';
-import { META_KEYS, type StoragePort } from '../../../storage/types';
+import type { StoragePort } from '../../../storage/types';
 import { BUTTON_TESTID, TESTID } from '../../dataTestIds';
 import {
   CURRICULUM,
-  DATASET_HASH,
   buildDrillRun,
   createEmptyAppState,
-  finalizeLesson,
   recordDecision,
-  startLessonRun,
 } from '../../sessionController';
 import { TableExercise } from '../../table/TableExercise';
 
@@ -32,6 +32,17 @@ const NOW_MS = new Date(2026, 0, 15, 23, 30).getTime();
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/');
+  // Movimiento reducido en jsdom: acorta los delays NPC del motor a ~30 ms sin timers falsos.
+  window.matchMedia = ((query: string) => ({
+    matches: query.includes('prefers-reduced-motion'),
+    media: query,
+    onchange: null,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
 });
 
 afterEach(() => {
@@ -49,338 +60,253 @@ function spotById(id: string): Spot {
   return spot;
 }
 
-function outcomeFor(spot: Spot, grade: 'optimal' | 'acceptable' | 'suboptimal') {
-  return spot.buttonOutcomes.find(
-    (outcome) => outcome.enabled && outcome.coverage === 'en_arbol' && outcome.grade === grade,
+async function waitForHeroDockEnabled() {
+  await waitFor(
+    () => {
+      const passBtn = screen.getByTestId(TESTID.pasarIgualar) as HTMLButtonElement;
+      const foldBtn = screen.getByTestId(TESTID.dockFold) as HTMLButtonElement;
+      expect(passBtn.disabled === false || foldBtn.disabled === false).toBe(true);
+    },
+    { timeout: 5000 },
   );
 }
 
-async function completeOnboarding(user: ReturnType<typeof userEvent.setup>) {
-  const finish = await screen.findByTestId(TESTID.onboardingFinish);
-  await user.click(finish);
-  await user.click(screen.getByTestId(TESTID.onboardingFinish));
-  await user.click(screen.getByTestId(TESTID.onboardingFinish));
-  await screen.findByTestId(TESTID.mapScreen);
-}
-
-function seedLeakRecords(nowMs: number): DecisionRecord[] {
-  const spots = CURRICULUM.spots.filter((spot) => spot.conceptId === 'c-river-call-exacto');
-  const records: DecisionRecord[] = [];
-  for (let index = 0; index < 8; index++) {
-    const spot = spots[index % spots.length];
-    records.push({
-      id: `seed-leak-${index}`,
-      sessionId: 'seed-session',
-      mode: 'lesson',
-      conceptId: spot.conceptId,
-      spotId: spot.id,
-      variantIndex: spot.variantIndex,
-      ruleId: spot.ruleId,
-      timestamp: nowMs - 60_000 + index,
-      profile: 'base',
-      position: 'BTN',
-      street: 'river',
-      textureClass: 'seca',
-      errorCategory: 'overfold',
-      leakGroupKey: 'calle:river:overfold',
-      chosenButton: 'fold',
-      bestButtons: ['call'],
-      grade: 'suboptimal',
-      score: 0,
-      difficulty: 2,
-      isFirstAttempt: true,
-      coverage: 'en_arbol',
-      xpAwarded: 0,
-      elapsedMs: 1500,
-      microQuestion: 'none',
-      markedForReview: false,
-      seal: 'regla_probabilidad',
-      equity: 0.45,
-      potOdds: 0.3,
-      spr: 1.5,
-      datasetHash: DATASET_HASH,
-    });
+async function playOneFullHand(user: ReturnType<typeof userEvent.setup>) {
+  for (let guard = 0; guard < 80; guard++) {
+    if (screen.queryByTestId(TESTID.siguienteMano)) return;
+    await waitForHeroDockEnabled();
+    if (screen.queryByTestId(TESTID.siguienteMano)) return;
+    const passBtn = screen.getByTestId(TESTID.pasarIgualar) as HTMLButtonElement;
+    const foldBtn = screen.getByTestId(TESTID.dockFold) as HTMLButtonElement;
+    if (!passBtn.disabled) {
+      await user.click(passBtn);
+    } else if (!foldBtn.disabled) {
+      await user.click(foldBtn);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 40));
   }
-  return records;
+  throw new Error('No se cerró la mano dentro del límite de decisiones del héroe');
 }
 
-describe('App — flujo de lección completo', () => {
-  it('9 decisiones con 1 error: 3 micro-preguntas, repaso final y desbloqueo de la lección siguiente', async () => {
+describe('App Kicker — arranque y navegación', () => {
+  it('arranca directo en Jugar sin Onboarding ni Mapa, con coach, dock y 4 pestañas principales', async () => {
+    const storage = createMemoryStorage();
+    renderApp(storage);
+
+    const play = await screen.findByTestId(TESTID.pantallaJugar);
+    expect(screen.queryByTestId(TESTID.onboardingScreen)).toBeNull();
+    expect(screen.queryByTestId(TESTID.mapScreen)).toBeNull();
+    expect(screen.getByTestId(TESTID.coachCard)).toBeTruthy();
+    expect(screen.getByTestId(TESTID.pasarIgualar)).toBeTruthy();
+    expect(screen.getByTestId(TESTID.subirApostar)).toBeTruthy();
+    expect(screen.getByTestId(TESTID.dockFold)).toBeTruthy();
+    expect(within(screen.getByTestId('kicker-app')).getAllByRole('link').length).toBeGreaterThanOrEqual(4);
+    expect(screen.getByTestId(TESTID.tabJugar).getAttribute('aria-current')).toBe('page');
+    expect(play.getAttribute('data-screen')).toBe('jugar');
+  }, 15000);
+
+  it('las 4 pestañas y el hash llevan a Jugar, Revisar, Progreso y Aprender (17 lecciones)', async () => {
     const user = userEvent.setup({ delay: null });
     const storage = createMemoryStorage();
     renderApp(storage);
-    await completeOnboarding(user);
+    await screen.findByTestId(TESTID.pantallaJugar);
 
-    const lessons = [...CURRICULUM.lessons].sort((a, b) => a.order - b.order);
-    const lesson1 = lessons[0];
-    const lesson2 = lessons[1];
-    expect(lesson1.id).toBe('u1-l1-manos-y-posicion');
+    await user.click(screen.getByTestId(TESTID.tabRevisar));
+    await screen.findByTestId(TESTID.pantallaRevisar);
+    expect(window.location.hash).toBe('#/revisar');
 
-    await user.click(screen.getByTestId(`lesson-node-${lesson1.id}`));
+    await user.click(screen.getByTestId(TESTID.tabProgreso));
+    const progress = await screen.findByTestId(TESTID.pantallaProgreso);
+    expect(progress.querySelectorAll('.kpi__label').length).toBe(4);
+    expect(screen.getByTestId(TESTID.streakCount)).toBeTruthy();
+    expect(screen.getByTestId(TESTID.freezeCount)).toBeTruthy();
+
+    await user.click(screen.getByTestId(TESTID.tabAprender));
+    const learn = await screen.findByTestId(TESTID.pantallaAprender);
+    expect(within(learn).getAllByTestId(TESTID.lessonTab).length).toBe(LESSONS.length);
+    expect(LESSONS.length).toBe(17);
+
+    window.location.hash = '#/jugar';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await screen.findByTestId(TESTID.pantallaJugar);
+  }, 15000);
+
+  it('el arranque directo por URL #/aprender/desafios monta Desafíos con botón de vuelta a Aprender', async () => {
+    const user = userEvent.setup({ delay: null });
+    window.history.replaceState(null, '', '/#/aprender/desafios');
+    const storage = createMemoryStorage();
+    renderApp(storage);
+
+    await screen.findByTestId(TESTID.desafiosScreen);
     await screen.findByTestId(TESTID.tableScreen);
+    expect(screen.queryByTestId(TESTID.pantallaJugar)).toBeNull();
 
-    let microQuestions = 0;
-    let failedConceptId: string | null = null;
+    await user.click(screen.getByTestId(TESTID.volverAprender));
+    await screen.findByTestId(TESTID.pantallaAprender);
+    expect(window.location.hash).toBe('#/aprender');
+  }, 15000);
+});
 
-    for (let slot = 0; slot < 9; slot++) {
-      const table = await screen.findByTestId(TESTID.tableScreen);
-      const spotId = table.getAttribute('data-spot-id');
-      expect(spotId).toBeTruthy();
-      const spot = spotById(spotId as string);
+describe('App Kicker — mesa, coach y persistencia v2', () => {
+  it('juega una mano completa con dock real, muestra Última jugada sellada y persiste en hand_log y Revisar', async () => {
+    const user = userEvent.setup({ delay: null });
+    const storage = createMemoryStorage();
+    const view = renderApp(storage);
+    await screen.findByTestId(TESTID.pantallaJugar);
 
-      if (screen.queryByTestId(TESTID.microQuestion)) microQuestions += 1;
+    await playOneFullHand(user);
+    const nextBtn = await screen.findByTestId(TESTID.siguienteMano);
+    const ultima = screen.getByTestId(TESTID.ultimaJugada);
+    expect(ultima).toBeTruthy();
+    const ultimaSeal = screen.getByTestId(TESTID.ultimaJugadaSeal);
+    expect(ultimaSeal.querySelector('[data-source-type="regla_probabilidad"]')).not.toBeNull();
 
-      const outcome = slot === 0 ? outcomeFor(spot, 'suboptimal') : outcomeFor(spot, 'optimal');
-      if (!outcome) throw new Error(`sin botón evaluable en el slot ${slot} (${spot.id})`);
-      if (slot === 0) failedConceptId = spot.conceptId;
+    await waitFor(async () => {
+      const logs = await storage.getAllHandLogs();
+      expect(logs.length).toBe(1);
+    });
 
-      await user.click(screen.getByTestId(BUTTON_TESTID[outcome.button]));
-      await screen.findByTestId(TESTID.feedbackPanel);
-      await user.click(screen.getByTestId(TESTID.btnNextSpot));
-
-      if (slot < 8) {
-        await waitFor(() => {
-          const next = screen.getByTestId(TESTID.tableScreen);
-          expect(next.getAttribute('data-spot-id')).not.toBe(spotId);
-        });
-      }
-    }
-
-    // Exactamente 3 micro-preguntas en la corrida (slots 3, 6 y 9).
-    expect(microQuestions).toBe(3);
-
-    // Repaso final con el concepto fallado.
-    const reviewPanel = await screen.findByTestId(TESTID.reviewLoopPanel);
-    expect(reviewPanel.getAttribute('data-pending-count')).toBe('1');
-    const reviewTable = within(reviewPanel).getByTestId(TESTID.tableScreen);
-    const reviewSpot = spotById(reviewTable.getAttribute('data-spot-id') as string);
-    expect(reviewSpot.conceptId).toBe(failedConceptId);
-
-    const reviewOptimal = outcomeFor(reviewSpot, 'optimal');
-    expect(reviewOptimal).toBeTruthy();
-    await user.click(screen.getByTestId(BUTTON_TESTID[reviewOptimal!.button]));
-    await screen.findByTestId(TESTID.feedbackPanel);
-    await user.click(screen.getByTestId(TESTID.btnNextSpot));
-
+    await user.click(nextBtn);
     await waitFor(() => {
-      expect(screen.getByTestId(TESTID.reviewLoopPanel).getAttribute('data-pending-count')).toBe('0');
+      expect(screen.getByTestId(TESTID.handNumber).textContent).toContain('2');
     });
 
-    await user.click(screen.getByTestId('review-loop-back-to-map'));
-    const map = await screen.findByTestId(TESTID.mapScreen);
-    expect(within(map).getByTestId(`lesson-node-${lesson1.id}`).getAttribute('data-completed')).toBe(
-      'true',
+    await user.click(screen.getByTestId(TESTID.tabRevisar));
+    const revisar = await screen.findByTestId(TESTID.pantallaRevisar);
+    const timeline = await within(revisar).findByTestId('review-timeline');
+    const items = within(timeline).getAllByTestId('timeline-item');
+    expect(items.length).toBeGreaterThan(0);
+    expect(timeline.querySelectorAll('[data-source-type]').length).toBe(items.length);
+    expect(revisar.textContent).not.toContain('Ejemplos simulados hasta que cierres');
+    expect((revisar.textContent ?? '').toLowerCase()).not.toContain('si recargás');
+
+    // Desmontar y volver a montar con el mismo storage conserva mano, stack inicial y Revisión.
+    view.unmount();
+    window.history.replaceState(null, '', '/');
+    renderApp(storage);
+    await screen.findByTestId(TESTID.pantallaJugar);
+    await waitFor(() => {
+      expect(screen.getByTestId(TESTID.handNumber).textContent).toContain('2');
+    });
+    expect(screen.getByTestId(TESTID.heroStack).textContent).not.toBe('');
+    await user.click(screen.getByTestId(TESTID.tabRevisar));
+    const revisar2 = await screen.findByTestId(TESTID.pantallaRevisar);
+    expect((await within(revisar2).findByTestId('review-timeline')).getAttribute('data-decision-count')).not.toBe(
+      '0',
     );
-    expect(within(map).getByTestId(`lesson-node-${lesson2.id}`).getAttribute('data-unlocked')).toBe(
-      'true',
-    );
-  }, 30000);
-});
+    expect((await storage.getAllHandLogs()).length).toBe(1);
+  }, 45000);
 
-describe('App — mapa', () => {
-  it('recién onboarded: exactamente 12 nodos de lección y sólo la primera desbloqueada', async () => {
+  it('modo Después oculta la recomendación y la barra de equity antes de actuar', async () => {
     const user = userEvent.setup({ delay: null });
     const storage = createMemoryStorage();
     renderApp(storage);
-    await completeOnboarding(user);
+    await screen.findByTestId(TESTID.pantallaJugar);
 
-    const map = await screen.findByTestId(TESTID.mapScreen);
-    const nodes = map.querySelectorAll('[data-testid^="lesson-node-"]');
-    expect(nodes.length).toBe(12);
-
-    const lessons = [...CURRICULUM.lessons].sort((a, b) => a.order - b.order);
-    lessons.forEach((lesson, index) => {
-      const node = within(map).getByTestId(`lesson-node-${lesson.id}`) as HTMLButtonElement;
-      if (index === 0) {
-        expect(node.getAttribute('data-unlocked')).toBe('true');
-        expect(node.disabled).toBe(false);
-      } else {
-        expect(node.getAttribute('data-unlocked')).toBe('false');
-        expect(node.disabled).toBe(true);
-      }
-      expect(node.getAttribute('data-completed')).toBe('false');
+    await user.click(screen.getByTestId('coach-mode-after'));
+    await waitForHeroDockEnabled();
+    const coach = screen.getByTestId(TESTID.coachCard);
+    await waitFor(() => {
+      expect(within(coach).queryByTestId('equity-bar')).toBeNull();
+      expect(coach.textContent).toContain('Modo examen');
     });
 
-    // Racha y freezes visibles desde el arranque.
-    expect(within(map).getByTestId(TESTID.streakCount).textContent).toBe('0');
-    expect(within(map).getByTestId(TESTID.freezeCount).textContent).toBe('2');
-  });
+    const passBtn = screen.getByTestId(TESTID.pasarIgualar) as HTMLButtonElement;
+    const foldBtn = screen.getByTestId(TESTID.dockFold) as HTMLButtonElement;
+    await user.click(!passBtn.disabled ? passBtn : foldBtn);
+    await screen.findByTestId(TESTID.ultimaJugada);
+    expect(screen.getByTestId('coach-mode-after').getAttribute('aria-pressed')).toBe('true');
+  }, 15000);
 
-  it('las 3 pestañas de navegación están siempre disponibles y llevan a cada pantalla', async () => {
+  it('«Reiniciar sesión» arranca una sesión nueva en mano 1 con stack 1000 y conserva hand_log previo', async () => {
     const user = userEvent.setup({ delay: null });
     const storage = createMemoryStorage();
     renderApp(storage);
-    await completeOnboarding(user);
+    await screen.findByTestId(TESTID.pantallaJugar);
 
-    await user.click(screen.getByTestId(TESTID.navProgress));
-    await screen.findByTestId(TESTID.progressScreen);
-
-    await user.click(screen.getByTestId(TESTID.navReview));
-    await screen.findByTestId(TESTID.srsReviewScreen);
-
-    await user.click(screen.getByTestId(TESTID.navMap));
-    await screen.findByTestId(TESTID.mapScreen);
-  });
-});
-
-describe('App — drill de fuga', () => {
-  it('desde Progreso: 1..3 fugas visibles, click en «Practicar tanda» y exactamente 6 decisiones', async () => {
-    const user = userEvent.setup({ delay: null });
-    const storage = createMemoryStorage();
-    await storage.setMeta(META_KEYS.onboarded, true);
-    for (const record of seedLeakRecords(NOW_MS)) {
-      await storage.putDecisionRecord(record);
-    }
-
-    renderApp(storage);
-    await screen.findByTestId(TESTID.mapScreen);
-    await user.click(screen.getByTestId(TESTID.navProgress));
-
-    const progress = await screen.findByTestId(TESTID.progressScreen);
-    const leakItems = within(progress).getAllByTestId(TESTID.leakItem);
-    expect(leakItems.length).toBeGreaterThanOrEqual(1);
-    expect(leakItems.length).toBeLessThanOrEqual(3);
-    expect(leakItems[0].getAttribute('data-leak-key')).toBeTruthy();
-
-    await user.click(within(leakItems[0]).getByTestId(TESTID.leakDrillButton));
-    await screen.findByTestId(TESTID.tableScreen);
-
-    let decisions = 0;
-    for (let step = 0; step < 6; step++) {
-      const table = await screen.findByTestId(TESTID.tableScreen);
-      const spot = spotById(table.getAttribute('data-spot-id') as string);
-      const enabled = spot.buttonOutcomes.find((outcome) => outcome.enabled);
-      if (!enabled) throw new Error(`spot sin botones habilitados: ${spot.id}`);
-
-      await user.click(screen.getByTestId(BUTTON_TESTID[enabled.button as ButtonId]));
-      await screen.findByTestId(TESTID.feedbackPanel);
-      decisions += 1;
-      await user.click(screen.getByTestId(TESTID.btnNextSpot));
-
-      if (step < 5) {
-        await waitFor(() => {
-          const next = screen.getByTestId(TESTID.tableScreen);
-          expect(next.getAttribute('data-spot-id')).not.toBe(spot.id);
-        });
-      }
-    }
-
-    expect(decisions).toBe(6);
-    await screen.findByTestId('lesson-done');
-  }, 30000);
-});
-
-describe('App — export / import de progreso', () => {
-  it('un archivo inválido muestra el mensaje de error y conserva el XP previo', async () => {
-    const user = userEvent.setup({ delay: null });
-    const storage = createMemoryStorage();
-    await storage.setMeta(META_KEYS.onboarded, true);
-    await storage.setMeta(META_KEYS.totalXp, 50);
-
-    renderApp(storage);
-    await screen.findByTestId(TESTID.mapScreen);
-    await user.click(screen.getByTestId(TESTID.navProgress));
-
-    const progress = await screen.findByTestId(TESTID.progressScreen);
-    expect(within(progress).getByTestId(TESTID.xpValue).textContent).toBe('50');
-
-    const badFile = new File(['{"schemaVersion":2,"exportedAt":"2026-01-15T00:00:00.000Z"}'], 'malo.json', {
-      type: 'application/json',
+    await playOneFullHand(user);
+    await user.click(await screen.findByTestId(TESTID.siguienteMano));
+    await waitFor(() => {
+      expect(screen.getByTestId(TESTID.handNumber).textContent).toContain('2');
     });
-    const input = within(progress).getByTestId(TESTID.importProgressInput) as HTMLInputElement;
-    await user.upload(input, badFile);
+    await waitFor(async () => {
+      expect((await storage.getAllHandLogs()).length).toBe(1);
+    });
 
-    const message = await screen.findByTestId('import-message');
-    expect(message.textContent).toContain('No se pudo importar');
-    expect(screen.getByTestId(TESTID.xpValue).textContent).toBe('50');
-  });
+    await user.click(screen.getByTestId(TESTID.tabProgreso));
+    const progress = await screen.findByTestId(TESTID.pantallaProgreso);
+    await user.click(within(progress).getByTestId(TESTID.reiniciarSesion));
 
-  it('round-trip: exportar un backup y reimportarlo en otra base conserva el progreso', async () => {
-    const source = createMemoryStorage();
-    await source.setMeta(META_KEYS.onboarded, true);
-    await source.setMeta(META_KEYS.totalXp, 42);
-    const backup = await source.exportAll();
-    const serialized = JSON.stringify(backup);
-
-    const target = createMemoryStorage();
-    const parsed = JSON.parse(serialized) as typeof backup;
-    await target.importAll(parsed);
-    expect(await target.getMeta(META_KEYS.totalXp)).toBe(42);
-    expect(await target.getMeta(META_KEYS.onboarded)).toBe(true);
-
-    renderApp(target);
-    await screen.findByTestId(TESTID.mapScreen);
-    await userEvent.setup({ delay: null }).click(screen.getByTestId(TESTID.navProgress));
-    expect((await screen.findByTestId(TESTID.xpValue)).textContent).toBe('42');
-  });
+    await screen.findByTestId(TESTID.pantallaJugar);
+    expect(screen.getByTestId(TESTID.handNumber).textContent).toContain('1');
+    expect(screen.getByTestId(TESTID.heroStack).textContent).toBe('1.000');
+    expect((await storage.getAllHandLogs()).length).toBe(1);
+  }, 45000);
 });
 
-describe('App — persistencia entre montajes', () => {
-  it('desmontar y volver a montar con la misma base conserva XP y lección completada', async () => {
+describe('App Kicker — Aprender y Desafíos', () => {
+  it('quiz de 3 opciones guarda lesson_progress y conserva el estado al volver a montar', async () => {
     const user = userEvent.setup({ delay: null });
     const storage = createMemoryStorage();
-    await storage.setMeta(META_KEYS.onboarded, true);
-
-    // Se siembra una lección completada con el controlador real (mismo camino que la app).
-    const { run, state: started } = await startLessonRun(
-      storage,
-      createEmptyAppState(),
-      'u1-l1-manos-y-posicion',
-      NOW_MS,
-    );
-    let state = started;
-    let activeRun = run;
-    for (const slot of run.slots) {
-      const outcome = outcomeFor(slot.spot, 'optimal');
-      if (!outcome) throw new Error(`sin optimal en ${slot.spot.id}`);
-      const result = await recordDecision({
-        state,
-        storage,
-        run: activeRun,
-        spot: slot.spot,
-        slotIndex: slot.slotIndex,
-        profile: activeRun.activeProfile,
-        mode: 'lesson',
-        chosenButton: outcome.button,
-        elapsedMs: 150,
-        microQuestionResult: 'none',
-        nowMs: NOW_MS,
-      });
-      state = result.state;
-      activeRun = {
-        ...activeRun,
-        sessionRecords: [...activeRun.sessionRecords, result.record!],
-        attemptedSlotIndexes: [...activeRun.attemptedSlotIndexes, slot.slotIndex],
-      };
-    }
-    const finalized = await finalizeLesson({
-      storage,
-      state,
-      lessonId: 'u1-l1-manos-y-posicion',
-      sessionRecords: activeRun.sessionRecords,
-      nowMs: NOW_MS,
-    });
-    const expectedXp = String(finalized.state.meta.totalXp);
-    expect(Number(expectedXp)).toBeGreaterThan(0);
-
+    const firstLesson = LESSONS[0];
     const first = renderApp(storage);
-    await screen.findByTestId(TESTID.mapScreen);
-    expect(
-      screen.getByTestId('lesson-node-u1-l1-manos-y-posicion').getAttribute('data-completed'),
-    ).toBe('true');
-    await user.click(screen.getByTestId(TESTID.navProgress));
-    expect((await screen.findByTestId(TESTID.xpValue)).textContent).toBe(expectedXp);
+    await screen.findByTestId(TESTID.pantallaJugar);
+
+    await user.click(screen.getByTestId(TESTID.tabAprender));
+    await screen.findByTestId(TESTID.pantallaAprender);
+    await user.click(await screen.findByTestId(`quiz-option-${firstLesson.quiz.answer}`));
+
+    await waitFor(async () => {
+      const rec = await storage.getLessonProgress(firstLesson.id);
+      expect(rec?.quizCorrect).toBe(true);
+      expect(rec?.quizDone).toBe(true);
+    });
     first.unmount();
 
     window.history.replaceState(null, '', '/');
     renderApp(storage);
-    await screen.findByTestId(TESTID.mapScreen);
-    expect(
-      screen.getByTestId('lesson-node-u1-l1-manos-y-posicion').getAttribute('data-completed'),
-    ).toBe('true');
-    await user.click(screen.getByTestId(TESTID.navProgress));
-    expect((await screen.findByTestId(TESTID.xpValue)).textContent).toBe(expectedXp);
-  });
+    await screen.findByTestId(TESTID.pantallaJugar);
+    await user.click(screen.getByTestId(TESTID.tabAprender));
+    await screen.findByTestId(TESTID.pantallaAprender);
+    await waitFor(() => {
+      const correctBtn = screen.getByTestId(`quiz-option-${firstLesson.quiz.answer}`);
+      expect(correctBtn.className).toContain('is-correct');
+    });
+  }, 20000);
+
+  it('Desafíos se alcanza sólo desde Aprender y monta spot sellado con TableExercise + FeedbackPanel', async () => {
+    const user = userEvent.setup({ delay: null });
+    const storage = createMemoryStorage();
+    renderApp(storage);
+    await screen.findByTestId(TESTID.pantallaJugar);
+
+    expect(screen.queryByTestId(TESTID.tableScreen)).toBeNull();
+    await user.click(screen.getByTestId(TESTID.tabAprender));
+    await screen.findByTestId(TESTID.pantallaAprender);
+    expect(screen.queryByTestId(TESTID.tableScreen)).toBeNull();
+
+    await user.click(screen.getByTestId(TESTID.irADesafios));
+    await screen.findByTestId(TESTID.desafiosScreen);
+    expect(window.location.hash).toBe('#/aprender/desafios');
+    const table = await screen.findByTestId(TESTID.tableScreen);
+    const spot = spotById(table.getAttribute('data-spot-id') as string);
+    const enabled = spot.buttonOutcomes.find((outcome) => outcome.enabled);
+    expect(enabled).toBeDefined();
+
+    await user.click(screen.getByTestId(BUTTON_TESTID[enabled!.button]));
+    await screen.findByTestId(TESTID.feedbackPanel);
+    expect(screen.getByTestId(TESTID.feedbackSeal).getAttribute('data-source-type')).toBeTruthy();
+
+    await user.click(screen.getByTestId(TESTID.btnNextSpot));
+    await waitFor(() => {
+      const nextTable = screen.getByTestId(TESTID.tableScreen);
+      expect(nextTable.getAttribute('data-spot-id')).not.toBe(spot.id);
+    });
+
+    await user.click(screen.getByTestId(TESTID.volverAprender));
+    await screen.findByTestId(TESTID.pantallaAprender);
+    expect(window.location.hash).toBe('#/aprender');
+  }, 20000);
 });
 
 describe('App — rama heredada ?spike=1', () => {
