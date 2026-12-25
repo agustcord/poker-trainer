@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+.env*
+*.local
+playwright-report/
+test-results/
+.vite/
+benchmarks/playwright-results.json
+*.log
+.DS_Store

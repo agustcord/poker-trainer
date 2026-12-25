@@ -1,0 +1,258 @@
+{
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.33 Safari/537.36",
+  "count": 30,
+  "meanMs": 7.393333333482345,
+  "p95Ms": 34,
+  "maxMs": 36.30000000447035,
+  "p95PostflopMs": 3.3000000044703484,
+  "preflopMcMeanMs": 19.31000000014901,
+  "perSpotMs": [
+    16,
+    17.399999998509884,
+    36.30000000447035,
+    26,
+    9.200000002980232,
+    10.599999994039536,
+    7.100000001490116,
+    31,
+    5.5,
+    34,
+    3.399999998509884,
+    2.7000000029802322,
+    3.3000000044703484,
+    0.8999999985098839,
+    3.100000001490116,
+    2.7999999970197678,
+    2.8000000044703484,
+    1,
+    3.1999999955296516,
+    3.100000001490116,
+    0.29999999701976776,
+    0.3999999985098839,
+    0.4000000059604645,
+    0.09999999403953552,
+    0.6000000014901161,
+    0.20000000298023224,
+    0.19999999552965164,
+    0.10000000149011612,
+    0.10000000149011612,
+    0
+  ],
+  "perSpotDetails": [
+    {
+      "index": 0,
+      "street": "preflop",
+      "ms": 16,
+      "equity": 0.40259198672902796,
+      "method": "mc"
+    },
+    {
+      "index": 1,
+      "street": "preflop",
+      "ms": 17.399999998509884,
+      "equity": 0.8346830321915795,
+      "method": "mc"
+    },
+    {
+      "index": 2,
+      "street": "preflop",
+      "ms": 36.30000000447035,
+      "equity": 0.41687422354759757,
+      "method": "mc"
+    },
+    {
+      "index": 3,
+      "street": "preflop",
+      "ms": 26,
+      "equity": 0.3949230598357343,
+      "method": "mc"
+    },
+    {
+      "index": 4,
+      "street": "preflop",
+      "ms": 9.200000002980232,
+      "equity": 0.2528947338439863,
+      "method": "mc"
+    },
+    {
+      "index": 5,
+      "street": "preflop",
+      "ms": 10.599999994039536,
+      "equity": 0.3906713139005861,
+      "method": "mc"
+    },
+    {
+      "index": 6,
+      "street": "preflop",
+      "ms": 7.100000001490116,
+      "equity": 0.3174793216057819,
+      "method": "mc"
+    },
+    {
+      "index": 7,
+      "street": "preflop",
+      "ms": 31,
+      "equity": 0.3581609996534224,
+      "method": "mc"
+    },
+    {
+      "index": 8,
+      "street": "preflop",
+      "ms": 5.5,
+      "equity": 0.1551812729539405,
+      "method": "mc"
+    },
+    {
+      "index": 9,
+      "street": "preflop",
+      "ms": 34,
+      "equity": 0.5626988688688053,
+      "method": "mc"
+    },
+    {
+      "index": 10,
+      "street": "flop",
+      "ms": 3.399999998509884,
+      "equity": 0.399005311329255,
+      "method": "exact"
+    },
+    {
+      "index": 11,
+      "street": "flop",
+      "ms": 2.7000000029802322,
+      "equity": 0.8482441603535353,
+      "method": "exact"
+    },
+    {
+      "index": 12,
+      "street": "flop",
+      "ms": 3.3000000044703484,
+      "equity": 0.6012014080195899,
+      "method": "exact"
+    },
+    {
+      "index": 13,
+      "street": "flop",
+      "ms": 0.8999999985098839,
+      "equity": 0.5170838823012736,
+      "method": "exact"
+    },
+    {
+      "index": 14,
+      "street": "flop",
+      "ms": 3.100000001490116,
+      "equity": 0.2168156815681568,
+      "method": "exact"
+    },
+    {
+      "index": 15,
+      "street": "flop",
+      "ms": 2.7999999970197678,
+      "equity": 0.7322577628133183,
+      "method": "exact"
+    },
+    {
+      "index": 16,
+      "street": "flop",
+      "ms": 2.8000000044703484,
+      "equity": 0.6904464492250751,
+      "method": "exact"
+    },
+    {
+      "index": 17,
+      "street": "flop",
+      "ms": 1,
+      "equity": 0.0782957782957783,
+      "method": "exact"
+    },
+    {
+      "index": 18,
+      "street": "flop",
+      "ms": 3.1999999955296516,
+      "equity": 0.6873015873015873,
+      "method": "exact"
+    },
+    {
+      "index": 19,
+      "street": "flop",
+      "ms": 3.100000001490116,
+      "equity": 0.4164876487648765,
+      "method": "exact"
+    },
+    {
+      "index": 20,
+      "street": "turn",
+      "ms": 0.29999999701976776,
+      "equity": 0.31148440931049626,
+      "method": "exact"
+    },
+    {
+      "index": 21,
+      "street": "turn",
+      "ms": 0.3999999985098839,
+      "equity": 0.8530909090909091,
+      "method": "exact"
+    },
+    {
+      "index": 22,
+      "street": "turn",
+      "ms": 0.4000000059604645,
+      "equity": 0.9113242249080399,
+      "method": "exact"
+    },
+    {
+      "index": 23,
+      "street": "turn",
+      "ms": 0.09999999403953552,
+      "equity": 0.18058968058968058,
+      "method": "exact"
+    },
+    {
+      "index": 24,
+      "street": "turn",
+      "ms": 0.6000000014901161,
+      "equity": 0.25614250614250617,
+      "method": "exact"
+    },
+    {
+      "index": 25,
+      "street": "river",
+      "ms": 0.20000000298023224,
+      "equity": 0.18875,
+      "method": "exact"
+    },
+    {
+      "index": 26,
+      "street": "river",
+      "ms": 0.19999999552965164,
+      "equity": 0.8429752066115702,
+      "method": "exact"
+    },
+    {
+      "index": 27,
+      "street": "river",
+      "ms": 0.10000000149011612,
+      "equity": 0.9444444444444444,
+      "method": "exact"
+    },
+    {
+      "index": 28,
+      "street": "river",
+      "ms": 0.10000000149011612,
+      "equity": 0.16216216216216217,
+      "method": "exact"
+    },
+    {
+      "index": 29,
+      "street": "river",
+      "ms": 0,
+      "equity": 0,
+      "method": "exact"
+    }
+  ],
+  "maxFrameGapMs": 16.700000000000017,
+  "offlineOk": true,
+  "modeRecommendation": "worker",
+  "offlineSwVerified": true,
+  "browserMode": "playwright-chromium"
+}

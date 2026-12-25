@@ -1,0 +1,72 @@
+// T6 (ani-frontend) — Contrato de `data-testid` fijado en §3.6 del plan maestro.
+// Los IDs estáticos viven como strings literales en `TESTID`; los dinámicos se arman con helpers puros.
+
+import type { ButtonId, MetricKey } from '../domain/types';
+
+export const TESTID = {
+  // Navegación / progreso (T7 los monta, el contrato vive acá)
+  mapScreen: 'map-screen',
+  streakCount: 'streak-count',
+  freezeCount: 'freeze-count',
+  navReview: 'nav-review',
+  navProgress: 'nav-progress',
+  navMap: 'nav-map',
+  // Mesa (T6)
+  tableScreen: 'table-screen',
+  heroCards: 'hero-cards',
+  boardCards: 'board-cards',
+  potAmount: 'pot-amount',
+  effectiveStack: 'effective-stack',
+  scriptHistory: 'script-history',
+  profileChip: 'profile-chip',
+  profileDisclaimer: 'profile-disclaimer',
+  microQuestion: 'micro-question',
+  microQuestionSkip: 'micro-question-skip',
+  btnFold: 'btn-fold',
+  btnCall: 'btn-call',
+  btnBet33: 'btn-bet33',
+  btnBet75: 'btn-bet75',
+  btnRaise: 'btn-raise',
+  // Feedback (T6)
+  feedbackPanel: 'feedback-panel',
+  feedbackSeal: 'feedback-seal',
+  feedbackBestAction: 'feedback-best-action',
+  feedbackMotivo: 'feedback-motivo',
+  feedbackMetrics: 'feedback-metrics',
+  feedbackConsecuencia: 'feedback-consecuencia',
+  btnRevealRunout: 'btn-reveal-runout',
+  runoutResult: 'runout-result',
+  runoutDisclaimer: 'runout-disclaimer',
+  btnMarkReview: 'btn-mark-review',
+  btnNextSpot: 'btn-next-spot',
+  offTreePanel: 'off-tree-panel',
+  // Repaso / SRS / progreso / onboarding (T7)
+  reviewLoopPanel: 'review-loop-panel',
+  btnExitReview: 'btn-exit-review',
+  srsReviewScreen: 'srs-review-screen',
+  progressScreen: 'progress-screen',
+  xpValue: 'xp-value',
+  leakList: 'leak-list',
+  leakItem: 'leak-item',
+  leakEmpty: 'leak-empty',
+  leakDrillButton: 'leak-drill-button',
+  exportProgressButton: 'export-progress-button',
+  importProgressInput: 'import-progress-input',
+  onboardingScreen: 'onboarding-screen',
+  onboardingFinish: 'onboarding-finish',
+} as const;
+
+export const lessonNodeTestId = (lessonId: string): string => `lesson-node-${lessonId}`;
+export const microQuestionOptionTestId = (optionId: string): string => `micro-question-option-${optionId}`;
+export const skillGroupTestId = (group: string): string => `skill-group-${group}`;
+export const skillProfileTestId = (profile: string): string => `skill-profile-${profile}`;
+export const metricTestId = (key: MetricKey): string => `metric-${key}`;
+
+/** `data-testid` estable de cada botón de la mano (mapeo exacto de §3.6). */
+export const BUTTON_TESTID: Record<ButtonId, string> = {
+  fold: TESTID.btnFold,
+  call: TESTID.btnCall,
+  bet33: TESTID.btnBet33,
+  bet75: TESTID.btnBet75,
+  raise: TESTID.btnRaise,
+};

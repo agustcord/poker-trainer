@@ -1,0 +1,1 @@
+{ "equityMode": "precomputed", "maxSimulations": 10000, "spotBudgetMs": 200 }

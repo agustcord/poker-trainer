@@ -1,0 +1,16 @@
+{
+  "counts": {
+    "concepts": 34,
+    "lessons": 12,
+    "spots": 408
+  },
+  "file": "curriculum.json",
+  "generatedBy": "poker-trainer/scripts/build-content.ts + generator.ts curriculum-v1 (determinista)",
+  "schemaVersion": 1,
+  "sealCounts": {
+    "ajuste_supuesto": 336,
+    "regla": 108,
+    "regla_probabilidad": 300
+  },
+  "sha256": "c4962292ef3ad7ad37748570035f190cc542a65f821c6247f551dce7dad80d05"
+}

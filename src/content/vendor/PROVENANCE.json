@@ -1,0 +1,14 @@
+{
+  "source": "lo2cin4/preflop-opening-ranges",
+  "repoUrl": "https://github.com/lo2cin4/preflop-opening-ranges",
+  "commitSha": "8ced38c3b0d3134ff893a1f549e94d53c2836fe0",
+  "license": "MIT",
+  "bugBBDetected": true,
+  "date": "2026-12-24T22:34:12.855Z",
+  "downloadedFiles": [
+    "index.html",
+    "LICENSE"
+  ],
+  "htmlSha256": "18e650111ef10c97d3d5cea5a47b4f985151af07b765ba4fdcdcbcf0097a078d",
+  "notes": "bugBBDetected se calcula comparando sets de SB y BB de la fuente. BB se excluye de positions SIEMPRE por contrato del plan §4.2 (BB solo es heroPosition en spots, nunca chart RFI unopened)."
+}
