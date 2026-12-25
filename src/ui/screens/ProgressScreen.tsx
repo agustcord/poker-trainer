@@ -5,7 +5,7 @@
 // Jerarquía visual: 1) fugas accionables (lo único que pide una acción), 2) habilidad, 3) XP de
 // avance (gamificación, no mide precisión) y 4) copia de seguridad.
 
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { UI_COPY } from '../../content/copy/ui.es';
 import type { ProfileId } from '../../domain/types';
 import { computeLeaks, type LeakGroup } from '../../progress/leaks';
@@ -33,6 +33,11 @@ const THEME_LABELS = UI_COPY.themeLabels as Record<string, string>;
 function profileLabel(profile: ProfileId): string {
   if (profile === 'base') return UI_COPY.skillBaselineLabel;
   return UI_COPY.profiles[profile];
+}
+
+/** Sólo presentación: ancho de la barra derivado del skill ya calculado por `progress/skill`. */
+function skillMeterStyle(skill: number | null): CSSProperties {
+  return { '--skill': `${skill ?? 0}%` } as CSSProperties;
 }
 
 interface ScreenMessage {
@@ -173,6 +178,9 @@ export function ProgressScreen({
                     ? `Muestra chica (${result.n})`
                     : `${result.skill}`}
                 </span>
+                <span className="skill-meter" aria-hidden="true">
+                  <span className="skill-meter__fill" style={skillMeterStyle(result.skill)} />
+                </span>
               </li>
             );
           })}
@@ -200,6 +208,9 @@ export function ProgressScreen({
                   {result.insufficient || result.skill === null
                     ? `Muestra chica (${result.n})`
                     : `${result.skill}`}
+                </span>
+                <span className="skill-meter" aria-hidden="true">
+                  <span className="skill-meter__fill" style={skillMeterStyle(result.skill)} />
                 </span>
               </li>
             );

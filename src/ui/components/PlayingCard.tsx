@@ -74,11 +74,16 @@ export function PlayingCard({ card, faceDown = false }: PlayingCardProps) {
 
   return (
     <span className={`card ${colorClass}`} role="img" aria-label={label} data-card={card}>
-      <span className="card__rank" aria-hidden="true">
-        {displayRank}
+      <span className="card__corner" aria-hidden="true">
+        <span className="card__rank">{displayRank}</span>
+        <span className="card__suit">{symbol}</span>
       </span>
-      <span className="card__suit" aria-hidden="true">
+      <span className="card__pip" aria-hidden="true">
         {symbol}
+      </span>
+      <span className="card__corner card__corner--bottom" aria-hidden="true">
+        <span className="card__rank">{displayRank}</span>
+        <span className="card__suit">{symbol}</span>
       </span>
     </span>
   );

@@ -17,6 +17,7 @@ export function SealBadge({ sourceType }: SealBadgeProps) {
       data-source-type={sourceType}
       title={UI_COPY.sealLegend[sourceType]}
     >
+      <span className="seal-badge__dot" aria-hidden="true" />
       {UI_COPY.seals[sourceType]}
     </span>
   );

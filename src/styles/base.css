@@ -1,13 +1,87 @@
+/* R1 (ani-frontend) — Tokens base del sistema de diseño: app de aprendizaje jugando.
+   Shell claro y cálido (#FFF8EE), tinta oscura, verde vibrante y tapete de póker.
+   Todos los tokens de color, espacio, radio, sombra y movimiento viven acá; table.css y
+   screens.css los consumen sin redefinir los del shell. Contraste WCAG AA ≥ 4,5:1 verificado:
+     --ink        #1F2933 sobre --bg        #FFF8EE → 14,0:1
+     --ink-muted  #52606D sobre --bg        #FFF8EE →  6,1:1
+     --ink        #1F2933 sobre --green-vivid #58CC02 → 7,1:1
+     #FFFFFF      sobre --green-deep        #15803D →  5,0:1
+     #FFFFFF      sobre --felt              #1E6B41 →  6,5:1
+   Sin fuentes ni imágenes externas. Sin reglas forzadas. Respeta prefers-reduced-motion. */
+
 :root {
-  --bg: #0f172a;
-  --surface: #1e293b;
-  --text: #f8fafc;
-  --muted: #cbd5e1;
-  --accent: #22c55e;
-  --accent-strong: #16a34a;
-  --danger: #ef4444;
-  --border: #334155;
-  color-scheme: dark;
+  /* Superficies y tinta */
+  --bg: #FFF8EE;
+  --surface: #FFFFFF;
+  --surface-alt: #F4EDE1;
+  --ink: #1F2933;
+  --ink-muted: #52606D;
+  --border: #E3D9C8;
+  --stroke: #C9BCA6;
+
+  /* Verde de progreso y CTA */
+  --green-vivid: #58CC02;
+  --green-press: #46A302;
+  --green-deep: #15803D;
+  --green-deep-hover: #166534;
+  --green-deep-press: #0E5A2B;
+  --green-soft: #E8F8DC;
+  --green-ink: #166534;
+
+  /* Ámbar (racha, apuesta 33%, zona límite) */
+  --amber-vivid: #FFB020;
+  --amber-press: #D98A00;
+  --amber-ink: #92400E;
+  --amber-soft: #FEF3C7;
+
+  /* Coral (error, fuga) */
+  --coral: #FF6B6B;
+  --coral-ink: #B91C1C;
+  --coral-soft: #FEE2E2;
+
+  /* Azul (info, apuesta 75%, repaso) */
+  --blue: #1D4ED8;
+  --blue-hover: #1E40AF;
+  --blue-soft: #DBEAFE;
+  --blue-ink: #1E3A8A;
+
+  /* Tapete de póker y cartas */
+  --felt: #1E6B41;
+  --felt-glow: #1B7F4B;
+  --felt-rim: #145533;
+  --felt-text: #FFFFFF;
+  --card-red: #C62828;
+  --card-black: #1F2933;
+  --card-back: #1E3A8A;
+
+  /* Escala de espacio */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Radios gruesos y sombras suaves */
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+  --shadow-card: 0 8px 20px rgba(31, 41, 51, 0.08);
+  --shadow-press: 0 4px 0 var(--green-press);
+  --shadow-soft: 0 2px 6px rgba(31, 41, 51, 0.06);
+
+  /* Tipografía y foco */
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --focus-ring: 3px solid var(--blue);
+  --focus-offset: 2px;
+
+  /* Movimiento */
+  --motion-fast: 160ms;
+  --motion-mid: 220ms;
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: light;
 }
 
 *,
@@ -22,17 +96,105 @@ body {
   padding: 0;
   min-height: 100%;
   background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  font-family: var(--font-family);
   line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
 }
 
 #root {
   min-height: 100vh;
 }
 
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin-top: 0;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Botón táctil base: borde inferior «presionable» y estados completos. */
+.tactile-button {
+  min-height: 54px;
+  border: 0;
+  border-bottom: 4px solid var(--stroke);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--motion-fast) var(--ease-tactile),
+    box-shadow var(--motion-fast) var(--ease-tactile),
+    background-color var(--motion-fast) var(--ease-tactile);
+}
+
+.tactile-button:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+.tactile-button:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+  box-shadow: none;
+}
+
+.tactile-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.tactile-button:disabled {
+  cursor: not-allowed;
+  border: 2px dashed var(--stroke);
+  background: var(--surface-alt);
+  color: var(--ink-muted);
+  box-shadow: none;
+}
+
 .app-shell {
-  max-width: 560px;
+  max-width: 430px;
   margin: 0 auto;
-  padding: 1.5rem 1rem;
+  padding: var(--space-3);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none;
+    animation: none;
+  }
 }

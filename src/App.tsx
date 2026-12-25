@@ -637,6 +637,22 @@ function AppShell({ storageOverride, initialNowMs }: AppProps) {
             </button>
             <h1 className="run-header__title">{runTitle}</h1>
             <p className="run-header__progress">{progressLabel}</p>
+            {run && (run.kind === 'lesson' || run.kind === 'drill') && (
+              <div className="step-bar" aria-hidden="true">
+                {Array.from({ length: run.slots.length }, (_, index) => (
+                  <span
+                    key={index}
+                    className={`step-bar__pip${
+                      index < run.index
+                        ? ' step-bar__pip--done'
+                        : index === run.index
+                          ? ' step-bar__pip--current'
+                          : ''
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </header>
           {tableExercise ?? (
             <p className="app-loading" role="status">

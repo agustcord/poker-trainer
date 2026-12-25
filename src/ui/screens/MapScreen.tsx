@@ -53,6 +53,13 @@ export function MapScreen({ state, dueCount, onStartLesson, onNavigate }: MapScr
   const groups = groupLessonsByUnit(ordered);
   const { streakState } = state.meta;
   const orderIndexById = new Map(ordered.map((lesson, index) => [lesson.id, index]));
+  const isCompleted = (lessonId: string): boolean =>
+    (state.meta.lessonProgress[lessonId]?.completedCount ?? 0) >= 1;
+  const currentLessonId = ordered.find(
+    (lesson) =>
+      isLessonUnlocked(ordered, orderIndexById.get(lesson.id) ?? 0, state) &&
+      !isCompleted(lesson.id),
+  )?.id;
 
   return (
     <main className="screen map-screen" data-testid={TESTID.mapScreen}>
@@ -71,6 +78,10 @@ export function MapScreen({ state, dueCount, onStartLesson, onNavigate }: MapScr
               {streakState.freezes}
             </dd>
           </div>
+          <div className="streak-bar__item">
+            <dt className="streak-bar__label">XP de avance</dt>
+            <dd className="streak-bar__value">{state.meta.totalXp}</dd>
+          </div>
         </dl>
         <details className="freeze-explainer">
           <summary className="freeze-explainer__summary">¿Cómo funcionan los Streak Freeze?</summary>
@@ -81,12 +92,23 @@ export function MapScreen({ state, dueCount, onStartLesson, onNavigate }: MapScr
       <nav className="unit-list" aria-label={UI_COPY.screenTitles.map}>
         {groups.map((group) => (
           <section key={group.unitId} className="unit-block" aria-label={UNIT_TITLES[group.unitId]}>
-            <h2 className="unit-block__title">{UNIT_TITLES[group.unitId] ?? group.unitId}</h2>
+            <div className="unit-banner">
+              <span className="unit-banner__flag" aria-hidden="true">
+                {group.unitId.toUpperCase()}
+              </span>
+              <div className="unit-banner__body">
+                <h2 className="unit-block__title">{UNIT_TITLES[group.unitId] ?? group.unitId}</h2>
+                <p className="unit-banner__count">
+                  {group.lessons.filter((lesson) => isCompleted(lesson.id)).length}/
+                  {group.lessons.length} completadas
+                </p>
+              </div>
+            </div>
             <ul className="lesson-list">
               {group.lessons.map((lesson) => {
                 const index = orderIndexById.get(lesson.id) ?? 0;
                 const unlocked = isLessonUnlocked(ordered, index, state);
-                const completed = (state.meta.lessonProgress[lesson.id]?.completedCount ?? 0) >= 1;
+                const completed = isCompleted(lesson.id);
                 const title = TITLE_COPY[lesson.titleCopyId] ?? lesson.titleCopyId;
                 return (
                   <li key={lesson.id} className="lesson-list__item">
@@ -96,6 +118,7 @@ export function MapScreen({ state, dueCount, onStartLesson, onNavigate }: MapScr
                       data-testid={lessonNodeTestId(lesson.id)}
                       data-unlocked={unlocked ? 'true' : 'false'}
                       data-completed={completed ? 'true' : 'false'}
+                      data-current={lesson.id === currentLessonId ? 'true' : undefined}
                       disabled={!unlocked}
                       onClick={() => onStartLesson(lesson.id)}
                     >

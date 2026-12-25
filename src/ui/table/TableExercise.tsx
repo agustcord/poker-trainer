@@ -163,10 +163,11 @@ export function TableExercise(props: TableExerciseProps) {
           </span>
         </p>
         <div className="table-figures">
-          <p className="table-figure" data-testid={TESTID.potAmount}>
+          <span className="pot-chip" aria-hidden="true" />
+          <p className="table-figure table-figure--pot" data-testid={TESTID.potAmount}>
             {TABLE_LABELS.pot}: {formatBB(spot.potTotalAtDecisionBB)} bb
           </p>
-          <p className="table-figure" data-testid={TESTID.effectiveStack}>
+          <p className="table-figure table-figure--stack" data-testid={TESTID.effectiveStack}>
             {TABLE_LABELS.effectiveStack}: {formatBB(spot.effectiveStackBB)} bb
           </p>
         </div>

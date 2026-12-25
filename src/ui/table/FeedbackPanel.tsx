@@ -228,7 +228,7 @@ export function FeedbackPanel({
       {isOffTree && (
         <div className="off-tree-panel" data-testid={TESTID.offTreePanel}>
           <p className="off-tree-panel__body">{UI_COPY.offTreeBody}</p>
-          <button type="button" className="action-button" onClick={handleRetry}>
+          <button type="button" className="action-button action-button--secondary" onClick={handleRetry}>
             {UI_COPY.actions.retryDecision}
           </button>
         </div>
@@ -238,7 +238,7 @@ export function FeedbackPanel({
         {allowReviewButton && (
           <button
             type="button"
-            className="action-button"
+            className="action-button action-button--ghost"
             data-testid={TESTID.btnMarkReview}
             disabled={marked}
             onClick={handleMarkReview}
@@ -249,7 +249,7 @@ export function FeedbackPanel({
         {!isOffTree && (
           <button
             type="button"
-            className="action-button"
+            className="action-button action-button--secondary"
             data-testid={TESTID.btnRevealRunout}
             disabled={showRunout}
             onClick={handleRevealRunout}
