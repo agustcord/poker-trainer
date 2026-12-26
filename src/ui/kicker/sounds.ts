@@ -153,6 +153,30 @@ export function primeSounds(): void {
   }
 }
 
+/**
+ * Desbloquea el AudioContext tras un gesto real y reproduce un efecto encadenado a `resume()`.
+ * Garantiza que el sonido suene después de que `ctx.state === 'running'` y de que los buffers
+ * estén decodificados (clave en el primer toggle-on de `sound-toggle`). Nunca crea contexto
+ * antes del gesto, nunca lanza excepciones y es no-op si el audio está deshabilitado o ausente.
+ */
+export function playSoundAfterResume(name: SoundName): void {
+  try {
+    if (!soundEnabled) return;
+    const audio = ensureContext();
+    if (!audio) return;
+    removeUnlockListeners();
+    const ready = audio.state === 'running' ? Promise.resolve() : audio.resume();
+    void ready
+      .then(() => loadAllBuffers(audio))
+      .then(() => {
+        if (audio.state === 'running') playSound(name);
+      })
+      .catch(() => undefined);
+  } catch {
+    // Silencioso por diseño.
+  }
+}
+
 /** Reproduce un efecto si está habilitado, desbloqueado y decodificado. Jamás lanza errores. */
 export function playSound(name: SoundName): void {
   try {

@@ -718,8 +718,8 @@
     display: none;
   }
   .kicker-surface .poker-table {
-    height: 342px;
-    min-height: 342px;
+    height: 310px;
+    min-height: 310px;
   }
   .kicker-surface .felt {
     inset: 0 0 4px;
@@ -822,7 +822,7 @@
   }
   .kicker-surface .card--board {
     width: 48px;
-    height: 68px;
+    height: 56px;
     border-radius: 7px;
   }
   .kicker-surface .card--board .card__corner {
@@ -834,7 +834,7 @@
   .kicker-surface .seat--hero .card--lg {
     width: clamp(56px, 15.5vw, 62px);
     height: auto;
-    aspect-ratio: 7 / 10;
+    aspect-ratio: 7 / 9.4;
     border-radius: 8px;
   }
   .kicker-surface .seat--hero .card--lg .card__corner {
@@ -844,12 +844,15 @@
     font-size: 25px;
   }
   .kicker-surface .action-dock {
-    padding: 7px 10px;
+    padding: 6px 10px;
   }
   .kicker-surface .dock-head {
     margin-bottom: 4px;
     flex-wrap: wrap;
     gap: 4px 8px;
+  }
+  .kicker-surface .dock-body {
+    gap: 4px;
   }
   .kicker-surface .dock-title {
     font-size: 16px;

@@ -44,7 +44,7 @@ import {
 import { PlayScreen } from './PlayScreen';
 import { ProgressScreen } from './ProgressScreen';
 import { ReviewScreen } from './ReviewScreen';
-import { playSound, primeSounds, setSoundEnabled } from './sounds';
+import { playSound, playSoundAfterResume, primeSounds, setSoundEnabled } from './sounds';
 
 import '../../styles/kicker/tokens.css';
 import '../../styles/kicker/fonts.css';
@@ -344,9 +344,8 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
     const next = !soundOn;
     setSoundOn(next);
     setSoundEnabled(next);
-    if (next) primeSounds();
     void storageRef.current.setMeta('kickerSoundOn', next).catch(() => undefined);
-    playSound('click');
+    if (next) playSoundAfterResume('click');
   }, [soundOn]);
 
   // --- Turnos NPC animados uno a uno con setTimeout limpio y sonido por acción ---

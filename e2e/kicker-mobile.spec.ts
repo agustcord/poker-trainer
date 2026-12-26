@@ -230,4 +230,127 @@ for (const vp of VIEWPORTS) {
 
     expect(externalUrls).toEqual([]);
   });
+
+  // R5-4: el solape post-acción con la nav fija no se cubría al medir antes de actuar.
+  // Plantilla real más larga de src/game/coach.ts (veredicto «ajuste», ~145 caracteres).
+  test(`móvil ${vp.width}×${vp.height}: post-acción sin solape nav/dock/botones/banner (peor caso de feedback)`, async ({
+    page,
+  }) => {
+    const LONGEST_FEEDBACK =
+      'Tu 99% de probabilidad de ganar alcanzaba para igualar el precio de 99%, pero no para subir por valor. Inflar el bote con mano media arriesga de más.';
+    await page.setViewportSize(vp);
+    await page.goto('/');
+    await expect(page.getByTestId('pantalla-jugar')).toBeVisible();
+
+    const pass = page.getByTestId('pasar-igualar');
+    const fold = page.getByTestId('dock-fold');
+    let acted = false;
+    for (let i = 0; i < 200; i++) {
+      if (await pass.isVisible() && (await pass.isEnabled())) {
+        await pass.click();
+        acted = true;
+        break;
+      }
+      if (await fold.isVisible() && (await fold.isEnabled())) {
+        await fold.click();
+        acted = true;
+        break;
+      }
+      await page.waitForTimeout(50);
+    }
+    expect(acted).toBe(true);
+    await expect(page.locator('[data-testid="feedback-banner"][data-verdict]')).toBeVisible();
+    await expect(page.locator('.dock-actions .btn')).toHaveCount(3);
+    await page.evaluate(() => window.scrollTo(0, 0));
+
+    const measurePostAction = (injectLongest: boolean) =>
+      page.evaluate(
+        ({ longText, inject }) => {
+          const banner = document.querySelector('[data-testid="feedback-banner"]')!;
+          const textEl = banner.querySelector('.feedback-banner__text');
+          const originalText = textEl ? textEl.textContent : null;
+          if (inject && textEl) textEl.textContent = longText;
+
+          const nav = document.querySelector('.kicker-app .sidebar')!.getBoundingClientRect();
+          const overlap = (b: DOMRect) =>
+            Math.max(0, Math.min(nav.right, b.right) - Math.max(nav.left, b.left)) *
+            Math.max(0, Math.min(nav.bottom, b.bottom) - Math.max(nav.top, b.top));
+          const selectors = [
+            '.action-dock',
+            '.dock-head',
+            '.dock-actions .btn',
+            '[data-testid="hero-cards"]',
+            '[data-testid="feedback-banner"]',
+          ];
+          const items = selectors.flatMap((sel) =>
+            Array.from(document.querySelectorAll(sel)).map((el) => {
+              const r = el.getBoundingClientRect();
+              return { sel, area: overlap(r), top: r.top, bottom: r.bottom };
+            }),
+          );
+          const btns = Array.from(document.querySelectorAll('.dock-actions .btn')).map((el) => {
+            const r = el.getBoundingClientRect();
+            const hit = document.elementFromPoint(r.left + r.width / 2, r.bottom - 8);
+            return {
+              bottom: r.bottom,
+              hitIsButton: Boolean(hit && hit.closest('button')),
+              hitIsNavLink: Boolean(hit && hit.closest('.nav-link')),
+            };
+          });
+          const bannerRect = banner.getBoundingClientRect();
+          const bannerCenterHit = document.elementFromPoint(
+            bannerRect.left + bannerRect.width / 2,
+            bannerRect.top + bannerRect.height / 2,
+          );
+          const bannerButtons = Array.from(banner.querySelectorAll('button')).map((el) => {
+            const r = el.getBoundingClientRect();
+            const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return { actionable: Boolean(hit && el.contains(hit)) };
+          });
+          const result = {
+            navTop: nav.top,
+            dockBottom: document.querySelector('.action-dock')!.getBoundingClientRect().bottom,
+            btnBottom: Math.max(...btns.map((b) => b.bottom)),
+            bannerH: bannerRect.height,
+            bannerTop: bannerRect.top,
+            bannerBottom: bannerRect.bottom,
+            bannerTextSize: textEl ? parseFloat(getComputedStyle(textEl).fontSize) : 0,
+            bannerCenterVisible: Boolean(bannerCenterHit && banner.contains(bannerCenterHit)),
+            scrollWidth: document.documentElement.scrollWidth,
+            clientWidth: document.documentElement.clientWidth,
+            bodyScrollWidth: document.body.scrollWidth,
+            innerH: window.innerHeight,
+            items,
+            btns,
+            bannerButtons,
+          };
+          if (originalText !== null && textEl) textEl.textContent = originalText;
+          return result;
+        },
+        { longText: LONGEST_FEEDBACK, inject: injectLongest },
+      );
+
+    for (const inject of [false, true]) {
+      const m = await measurePostAction(inject);
+      expect(m.scrollWidth).toBeLessThanOrEqual(m.clientWidth);
+      expect(m.bodyScrollWidth).toBeLessThanOrEqual(m.clientWidth);
+      for (const item of m.items) {
+        expect(item.area, `solape 2D con nav en post-acción (inject=${inject}): ${item.sel}`).toBe(0);
+      }
+      expect(m.btnBottom, `btn.bottom <= nav.top - 8 (inject=${inject})`).toBeLessThanOrEqual(
+        m.navTop - 8,
+      );
+      expect(m.dockBottom).toBeLessThanOrEqual(m.navTop);
+      expect(m.bannerTop).toBeGreaterThanOrEqual(0);
+      expect(m.bannerBottom).toBeLessThanOrEqual(m.navTop - 4);
+      expect(m.bannerBottom).toBeLessThanOrEqual(m.innerH);
+      expect(m.bannerTextSize).toBeGreaterThanOrEqual(15);
+      expect(m.bannerCenterVisible).toBe(true);
+      for (const b of m.btns) {
+        expect(b.hitIsButton, `elementFromPoint debe devolver el botón (inject=${inject})`).toBe(true);
+        expect(b.hitIsNavLink).toBe(false);
+      }
+      for (const b of m.bannerButtons) expect(b.actionable).toBe(true);
+    }
+  });
 }
