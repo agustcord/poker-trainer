@@ -37,6 +37,8 @@ import {
   reviewHandFromLog,
   routeFromHash,
   hashForRoute,
+  plainVisible,
+  STREET_LABEL,
   type KickerRoute,
   type KickerTab,
   type ReviewHandItem,
@@ -419,7 +421,7 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
       if (next.decisions.length > cur.decisions.length && decision) {
         playSound(decision.verdict === 'acierto' ? 'win' : decision.verdict === 'ajuste' ? 'chips' : 'error');
         setAnnouncement(
-          `Última jugada: ${decision.title}. ${decision.takenLabel}. ${decision.coachLine}.`,
+          `Última jugada: ${plainVisible(decision.title)}. ${plainVisible(decision.takenLabel)}. ${plainVisible(decision.coachLine)}.`,
         );
       }
       applySession(next);
@@ -431,10 +433,10 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
   useEffect(() => {
     if (!booted || !game || !session) return;
     if (game.phase === 'complete') {
-      setAnnouncement(`Mano ${session.handNumber} terminada. Stack del héroe: ${fmt(game.players[HERO].stack)} fichas.`);
+      setAnnouncement(`Mano ${session.handNumber} terminada. Tus fichas: ${fmt(game.players[HERO].stack)}.`);
     } else if (heroTurn) {
       setAnnouncement(
-        `Tu turno, calle ${game.street}. Stack ${fmt(game.players[HERO].stack)}. El coach analiza tu jugada cuando la hacés.`,
+        `Tu turno, etapa ${STREET_LABEL[game.street] || game.street}. Tus fichas ${fmt(game.players[HERO].stack)}. El coach analiza tu jugada cuando la hacés.`,
       );
     } else {
       setAnnouncement('Jugando los rivales. Esperá tu turno.');
@@ -457,7 +459,7 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
     applySession(fresh);
     navigate('jugar');
     showToast(
-      `Sesión reiniciada: mano 1, stack ${fmt(START_STACK)}. El historial cerrado y tus lecciones se conservan.`,
+      `Sesión reiniciada: mano 1, ${fmt(START_STACK)} fichas. El historial cerrado y tus lecciones se conservan.`,
     );
   }, [applySession, navigate, showToast]);
 
@@ -591,7 +593,7 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
         <div className="side-foot" role="region" aria-label="Resumen de la sesión en curso">
           <div className="side-table">
             <div className="side-table__top">
-              <span className="side-table__label">Tu stack</span>
+              <span className="side-table__label">Tus fichas</span>
               <span className="live-dot">En mesa</span>
             </div>
             <div className="side-stack">

@@ -47,7 +47,7 @@ export function Seat({ game, seat }: SeatProps) {
       style={seatColorStyle}
       data-seat={seat}
       data-stack={p.stack}
-      aria-label={`${meta.name}, stack ${fmt(p.stack)}, posición ${position}`}
+      aria-label={`${meta.name}, ${fmt(p.stack)} fichas, posición ${position}`}
     >
       {active && isHero && <span className="seat__flag seat__flag--turn">Tu turno</span>}
       {winner && <span className="seat__flag seat__flag--win">Ganó</span>}
@@ -69,7 +69,7 @@ export function Seat({ game, seat }: SeatProps) {
             )}
           </div>
           {seat === game.dealer && (
-            <span className="dealer-btn" title="Botón del dealer" aria-label="Dealer">
+            <span className="dealer-btn" title="Botón" aria-label="Botón">
               D
             </span>
           )}

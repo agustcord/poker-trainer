@@ -9,7 +9,7 @@ import { fmtBB, signed } from '../../game/format';
 import type { LeakKey, Verdict } from '../../game/types';
 import { TESTID } from '../dataTestIds';
 import { Icon } from './Icon';
-import { LEAK_LABEL_PLAIN, LEAK_TEXT_PLAIN, netClass } from './model';
+import { displayTitle, LEAK_LABEL_PLAIN, LEAK_TEXT_PLAIN, netClass } from './model';
 
 export interface StreakSummary {
   currentStreak: number;
@@ -201,7 +201,10 @@ export function ProgressScreen({
                 <div className="leak-row__foot">
                   <span className="leak-row__lesson">
                     Lección sugerida:{' '}
-                    {KICKER_LESSONS.find((l) => l.id === leak.lesson)?.title || 'Fundamentos'}
+                    {(() => {
+                      const suggested = KICKER_LESSONS.find((l) => l.id === leak.lesson);
+                      return suggested ? displayTitle(suggested) : 'Fundamentos';
+                    })()}
                   </span>
                   <button
                     type="button"
@@ -306,7 +309,7 @@ export function ProgressScreen({
                     </span>
                     <span className="path-main">
                       <span className="path-title" style={{ display: 'block' }}>
-                        {lesson.title}
+                        {displayTitle(lesson)}
                       </span>
                       <span className="path-meta" style={{ display: 'block' }}>
                         {lesson.tag} · {lesson.minutes} min · {done ? 'Completada' : 'Pendiente'}

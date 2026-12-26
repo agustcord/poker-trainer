@@ -10,6 +10,15 @@ import type { LessonProgressRecord } from '../../storage/types';
 import { TESTID } from '../dataTestIds';
 import { Icon } from './Icon';
 import { KickerCard } from './KickerCard';
+import { displayTitle } from './model';
+
+function scrollBehavior(): ScrollBehavior {
+  return typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'auto'
+    : 'smooth';
+}
 
 export interface LearnScreenProps {
   lessons?: readonly Lesson[];
@@ -54,6 +63,7 @@ export function LearnScreen({
   const nextLesson = lessons[(idx + 1) % lessons.length];
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const readerRef = useRef<HTMLElement | null>(null);
 
   const setup = lesson.exampleSetup;
   const holeCards = setup ? setup.hole.map((code) => codeToCard(code)) : [];
@@ -73,10 +83,21 @@ export function LearnScreen({
     }
   };
 
+  // En ≤720px la lista de 17 lecciones empuja el lector ~1.400px hacia abajo:
+  // al elegir una lección, acercamos el inicio del lector al viewport sin saltos bruscos
+  // si el usuario pidió movimiento reducido.
+  const handleSelectLesson = (lessonId: string) => {
+    onSelect(lessonId);
+    const reader = readerRef.current;
+    if (reader && typeof reader.scrollIntoView === 'function') {
+      reader.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+    }
+  };
+
   const handleBackToLearn = () => {
     const list = listRef.current;
     if (!list) return;
-    list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    list.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     const btn = list.querySelector<HTMLButtonElement>(`[data-lesson-id="${lesson.id}"]`);
     btn?.focus({ preventScroll: true });
   };
@@ -117,13 +138,13 @@ export function LearnScreen({
                   data-lesson-id={l.id}
                   className={`lesson-tab ${active ? 'is-active' : ''} ${lDone ? 'is-done' : ''}`}
                   aria-pressed={active}
-                  onClick={() => onSelect(l.id)}
+                  onClick={() => handleSelectLesson(l.id)}
                 >
                   <span className="lesson-num" aria-hidden="true">
                     {lDone ? <Icon name="check" size={15} /> : i + 1}
                   </span>
                   <span>
-                    <span className="lesson-tab__title">{l.title}</span>
+                    <span className="lesson-tab__title">{displayTitle(l)}</span>
                     <span className="lesson-tab__meta">
                       <span>{l.tag}</span>
                       <span className="dot" aria-hidden="true" />
@@ -150,7 +171,11 @@ export function LearnScreen({
           </button>
         </div>
 
-        <article className="lesson-reader" aria-labelledby={`lesson-title-${lesson.id}`}>
+        <article
+          className="lesson-reader"
+          aria-labelledby={`lesson-title-${lesson.id}`}
+          ref={readerRef}
+        >
           <div className="reader-top">
             <span className="reader-kicker">
               Lección {idx + 1} de {lessons.length} · {lesson.tag}
@@ -160,7 +185,7 @@ export function LearnScreen({
             </span>
           </div>
           <h2 className="reader-title" id={`lesson-title-${lesson.id}`}>
-            {lesson.title}
+            {displayTitle(lesson)}
           </h2>
           <p className="reader-summary">{lesson.summary}</p>
           <div className="reader-header-actions">
@@ -316,7 +341,7 @@ export function LearnScreen({
             <button type="button" className="btn btn-paper" onClick={() => onPractice(lesson.id)}>
               Practicar esta idea en la mesa <Icon name="arrow" size={16} />
             </button>
-            <button type="button" className="btn btn-ghost" onClick={() => onSelect(nextLesson.id)}>
+            <button type="button" className="btn btn-ghost" onClick={() => handleSelectLesson(nextLesson.id)}>
               {idx === lessons.length - 1 ? 'Volver a la primera' : 'Siguiente lección'}{' '}
               <Icon name="chevron" size={15} />
             </button>

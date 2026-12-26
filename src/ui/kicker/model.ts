@@ -4,6 +4,7 @@
 import type { SourceType } from '../../engine/types';
 import { codeToCard, rankText } from '../../game/deck';
 import { fmt, signed } from '../../game/format';
+import type { Lesson } from '../../game/lessons';
 import type { Card, LeakKey, Street, Suit, Verdict } from '../../game/types';
 import type { HandLogRecord } from '../../storage/types';
 
@@ -16,11 +17,72 @@ export const SUIT_NAME: Record<Suit, string> = {
 };
 
 export const STREET_LABEL: Record<Street, string> = {
-  preflop: 'Pre-flop',
-  flop: 'Flop',
-  turn: 'Turn',
-  river: 'River',
+  preflop: 'Antes',
+  flop: 'Tres comunes',
+  turn: 'Cuarta común',
+  river: 'Quinta común',
 };
+
+/**
+ * Etiquetas llanas para mostrar en la UI del currículo. `CURRICULUM_LESSONS[i].title`
+ * permanece intacto en datos (contrato `TITLE_COPY`); acá sólo se traduce lo visible
+ * para quien arranca sin vocabulario técnico.
+ */
+export const PLAIN_LESSON_LABEL: Readonly<Record<string, string>> = {
+  'u1-l1-manos-y-posicion': 'Qué manos jugar según tu asiento',
+  'u1-l2-apertura-por-posicion': 'Cuánto subir al entrar según tu asiento',
+  'u1-l3-defensa-y-3bet': 'Cuándo igualar o resubir a una subida',
+  'u2-l4-pot-odds': 'Cuándo conviene igualar',
+  'u2-l5-outs-y-equity': 'Cartas que te ayudan y cuánto valen',
+  'u2-l6-spr-y-compromiso': 'Cuánto quedan tus fichas respecto del bote',
+  'u3-l7-rango-y-textura': 'Cuánto apostar según las cartas comunes',
+  'u3-l8-cbet-valor-y-bluff': 'Cuándo seguir apostando tras abrir',
+  'u3-l9-defensa-postflop': 'Cómo responder a una apuesta rival',
+  'u3-l10-turn-y-river-acotado': 'Qué cambia en la cuarta y quinta común',
+  'u4-l11-calling-station': 'Rival que iguala de más',
+  'u4-l12-nit': 'Rival muy cerrado',
+};
+
+/** Título llano de una lección; respeta `lesson.title` si no tiene traducción visible. */
+export function displayTitle(lesson: Pick<Lesson, 'id' | 'title'>): string {
+  return PLAIN_LESSON_LABEL[lesson.id] ?? lesson.title;
+}
+
+/**
+ * Última capa de limpieza en la UI: los textos del motor/coach pueden llegar con
+ * jerga inglesa incrustada (`All-in`, `showdown`, `flop`). Se traduce al mostrar,
+ * sin tocar los datos ni los contratos de `src/game`.
+ */
+const PLAIN_VISIBLE_TERMS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\bcalling station\b/gi, 'rival que iguala de más'],
+  [/\bpostflop\b/gi, 'después de las comunes'],
+  [/\bshowdown\b/gi, 'destape'],
+  [/\bpre-flop\b/gi, 'antes de las comunes'],
+  [/\bpot odds\b/gi, 'precio del bote'],
+  [/\ball-in\b/gi, 'todo'],
+  [/\bstack\b/gi, 'fichas'],
+  [/\bflop\b/gi, 'tres comunes'],
+  [/\bturn\b/gi, 'cuarta común'],
+  [/\briver\b/gi, 'quinta común'],
+  [/\bboard\b/gi, 'cartas comunes'],
+  [/\b3-bet\b/gi, 'resubida'],
+  [/\bc-bet\b/gi, 'seguir apostando'],
+  [/\bouts\b/gi, 'cartas que ayudan'],
+  [/\bequity\b/gi, 'probabilidad de ganar'],
+  [/\bSPR\b/g, 'fichas respecto del bote'],
+  [/\bnit\b/gi, 'rival muy cerrado'],
+];
+
+export function plainVisible(text: string | null | undefined): string {
+  if (!text) return '';
+  let out = text;
+  for (const [re, plain] of PLAIN_VISIBLE_TERMS) {
+    out = out.replace(re, (match) =>
+      match[0] === match[0].toUpperCase() ? plain.charAt(0).toUpperCase() + plain.slice(1) : plain,
+    );
+  }
+  return out;
+}
 
 export function cardLabel(c: Card): string {
   return `${rankText(c.r)} de ${SUIT_NAME[c.s]}`;
@@ -196,7 +258,7 @@ export const DEMO_HANDS: readonly ReviewHandItem[] = [
     board: [C(13, 's'), C(9, 'c'), C(4, 'd'), C(2, 's'), C(11, 'h')],
     net: -45,
     reason: 'fold',
-    headline: 'Te retiraste en el turn',
+    headline: 'Te retiraste en la cuarta común',
     decisions: [],
   },
   {
@@ -216,7 +278,7 @@ export const DEMO_DECISIONS: readonly (ReviewDecisionItem & { handId: string })[
   {
     id: 'demo-d1', handId: 'demo-1', street: 'preflop', verdict: 'acierto', leak: null,
     title: 'Bien: subiste con mano fuerte',
-    text: 'A♠Q♠ es una mano fuerte desde el botón. Subir achica la mesa y te da iniciativa para el flop.',
+    text: 'A♠Q♠ es una mano fuerte desde el botón. Subir achica la mesa y te da iniciativa para las tres primeras cartas comunes.',
     takenLabel: 'Subí a 60', recommendedLabel: 'Subir a 60', equityPct: 64, potOddsPct: 25, seal: 'regla_probabilidad',
   },
   {
@@ -234,7 +296,7 @@ export const DEMO_DECISIONS: readonly (ReviewDecisionItem & { handId: string })[
   {
     id: 'demo-d4', handId: 'demo-2', street: 'preflop', verdict: 'acierto', leak: null,
     title: 'Bien: pagaste con buen precio',
-    text: 'Con un par medio y buena posición, poner 20 para ver el flop mantuvo el bote chico y controlado.',
+    text: 'Con un par medio y buena posición, poner 20 para ver las tres primeras cartas comunes mantuvo el bote chico y controlado.',
     takenLabel: 'Igualé 20', recommendedLabel: 'Igualar 20', equityPct: 52, potOddsPct: 28, seal: 'regla_probabilidad',
   },
   {
@@ -252,7 +314,7 @@ export const DEMO_DECISIONS: readonly (ReviewDecisionItem & { handId: string })[
   {
     id: 'demo-d7', handId: 'demo-3', street: 'preflop', verdict: 'acierto', leak: null,
     title: 'Bien: viste la mesa gratis',
-    text: 'Desde la ciega grande nadie subió: ver el flop sin poner más fichas con K♦J♦ era lo correcto.',
+    text: 'Desde la ciega grande nadie subió: ver las tres comunes sin poner más fichas con K♦J♦ era lo correcto.',
     takenLabel: 'Pasé', recommendedLabel: 'Pasar', equityPct: 34, potOddsPct: 0, seal: 'regla_probabilidad',
   },
   {

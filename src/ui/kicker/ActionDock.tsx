@@ -7,7 +7,7 @@ import { fmt, round5, signed } from '../../game/format';
 import { HERO, type GameState, type PlayerAction } from '../../game/types';
 import { TESTID } from '../dataTestIds';
 import { Icon } from './Icon';
-import { netClass } from './model';
+import { netClass, plainVisible } from './model';
 
 export interface ActionDockProps {
   game: GameState;
@@ -57,10 +57,10 @@ export function ActionDock({
         <div className="dock-head">
           <div className="dock-head__main">
             <h2 className="dock-title" tabIndex={-1} ref={titleRef}>
-              {result.headline}
+              {plainVisible(result.headline)}
             </h2>
             <p className="dock-sub">
-              {result.subline}
+              {plainVisible(result.subline)}
               {heroNext < g.bb ? ' La próxima mano arranca con 1.000 fichas de práctica.' : ''}
             </p>
           </div>
@@ -91,24 +91,24 @@ export function ActionDock({
     { label: '½ bote', value: clampTo(g.currentBet + round5((pot + toCall) * 0.5)) },
     { label: '¾ bote', value: clampTo(g.currentBet + round5((pot + toCall) * 0.75)) },
     { label: 'Bote', value: clampTo(g.currentBet + round5(pot + toCall)) },
-    { label: 'All-in', value: maxTo },
+    { label: 'Todo', value: maxTo },
   ];
   const seen = new Set<number>();
   const quick: { label: string; value: number }[] = [];
   for (const q of quickRaw) {
     if (seen.has(q.value)) continue;
     seen.add(q.value);
-    quick.push({ ...q, label: q.value === maxTo ? 'All-in' : q.label });
+    quick.push({ ...q, label: q.value === maxTo ? 'Todo' : q.label });
   }
   const callAmount = la.callAmount;
   const isCheck = toCall === 0;
   const passiveLabel = !isCheck
     ? la.isAllInCall || p.stack <= toCall
-      ? `All-in ${fmt(callAmount)}`
+      ? 'Igualar todo'
       : `Igualar ${fmt(callAmount)}`
     : 'Pasar';
   let raiseLabel: string;
-  if (raiseTo >= maxTo) raiseLabel = `All-in ${fmt(maxTo)}`;
+  if (raiseTo >= maxTo) raiseLabel = `Todo ${fmt(maxTo)}`;
   else if (g.street === 'preflop' || toCall > 0) raiseLabel = `Subir a ${fmt(raiseTo)}`;
   else raiseLabel = `Apostar ${fmt(raiseTo)}`;
 
@@ -126,7 +126,7 @@ export function ActionDock({
             Pagar <b>{fmt(callAmount)}</b>
           </span>
           <span className="fact">
-            Stack <b data-testid={TESTID.heroStack}>{fmt(p.stack)}</b>
+            Fichas <b data-testid={TESTID.heroStack}>{fmt(p.stack)}</b>
           </span>
         </div>
       </div>

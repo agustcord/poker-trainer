@@ -8,7 +8,7 @@ import { sealForAdvice } from '../../game/coach';
 import type { Decision, GameState } from '../../game/types';
 import { SealBadge } from '../components/SealBadge';
 import { Icon } from './Icon';
-import { bannerVerdictLabel, plainConcept } from './model';
+import { bannerVerdictLabel, plainConcept, plainVisible } from './model';
 import { heroTableContext, verdictIcon } from './CoachCard';
 
 export interface FeedbackBannerProps {
@@ -52,18 +52,18 @@ export function FeedbackBanner({
           <SealBadge sourceType={feedback.seal || sealForAdvice()} />
         </div>
         <h3 className="feedback-banner__title" data-testid="verdict-title">
-          {feedback.title}
+          {plainVisible(feedback.title)}
         </h3>
-        <p className="feedback-banner__text">{feedback.text}</p>
+        <p className="feedback-banner__text">{plainVisible(feedback.text)}</p>
         <div className="feedback-banner__moves">
           <span>
-            Hiciste: <b>{feedback.takenLabel}</b>
+            Hiciste: <b>{plainVisible(feedback.takenLabel)}</b>
           </span>
           <span className="feedback-banner__sep" aria-hidden="true">
             ·
           </span>
           <span>
-            Mejor opción: <b>{feedback.recommendedLabel}</b>
+            Mejor opción: <b>{plainVisible(feedback.recommendedLabel)}</b>
           </span>
         </div>
       </section>
@@ -82,7 +82,7 @@ export function FeedbackBanner({
           <span className="feedback-banner__pill is-hint">
             <Icon name="hint" size={17} /> Pista pedida
           </span>
-          <h3 className="feedback-banner__title">Pista pedida: {advice.label}</h3>
+          <h3 className="feedback-banner__title">Pista pedida: {plainVisible(advice.label)}</h3>
         </div>
         <p className="feedback-banner__text">
           Concepto: {plainConcept(advice.concept)}. El coach igual te analiza tu jugada cuando actués.

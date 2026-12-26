@@ -408,3 +408,68 @@ test('lector de lecciones: orden fijo, idea clave destacada, ejemplo con cartas 
   const optBox = await page.getByTestId('quiz-option-0').boundingBox();
   expect(optBox!.height).toBeGreaterThanOrEqual(48);
 });
+
+// R5-6 — Claridad para modo 0: cero jerga en títulos y etiquetas visibles de Jugar/Revisar/Aprender,
+// y al tocar una lección en móvil el lector entra en pantalla sin bajar ~1.400px.
+const PLAIN_MODE_JARGON =
+  /\b(SPR|3-bet|pot odds|outs|equity|c-bet|postflop|calling station|nit|flop|turn|river|board|showdown|stack|all-in|pre-flop)\b/i;
+
+async function visibleJargonHits(page: Page): Promise<string[]> {
+  return page.evaluate((pattern) => {
+    const re = new RegExp(pattern, 'i');
+    const hits: string[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      const el = node.parentElement;
+      if (!el) continue;
+      // Descargos plegados y lectores de pantalla no son texto visible.
+      if (el.closest('details:not([open]), .sr-only, script, style')) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+      const text = (node.textContent ?? '').trim();
+      if (text && re.test(text)) hits.push(text);
+    }
+    return hits;
+  }, PLAIN_MODE_JARGON.source);
+}
+
+test('modo 0: las 17 lecciones y las etiquetas visibles no muestran jerga, y el lector entra en pantalla a 390×844', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.getByTestId('pantalla-jugar')).toBeVisible();
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  await page.getByTestId('tab-revisar').click();
+  await expect(page.getByTestId('pantalla-revisar')).toBeVisible();
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  await page.getByTestId('tab-aprender').click();
+  await expect(page.getByTestId('pantalla-aprender')).toBeVisible();
+  await expect(page.getByTestId('lesson-tab')).toHaveCount(17);
+
+  const titles = await page.locator('.lesson-tab__title').allInnerTexts();
+  for (const title of titles) {
+    expect(title, `título llano: "${title}"`).not.toMatch(PLAIN_MODE_JARGON);
+    expect(title.length, `largo <= 42: "${title}"`).toBeLessThanOrEqual(42);
+  }
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // Lección de precio del bote: etiqueta llana y lector a la vista tras tocarla en móvil.
+  await page.locator('[data-lesson-id="u2-l4-pot-odds"]').click();
+  const readerTitle = page.locator('.reader-title');
+  await expect(readerTitle).toHaveText('Cuándo conviene igualar');
+  expect(await readerTitle.innerText()).not.toMatch(PLAIN_MODE_JARGON);
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  await expect
+    .poll(async () =>
+      readerTitle.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: r.top, innerHeight: window.innerHeight, visible: r.top >= 0 && r.top < window.innerHeight };
+      }),
+    )
+    .toMatchObject({ visible: true });
+});

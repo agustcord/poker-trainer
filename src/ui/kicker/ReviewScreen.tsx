@@ -14,6 +14,7 @@ import {
   type ReviewHandItem,
   netClass,
   plainLeakLabel,
+  plainVisible,
   stampClass,
   timelineClass,
   verdictWord,
@@ -29,7 +30,7 @@ export interface ReviewScreenProps {
 }
 
 function netResultLabel(reason: string): string {
-  return reason === 'showdown' ? 'Showdown' : 'Retirada';
+  return reason === 'showdown' ? 'Destape' : 'Retirada';
 }
 
 export function ReviewScreen({
@@ -120,8 +121,8 @@ export function ReviewScreen({
                 ))}
               </div>
               <div className="hand-summary__line">
-                <span className="hand-summary__label">Board</span>
-                <BoardRow board={hand.board} size="sm" placeholderCount={5} label="Board final de la mano" />
+                <span className="hand-summary__label">Cartas comunes</span>
+                <BoardRow board={hand.board} size="sm" placeholderCount={5} label="Cartas comunes finales de la mano" />
               </div>
             </div>
             <div className="hand-summary__net">
@@ -141,7 +142,7 @@ export function ReviewScreen({
             </span>
           </div>
           <h2 id="hand-review-title" className="hand-headline" data-testid="review-timeline-title">
-            {hand.headline}
+            {plainVisible(hand.headline)}
           </h2>
           {hand.sample && (
             <p className="panel-sub" style={{ marginBottom: 8 }}>
@@ -173,14 +174,14 @@ export function ReviewScreen({
                       <span className={stampClass(d.verdict)}>{verdictWord(d.verdict)}</span>
                       {d.leak && <span className="pill pill-bad">{plainLeakLabel(d.leak)}</span>}
                     </div>
-                    <h3 className="timeline-title">{d.title}</h3>
-                    <p className="timeline-text">{d.text}</p>
+                    <h3 className="timeline-title">{plainVisible(d.title)}</h3>
+                    <p className="timeline-text">{plainVisible(d.text)}</p>
                     <div className="timeline-moves">
                       <span className="move">
-                        <b>Hiciste:</b> {d.takenLabel}
+                        <b>Hiciste:</b> {plainVisible(d.takenLabel)}
                       </span>
                       <span className="move">
-                        <b>Mejor opción:</b> {d.recommendedLabel}
+                        <b>Mejor opción:</b> {plainVisible(d.recommendedLabel)}
                       </span>
                       <span className="move">
                         <b>Prob. ganar:</b> {d.equityPct}%
@@ -249,7 +250,7 @@ export function ReviewScreen({
           </div>
           <p className="history-foot">
             {hasReal
-              ? 'Tus manos cerradas, tu stack y el progreso de lecciones se conservan al recargar la página.'
+              ? 'Tus manos cerradas, tus fichas y el progreso de lecciones se conservan al recargar la página.'
               : 'Este bloque es un ejemplo simulado. Jugá tu primera mano real para ver acá tu propio historial.'}
           </p>
           {!hasReal && (

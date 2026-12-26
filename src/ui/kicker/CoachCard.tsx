@@ -17,7 +17,7 @@ import { HERO, type Decision, type GameState } from '../../game/types';
 import { SealBadge } from '../components/SealBadge';
 import { TESTID } from '../dataTestIds';
 import { Icon, type IconName } from './Icon';
-import { plainConcept, stampClass, verdictWord } from './model';
+import { plainConcept, plainVisible, stampClass, verdictWord } from './model';
 
 export interface LastFeedbackState {
   decision: Decision;
@@ -75,10 +75,10 @@ export function NeutralCoachState({ game, heroTurn }: { game: GameState; heroTur
 export function HintBlock({ advice }: { advice: Advice }): JSX.Element {
   return (
     <div className="coach-hint" data-testid="coach-hint">
-      <div className="coach-hint__label">
-        <Icon name="hint" size={16} /> Pista pedida: {advice.label}
-      </div>
-      <p className="coach-hint__concept">Concepto: {plainConcept(advice.concept)}.</p>
+          <div className="coach-hint__label">
+            <Icon name="hint" size={16} /> Pista pedida: {plainVisible(advice.label)}
+          </div>
+          <p className="coach-hint__concept">Concepto: {plainVisible(plainConcept(advice.concept))}.</p>
       <div className="coach-seal-row">
         <SealBadge sourceType={sealForAdvice()} />
       </div>
@@ -92,13 +92,13 @@ export function FeedbackBlock({ decision }: { decision: Decision }): JSX.Element
       <div className="feedback__label">Última jugada · {verdictWord(decision.verdict)}</div>
       <div className={`feedback__card ${feedbackToneClass(decision.verdict)}`}>
         <div className="feedback__top">
-          <div className="feedback__title">{decision.title}</div>
+          <div className="feedback__title">{plainVisible(decision.title)}</div>
           <span className={stampClass(decision.verdict)}>{verdictWord(decision.verdict)}</span>
         </div>
-        <p className="feedback__text">{decision.text}</p>
+        <p className="feedback__text">{plainVisible(decision.text)}</p>
         <div className="feedback__moves">
-          <span className="move-chip">Hiciste: {decision.takenLabel}</span>
-          <span className="move-chip">Mejor opción: {decision.recommendedLabel}</span>
+          <span className="move-chip">Hiciste: {plainVisible(decision.takenLabel)}</span>
+          <span className="move-chip">Mejor opción: {plainVisible(decision.recommendedLabel)}</span>
         </div>
         <div className="coach-seal-row" data-testid={TESTID.ultimaJugadaSeal}>
           <SealBadge sourceType={decision.seal || sealForAdvice()} />
