@@ -69,7 +69,7 @@ export const KICKER_LESSONS: readonly Lesson[] = [
       options: ['Igualar los 50 que piden', 'Retirarte y no poner más', 'Subir la apuesta a 200'],
       answer: 1,
       explain:
-        'Necesitás al menos 20% (50 sobre un bote final de 250) y tenés 15%: igualar pierde fichas a la larga. La barra la llama equidad; es tu probabilidad de ganar estimada.',
+        'Retirarte es correcto: el precio del bote es 20% (50 sobre 250) y tu probabilidad de ganar es solo 15%. Igualar los 50 no llega al precio y pierde fichas a la larga.',
     },
     exampleSetup: {
       hole: ['As', '5s'],

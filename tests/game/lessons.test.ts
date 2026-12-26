@@ -210,7 +210,7 @@ describe('lessons — calidad pedagógica (clarify + cognitive-load + ux-writing
     }
   });
 
-  it('0 jerga prohibida en cuerpo de lecciones y terminología unificada (equidad como máximo 1 vez explicada)', () => {
+  it('0 jerga prohibida en cuerpo de lecciones y 0 referencias a barra o equidad', () => {
     const serialized = lessonBodyForJargonCheck();
     expect(serialized).not.toMatch(/\bGTO\b/i);
     expect(serialized).not.toMatch(/\bsolver\b/i);
@@ -220,8 +220,8 @@ describe('lessons — calidad pedagógica (clarify + cognitive-load + ux-writing
     expect(serialized).not.toMatch(/\b(board|flop|turn|river|preflop|multiway|showdown)\b/i);
     expect(serialized).not.toMatch(/\b(c-bet|3-bet|all-in|check|call|fold)\b/i);
 
-    const equityMentions = serialized.match(/equidad/gi) ?? [];
-    expect(equityMentions.length).toBeLessThanOrEqual(1);
+    // R5-2 retiró la barra de equidad del UI: ningún cuerpo de lección puede mencionarla.
+    expect(serialized).not.toMatch(/\bbarra\b|\bequidad\b/i);
     // Precio del bote siempre como término de referencia; bote en lugar de mezclar pozo/bote al azar.
     expect(serialized.toLowerCase()).not.toContain('pozo');
   });
