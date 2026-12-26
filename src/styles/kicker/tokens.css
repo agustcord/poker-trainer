@@ -1,0 +1,118 @@
+/* Kicker R4 — Tokens de diseño (club nocturno + papel marfil) y resets acotados al shell Kicker.
+   Paleta y escala derivadas de K App.jsx y DESIGN.md (K0). Sin tweaks, sin CDN y sin forzados CSS.
+   Contraste AA verificado: --text #f3ede0 sobre --bg #0b1210 (16,4:1); --muted #9aa9a1 sobre
+   --surface #111b18 (7,17:1); --faint #82928a sobre --surface #111b18 (>5,4:1); --ink-2 #55645d
+   sobre --paper #f3ecdd (5,30:1). Foco: anillo ámbar de 2px con offset 2px. */
+
+.kicker-app {
+  --accent: #f2b35c;
+  --felt: #175444;
+  --density: 1;
+  --bg: #0b1210;
+  --surface: #111b18;
+  --surface-2: #16231f;
+  --surface-3: #1b2b26;
+  --surface-4: #22352e;
+  --text: #f3ede0;
+  --muted: #9aa9a1;
+  --faint: #82928a;
+  --line: rgba(243, 237, 224, 0.1);
+  --line-strong: rgba(243, 237, 224, 0.19);
+  --paper: #f3ecdd;
+  --paper-2: #fbf6ec;
+  --ink: #1d2824;
+  --ink-2: #55645d;
+  --paper-line: rgba(29, 40, 36, 0.15);
+  --good: #6dd6a4;
+  --bad: #ff7867;
+  --warn: #f2c14e;
+  --pad: calc(22px * var(--density));
+  --gap: calc(16px * var(--density));
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --fb-good-bg: #142c22;
+  --fb-good-border: #3fa97c;
+  --fb-good-title: #8ff0bf;
+  --fb-mid-bg: #2e2512;
+  --fb-mid-border: #d9a441;
+  --fb-mid-title: #f7cd6b;
+  --fb-bad-bg: #331917;
+  --fb-bad-border: #e06a58;
+  --fb-bad-title: #ff9b8c;
+  --fb-neutral-bg: #14201c;
+  --fb-text: #f3ede0;
+  --r: 20px;
+  --r-sm: 12px;
+  --font-ui: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --shadow-deep: 0 22px 50px rgba(0, 0, 0, 0.38);
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: #0b1210;
+  color: #f3ede0;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.kicker-app *,
+.kicker-app *::before,
+.kicker-app *::after {
+  box-sizing: border-box;
+}
+
+.kicker-app button,
+.kicker-app input {
+  font: inherit;
+}
+
+.kicker-app button {
+  cursor: pointer;
+}
+
+.kicker-app a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.kicker-app h1,
+.kicker-app h2,
+.kicker-app h3,
+.kicker-app h4,
+.kicker-app p {
+  margin: 0;
+}
+
+.kicker-app ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kicker-app ::selection {
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: #0b1210;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kicker-app *,
+  .kicker-app *::before,
+  .kicker-app *::after {
+    animation-duration: 0.001ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.001ms;
+    scroll-behavior: auto;
+  }
+}

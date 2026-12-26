@@ -8,16 +8,16 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon.svg', 'fonts/*.woff2', 'avatars/*.webp', 'sounds/*.wav'],
       manifest: {
-        name: 'Entrenador de Póker',
-        short_name: 'Póker',
-        description: 'Entrenador de póker local-first en español',
+        name: 'Kicker — Entrenador de Póker',
+        short_name: 'Kicker',
+        description: 'Entrenador de póker local-first en español con mesa y coach en vivo',
         lang: 'es',
         display: 'standalone',
         start_url: './',
-        background_color: '#FFF8EE',
-        theme_color: '#FFF8EE',
+        background_color: '#0b1210',
+        theme_color: '#0b1210',
         icons: [
           {
             src: 'icon.svg',
@@ -28,7 +28,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,json,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,json,png,webp,wav,webmanifest,woff2}'],
         maximumFileSizeToCacheInBytes: 8388608,
         navigateFallback: 'index.html',
       },

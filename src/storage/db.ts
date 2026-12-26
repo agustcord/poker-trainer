@@ -1,18 +1,42 @@
-// Adaptador IndexedDB de `StoragePort` (§3.5): base `poker_trainer_db` versión 1 con stores
-// `decision_log` (índices by_concept, by_timestamp, by_profile, by_leak_key), `srs_cards` (keyPath
-// conceptId) y `kv_meta` (keyPath key). Las transacciones se promisifican resolviendo en
-// `oncomplete` y rechazando en `onerror`/`onabort`; toda lectura de registros se valida con zod
+// Adaptador IndexedDB de `StoragePort` (§3.5): base `poker_trainer_db` versión 2 con stores
+// v1 `decision_log` (índices by_concept, by_timestamp, by_profile, by_leak_key), `srs_cards`
+// (keyPath conceptId) y `kv_meta` (keyPath key), más los stores v2 aditivos `hand_log`
+// (keyPath handId), `session_log` (keyPath sessionId) y `lesson_progress` (keyPath lessonId).
+// La migración v1→v2 es aditiva: no reescribe registros v1. Las transacciones se promisifican
+// resolviendo en `oncomplete` y rechazando en `onerror`/`onabort`; toda lectura se valida con zod
 // (los inválidos se ignoran en silencio para no romper la app).
 
+import type { z } from 'zod';
 import { decisionRecordSchema, srsRecordSchema } from '../domain/schema';
 import type { DecisionRecord, SrsRecord } from '../domain/types';
 import { DB_VERSION, SCHEMA_VERSION, parseBackupFile } from './migrations';
-import { compareStrings, type BackupFile, type StoragePort } from './types';
+import {
+  compareStrings,
+  handLogRecordSchema,
+  lessonProgressRecordSchema,
+  sessionLogRecordSchema,
+  type BackupFile,
+  type HandLogRecord,
+  type LessonProgressRecord,
+  type SessionLogRecord,
+  type StoragePort,
+} from './types';
 
 const DEFAULT_DB_NAME = 'poker_trainer_db';
 const DECISION_STORE = 'decision_log';
 const SRS_STORE = 'srs_cards';
 const META_STORE = 'kv_meta';
+const HAND_LOG_STORE = 'hand_log';
+const SESSION_LOG_STORE = 'session_log';
+const LESSON_PROGRESS_STORE = 'lesson_progress';
+const ALL_STORES = [
+  DECISION_STORE,
+  SRS_STORE,
+  META_STORE,
+  HAND_LOG_STORE,
+  SESSION_LOG_STORE,
+  LESSON_PROGRESS_STORE,
+] as const;
 
 export interface IndexedDbStorageOptions {
   dbName?: string;
@@ -45,6 +69,31 @@ function metaRecordToValue(entry: unknown): { key: string; value: unknown } | nu
   const candidate = entry as { key?: unknown; value?: unknown };
   if (typeof candidate.key !== 'string') return null;
   return { key: candidate.key, value: candidate.value };
+}
+
+function parseOrThrow<T>(schema: z.ZodType<T>, value: unknown, label: string): T {
+  const parsed = schema.safeParse(value);
+  if (!parsed.success) {
+    const detail = parsed.error.issues
+      .slice(0, 5)
+      .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
+      .join(' | ');
+    throw new Error(`${label}: ${detail}`);
+  }
+  return parsed.data;
+}
+
+async function readAllValid<T>(db: IDBDatabase, storeName: string, schema: z.ZodType<T>): Promise<T[]> {
+  const tx = db.transaction(storeName, 'readonly');
+  const done = transactionToPromise(tx);
+  const raw = await requestToPromise(tx.objectStore(storeName).getAll() as IDBRequest<unknown[]>);
+  await done;
+  const valid: T[] = [];
+  for (const item of raw) {
+    const parsed = schema.safeParse(item);
+    if (parsed.success) valid.push(parsed.data);
+  }
+  return valid;
 }
 
 export function createIndexedDbStorage(options: IndexedDbStorageOptions = {}): IndexedDbStorage {
@@ -88,6 +137,15 @@ export function createIndexedDbStorage(options: IndexedDbStorageOptions = {}): I
         if (!db.objectStoreNames.contains(META_STORE)) {
           db.createObjectStore(META_STORE, { keyPath: 'key' });
         }
+        if (!db.objectStoreNames.contains(HAND_LOG_STORE)) {
+          db.createObjectStore(HAND_LOG_STORE, { keyPath: 'handId' });
+        }
+        if (!db.objectStoreNames.contains(SESSION_LOG_STORE)) {
+          db.createObjectStore(SESSION_LOG_STORE, { keyPath: 'sessionId' });
+        }
+        if (!db.objectStoreNames.contains(LESSON_PROGRESS_STORE)) {
+          db.createObjectStore(LESSON_PROGRESS_STORE, { keyPath: 'lessonId' });
+        }
         const upgradeTx = request.transaction;
         if (upgradeTx) {
           upgradeTx.objectStore(META_STORE).put({ key: 'schemaVersion', value: SCHEMA_VERSION });
@@ -124,34 +182,6 @@ export function createIndexedDbStorage(options: IndexedDbStorageOptions = {}): I
     return opening;
   }
 
-  async function readAllValidDecisions(db: IDBDatabase): Promise<DecisionRecord[]> {
-    const tx = db.transaction(DECISION_STORE, 'readonly');
-    const done = transactionToPromise(tx);
-    const raw = await requestToPromise(tx.objectStore(DECISION_STORE).getAll() as IDBRequest<unknown[]>);
-    await done;
-    const valid: DecisionRecord[] = [];
-    for (const item of raw) {
-      const parsed = decisionRecordSchema.safeParse(item);
-      if (parsed.success) valid.push(parsed.data as DecisionRecord);
-    }
-    valid.sort((a, b) => a.timestamp - b.timestamp || compareStrings(a.id, b.id));
-    return valid;
-  }
-
-  async function readAllValidSrs(db: IDBDatabase): Promise<SrsRecord[]> {
-    const tx = db.transaction(SRS_STORE, 'readonly');
-    const done = transactionToPromise(tx);
-    const raw = await requestToPromise(tx.objectStore(SRS_STORE).getAll() as IDBRequest<unknown[]>);
-    await done;
-    const valid: SrsRecord[] = [];
-    for (const item of raw) {
-      const parsed = srsRecordSchema.safeParse(item);
-      if (parsed.success) valid.push(parsed.data as SrsRecord);
-    }
-    valid.sort((a, b) => compareStrings(a.conceptId, b.conceptId));
-    return valid;
-  }
-
   return {
     dbName,
 
@@ -165,22 +195,21 @@ export function createIndexedDbStorage(options: IndexedDbStorageOptions = {}): I
 
     async getAllDecisionRecords(): Promise<DecisionRecord[]> {
       const db = await getDb();
-      return readAllValidDecisions(db);
+      const valid = await readAllValid(db, DECISION_STORE, decisionRecordSchema as unknown as z.ZodType<DecisionRecord>);
+      valid.sort((a, b) => a.timestamp - b.timestamp || compareStrings(a.id, b.id));
+      return valid;
     },
 
     async putDecisionRecord(record: DecisionRecord): Promise<void> {
-      const parsed = decisionRecordSchema.safeParse(record);
-      if (!parsed.success) {
-        const detail = parsed.error.issues
-          .slice(0, 5)
-          .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
-          .join(' | ');
-        throw new Error(`Registro de decisión inválido: ${detail}`);
-      }
+      const valid = parseOrThrow(
+        decisionRecordSchema as unknown as z.ZodType<DecisionRecord>,
+        record,
+        'Registro de decisión inválido',
+      );
       const db = await getDb();
       const tx = db.transaction(DECISION_STORE, 'readwrite');
       const done = transactionToPromise(tx);
-      tx.objectStore(DECISION_STORE).put(parsed.data);
+      tx.objectStore(DECISION_STORE).put(valid);
       await done;
     },
 
@@ -196,24 +225,19 @@ export function createIndexedDbStorage(options: IndexedDbStorageOptions = {}): I
     },
 
     async putSrsRecord(record: SrsRecord): Promise<void> {
-      const parsed = srsRecordSchema.safeParse(record);
-      if (!parsed.success) {
-        const detail = parsed.error.issues
-          .slice(0, 5)
-          .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
-          .join(' | ');
-        throw new Error(`Tarjeta SRS inválida: ${detail}`);
-      }
+      const valid = parseOrThrow(srsRecordSchema as unknown as z.ZodType<SrsRecord>, record, 'Tarjeta SRS inválida');
       const db = await getDb();
       const tx = db.transaction(SRS_STORE, 'readwrite');
       const done = transactionToPromise(tx);
-      tx.objectStore(SRS_STORE).put(parsed.data);
+      tx.objectStore(SRS_STORE).put(valid);
       await done;
     },
 
     async getAllSrsRecords(): Promise<SrsRecord[]> {
       const db = await getDb();
-      return readAllValidSrs(db);
+      const valid = await readAllValid(db, SRS_STORE, srsRecordSchema as unknown as z.ZodType<SrsRecord>);
+      valid.sort((a, b) => compareStrings(a.conceptId, b.conceptId));
+      return valid;
     },
 
     async getMeta(key: string): Promise<unknown> {
@@ -234,16 +258,85 @@ export function createIndexedDbStorage(options: IndexedDbStorageOptions = {}): I
       await done;
     },
 
+    async getAllHandLogs(): Promise<HandLogRecord[]> {
+      const db = await getDb();
+      const valid = await readAllValid(db, HAND_LOG_STORE, handLogRecordSchema);
+      valid.sort((a, b) => compareStrings(a.handId, b.handId));
+      return valid;
+    },
+
+    async putHandLog(record: HandLogRecord): Promise<void> {
+      const valid = parseOrThrow(handLogRecordSchema, record, 'Registro de mano inválido');
+      const db = await getDb();
+      const tx = db.transaction(HAND_LOG_STORE, 'readwrite');
+      const done = transactionToPromise(tx);
+      tx.objectStore(HAND_LOG_STORE).put(valid);
+      await done;
+    },
+
+    async getAllSessionLogs(): Promise<SessionLogRecord[]> {
+      const db = await getDb();
+      const valid = await readAllValid(db, SESSION_LOG_STORE, sessionLogRecordSchema);
+      valid.sort((a, b) => compareStrings(a.sessionId, b.sessionId));
+      return valid;
+    },
+
+    async putSessionLog(record: SessionLogRecord): Promise<void> {
+      const valid = parseOrThrow(sessionLogRecordSchema, record, 'Registro de sesión inválido');
+      const db = await getDb();
+      const tx = db.transaction(SESSION_LOG_STORE, 'readwrite');
+      const done = transactionToPromise(tx);
+      tx.objectStore(SESSION_LOG_STORE).put(valid);
+      await done;
+    },
+
+    async getLessonProgress(lessonId: string): Promise<LessonProgressRecord | null> {
+      const db = await getDb();
+      const tx = db.transaction(LESSON_PROGRESS_STORE, 'readonly');
+      const done = transactionToPromise(tx);
+      const raw = await requestToPromise(tx.objectStore(LESSON_PROGRESS_STORE).get(lessonId) as IDBRequest<unknown>);
+      await done;
+      if (raw === undefined) return null;
+      const parsed = lessonProgressRecordSchema.safeParse(raw);
+      return parsed.success ? parsed.data : null;
+    },
+
+    async putLessonProgress(record: LessonProgressRecord): Promise<void> {
+      const valid = parseOrThrow(lessonProgressRecordSchema, record, 'Progreso de lección inválido');
+      const db = await getDb();
+      const tx = db.transaction(LESSON_PROGRESS_STORE, 'readwrite');
+      const done = transactionToPromise(tx);
+      tx.objectStore(LESSON_PROGRESS_STORE).put(valid);
+      await done;
+    },
+
+    async getAllLessonProgress(): Promise<LessonProgressRecord[]> {
+      const db = await getDb();
+      const valid = await readAllValid(db, LESSON_PROGRESS_STORE, lessonProgressRecordSchema);
+      valid.sort((a, b) => compareStrings(a.lessonId, b.lessonId));
+      return valid;
+    },
+
     async exportAll(): Promise<BackupFile> {
       const db = await getDb();
-      const tx = db.transaction([DECISION_STORE, SRS_STORE, META_STORE], 'readonly');
+      const tx = db.transaction([...ALL_STORES], 'readonly');
       const done = transactionToPromise(tx);
       const decisionsReq = requestToPromise(
         tx.objectStore(DECISION_STORE).getAll() as IDBRequest<unknown[]>,
       );
       const srsReq = requestToPromise(tx.objectStore(SRS_STORE).getAll() as IDBRequest<unknown[]>);
       const metaReq = requestToPromise(tx.objectStore(META_STORE).getAll() as IDBRequest<unknown[]>);
-      const [rawDecisions, rawSrs, rawMeta] = await Promise.all([decisionsReq, srsReq, metaReq]);
+      const handReq = requestToPromise(tx.objectStore(HAND_LOG_STORE).getAll() as IDBRequest<unknown[]>);
+      const sessionReq = requestToPromise(tx.objectStore(SESSION_LOG_STORE).getAll() as IDBRequest<unknown[]>);
+      const lessonReq = requestToPromise(tx.objectStore(LESSON_PROGRESS_STORE).getAll() as IDBRequest<unknown[]>);
+      const [rawDecisions, rawSrs, rawMeta, rawHands, rawSessions, rawLessons] = await Promise.all([
+        decisionsReq,
+        srsReq,
+        metaReq,
+        handReq,
+        sessionReq,
+        lessonReq,
+      ]);
       await done;
 
       const decisionLog: DecisionRecord[] = [];
@@ -260,6 +353,27 @@ export function createIndexedDbStorage(options: IndexedDbStorageOptions = {}): I
       }
       srsCards.sort((a, b) => compareStrings(a.conceptId, b.conceptId));
 
+      const handLog: HandLogRecord[] = [];
+      for (const item of rawHands) {
+        const parsed = handLogRecordSchema.safeParse(item);
+        if (parsed.success) handLog.push(parsed.data);
+      }
+      handLog.sort((a, b) => compareStrings(a.handId, b.handId));
+
+      const sessionLog: SessionLogRecord[] = [];
+      for (const item of rawSessions) {
+        const parsed = sessionLogRecordSchema.safeParse(item);
+        if (parsed.success) sessionLog.push(parsed.data);
+      }
+      sessionLog.sort((a, b) => compareStrings(a.sessionId, b.sessionId));
+
+      const lessonProgress: LessonProgressRecord[] = [];
+      for (const item of rawLessons) {
+        const parsed = lessonProgressRecordSchema.safeParse(item);
+        if (parsed.success) lessonProgress.push(parsed.data);
+      }
+      lessonProgress.sort((a, b) => compareStrings(a.lessonId, b.lessonId));
+
       const meta: Record<string, unknown> = {};
       for (const item of rawMeta) {
         const entry = metaRecordToValue(item);
@@ -272,6 +386,9 @@ export function createIndexedDbStorage(options: IndexedDbStorageOptions = {}): I
         exportedAt: new Date().toISOString(),
         decisionLog,
         srsCards,
+        handLog,
+        sessionLog,
+        lessonProgress,
         meta,
       };
     },
@@ -280,16 +397,20 @@ export function createIndexedDbStorage(options: IndexedDbStorageOptions = {}): I
       // Validación zod completa ANTES de abrir la transacción: un backup inválido no toca la base.
       const parsed = parseBackupFile(backup);
       const db = await getDb();
-      const tx = db.transaction([DECISION_STORE, SRS_STORE, META_STORE], 'readwrite');
+      const tx = db.transaction([...ALL_STORES], 'readwrite');
       const done = transactionToPromise(tx);
+      for (const name of ALL_STORES) tx.objectStore(name).clear();
       const decisionStore = tx.objectStore(DECISION_STORE);
       const srsStore = tx.objectStore(SRS_STORE);
       const metaStore = tx.objectStore(META_STORE);
-      decisionStore.clear();
-      srsStore.clear();
-      metaStore.clear();
+      const handStore = tx.objectStore(HAND_LOG_STORE);
+      const sessionStore = tx.objectStore(SESSION_LOG_STORE);
+      const lessonStore = tx.objectStore(LESSON_PROGRESS_STORE);
       for (const record of parsed.decisionLog) decisionStore.put(record);
       for (const card of parsed.srsCards) srsStore.put(card);
+      for (const record of parsed.handLog) handStore.put(record);
+      for (const record of parsed.sessionLog) sessionStore.put(record);
+      for (const record of parsed.lessonProgress) lessonStore.put(record);
       for (const [key, value] of Object.entries(parsed.meta)) metaStore.put({ key, value });
       await done;
     },

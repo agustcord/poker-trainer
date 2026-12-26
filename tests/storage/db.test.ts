@@ -42,14 +42,27 @@ afterEach(async () => {
 });
 
 describe('IndexedDB adapter — esquema v1 exacto (§3.5)', () => {
-  it('crea stores decision_log/srs_cards/kv_meta con los índices exactos y siembra schemaVersion', async () => {
+  it('crea stores v1 + v2 aditivos con los índices exactos y siembra schemaVersion 2', async () => {
     const dbName = uniqueDbName();
     const storage = createIndexedDbStorage({ dbName });
-    expect(await storage.getMeta('schemaVersion')).toBe(1);
+    expect(await storage.getMeta('schemaVersion')).toBe(2);
     storage.close();
 
     const raw = await openRaw(dbName);
-    expect(Array.from(raw.objectStoreNames).sort()).toEqual(['decision_log', 'kv_meta', 'srs_cards']);
+    expect(Array.from(raw.objectStoreNames).sort()).toEqual([
+      'decision_log',
+      'hand_log',
+      'kv_meta',
+      'lesson_progress',
+      'session_log',
+      'srs_cards',
+    ]);
+    const handTx = raw.transaction('hand_log', 'readonly');
+    expect(handTx.objectStore('hand_log').keyPath).toBe('handId');
+    const sessionTx = raw.transaction('session_log', 'readonly');
+    expect(sessionTx.objectStore('session_log').keyPath).toBe('sessionId');
+    const lessonTx = raw.transaction('lesson_progress', 'readonly');
+    expect(lessonTx.objectStore('lesson_progress').keyPath).toBe('lessonId');
     const tx = raw.transaction('decision_log', 'readonly');
     const store = tx.objectStore('decision_log');
     expect(store.keyPath).toBe('id');
@@ -191,16 +204,16 @@ describe('IndexedDB adapter — persistencia real sobre fake-indexeddb', () => {
     expect(records.map((r) => r.id)).toEqual(['rec-export']);
     expect((await destino.getAllSrsRecords()).map((r) => r.conceptId)).toEqual(['c-export']);
     expect(await destino.getMeta('totalXp')).toBe(77);
-    expect(await destino.getMeta('schemaVersion')).toBe(1);
+    expect(await destino.getMeta('schemaVersion')).toBe(2);
     destino.close();
   });
 
-  it('ensureSchemaVersion deja schemaVersion 1 en una DB recién creada y rechaza meta schemaVersion 2', async () => {
+  it('ensureSchemaVersion deja schemaVersion 2 en una DB recién creada y rechaza meta schemaVersion 3', async () => {
     const dbName = uniqueDbName();
     const storage = createIndexedDbStorage({ dbName });
     await ensureSchemaVersion(storage);
-    expect(await storage.getMeta('schemaVersion')).toBe(1);
-    await storage.setMeta('schemaVersion', 2);
+    expect(await storage.getMeta('schemaVersion')).toBe(2);
+    await storage.setMeta('schemaVersion', 3);
     await expect(ensureSchemaVersion(storage)).rejects.toThrow(/dbVersionMismatch/);
     storage.close();
   });
@@ -208,7 +221,7 @@ describe('IndexedDB adapter — persistencia real sobre fake-indexeddb', () => {
   it('abrir una DB existente con versión superior falla con dbVersionMismatch sin borrar datos', async () => {
     const dbName = uniqueDbName();
     await new Promise<void>((resolve, reject) => {
-      const req = indexedDB.open(dbName, 2);
+      const req = indexedDB.open(dbName, 3);
       req.onupgradeneeded = () => {
         req.result.createObjectStore('otra_cosa', { keyPath: 'id' });
       };
@@ -216,7 +229,7 @@ describe('IndexedDB adapter — persistencia real sobre fake-indexeddb', () => {
         req.result.close();
         resolve();
       };
-      req.onerror = () => reject(req.error ?? new Error('open v2 error'));
+      req.onerror = () => reject(req.error ?? new Error('open v3 error'));
     });
 
     const storage = createIndexedDbStorage({ dbName });
