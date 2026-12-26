@@ -231,11 +231,12 @@ for (const vp of VIEWPORTS) {
     expect(externalUrls).toEqual([]);
   });
 
-  // R5-4: el solape post-acción con la nav fija no se cubría al medir antes de actuar.
-  // Plantilla real más larga de src/game/coach.ts (veredicto «ajuste», ~145 caracteres).
+  // R5-4/R5-5: el solape post-acción con la nav fija no se cubría al medir antes de actuar.
+  // Peor caso combinado: título real más largo (2 líneas) + texto más largo de src/game/coach.ts.
   test(`móvil ${vp.width}×${vp.height}: post-acción sin solape nav/dock/botones/banner (peor caso de feedback)`, async ({
     page,
   }) => {
+    const LONGEST_TITLE = 'Apostaste fuerte sin mano para bancarlo';
     const LONGEST_FEEDBACK =
       'Tu 99% de probabilidad de ganar alcanzaba para igualar el precio de 99%, pero no para subir por valor. Inflar el bote con mano media arriesga de más.';
     await page.setViewportSize(vp);
@@ -265,10 +266,13 @@ for (const vp of VIEWPORTS) {
 
     const measurePostAction = (injectLongest: boolean) =>
       page.evaluate(
-        ({ longText, inject }) => {
+        ({ longTitle, longText, inject }) => {
           const banner = document.querySelector('[data-testid="feedback-banner"]')!;
+          const titleEl = banner.querySelector('.feedback-banner__title');
           const textEl = banner.querySelector('.feedback-banner__text');
+          const originalTitle = titleEl ? titleEl.textContent : null;
           const originalText = textEl ? textEl.textContent : null;
+          if (inject && titleEl) titleEl.textContent = longTitle;
           if (inject && textEl) textEl.textContent = longText;
 
           const nav = document.querySelector('.kicker-app .sidebar')!.getBoundingClientRect();
@@ -279,8 +283,15 @@ for (const vp of VIEWPORTS) {
             '.action-dock',
             '.dock-head',
             '.dock-actions .btn',
+            '.quick-chip',
+            '.pot-chip',
+            '.street-chip',
+            '.seat__pod',
+            '.card--board',
             '[data-testid="hero-cards"]',
             '[data-testid="feedback-banner"]',
+            '.feedback-banner__title',
+            '.feedback-banner__text',
           ];
           const items = selectors.flatMap((sel) =>
             Array.from(document.querySelectorAll(sel)).map((el) => {
@@ -314,6 +325,7 @@ for (const vp of VIEWPORTS) {
             bannerH: bannerRect.height,
             bannerTop: bannerRect.top,
             bannerBottom: bannerRect.bottom,
+            bannerTitleSize: titleEl ? parseFloat(getComputedStyle(titleEl).fontSize) : 0,
             bannerTextSize: textEl ? parseFloat(getComputedStyle(textEl).fontSize) : 0,
             bannerCenterVisible: Boolean(bannerCenterHit && banner.contains(bannerCenterHit)),
             scrollWidth: document.documentElement.scrollWidth,
@@ -324,10 +336,11 @@ for (const vp of VIEWPORTS) {
             btns,
             bannerButtons,
           };
+          if (originalTitle !== null && titleEl) titleEl.textContent = originalTitle;
           if (originalText !== null && textEl) textEl.textContent = originalText;
           return result;
         },
-        { longText: LONGEST_FEEDBACK, inject: injectLongest },
+        { longTitle: LONGEST_TITLE, longText: LONGEST_FEEDBACK, inject: injectLongest },
       );
 
     for (const inject of [false, true]) {
@@ -340,10 +353,13 @@ for (const vp of VIEWPORTS) {
       expect(m.btnBottom, `btn.bottom <= nav.top - 8 (inject=${inject})`).toBeLessThanOrEqual(
         m.navTop - 8,
       );
-      expect(m.dockBottom).toBeLessThanOrEqual(m.navTop);
+      expect(m.dockBottom, `dock.bottom <= nav.top - 8 (inject=${inject})`).toBeLessThanOrEqual(
+        m.navTop - 8,
+      );
       expect(m.bannerTop).toBeGreaterThanOrEqual(0);
       expect(m.bannerBottom).toBeLessThanOrEqual(m.navTop - 4);
       expect(m.bannerBottom).toBeLessThanOrEqual(m.innerH);
+      expect(m.bannerTitleSize).toBeGreaterThanOrEqual(17);
       expect(m.bannerTextSize).toBeGreaterThanOrEqual(15);
       expect(m.bannerCenterVisible).toBe(true);
       for (const b of m.btns) {

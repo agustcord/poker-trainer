@@ -718,13 +718,13 @@
     display: none;
   }
   .kicker-surface .poker-table {
-    height: 310px;
-    min-height: 310px;
+    height: 290px;
+    min-height: 290px;
   }
   .kicker-surface .felt {
     inset: 0 0 4px;
     border-width: 7px;
-    border-radius: 36% / 30%;
+    border-radius: 36% / 33%;
   }
   .kicker-surface .seat--top {
     top: 2px;
@@ -733,12 +733,12 @@
   }
   .kicker-surface .seat--left {
     left: 3px;
-    top: 64px;
+    top: 58px;
     transform: none;
   }
   .kicker-surface .seat--right {
     right: 3px;
-    top: 64px;
+    top: 58px;
     transform: none;
   }
   .kicker-surface .seat--hero {
@@ -760,7 +760,7 @@
     height: 40px;
   }
   .kicker-surface .seat--hero .seat__pod {
-    padding: 5px 8px 5px 5px;
+    padding: 4px 8px 4px 5px;
     gap: 7px;
     border-radius: 13px;
   }
@@ -768,9 +768,13 @@
     width: 40px;
     height: 40px;
   }
+  .kicker-surface .seat__info {
+    gap: 0;
+  }
   .kicker-surface .seat__name {
     font-size: 12px;
     gap: 3px;
+    line-height: 1.1;
   }
   .kicker-surface .seat__npc,
   .kicker-surface .pos-badge {
@@ -780,10 +784,12 @@
   .kicker-surface .seat__stack,
   .kicker-surface .seat__stack span {
     font-size: 12px;
+    line-height: 1.1;
   }
   .kicker-surface .seat__last,
   .kicker-surface .seat--hero .seat__last {
     font-size: 12px;
+    line-height: 1.1;
     max-width: none;
     width: max-content;
     overflow: visible;
@@ -813,9 +819,20 @@
     line-height: 1.3;
   }
   .kicker-surface .table-center {
-    top: 124px;
+    top: 114px;
     width: 96%;
-    gap: 4px;
+    gap: 2px;
+  }
+  .kicker-surface .table-meta {
+    gap: 6px;
+  }
+  .kicker-surface .street-chip,
+  .kicker-surface .table-result-chip {
+    padding: 1px 8px;
+  }
+  .kicker-surface .pot-chip {
+    padding: 1px 8px;
+    line-height: 1.2;
   }
   .kicker-surface .board {
     gap: 6px;
