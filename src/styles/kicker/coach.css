@@ -1,99 +1,420 @@
-/* Kicker R4 — cuaderno coach: portado de K App.jsx (CSS) sin tweaks ni CDN. */
-.kicker-surface .side-note{font-size:10.5px;line-height:1.45;color:var(--faint);padding:0 4px}
-.kicker-surface .play-side{display:flex;flex-direction:column;gap:12px;position:sticky;top:76px;min-width:0}
-.kicker-surface .coach{position:relative;overflow:hidden;color:var(--ink);border-radius:var(--r); background: repeating-linear-gradient(180deg, transparent 0 31px, rgba(29,40,36,.045) 31px 32px), linear-gradient(180deg, var(--paper-2) 0%, var(--paper) 100%); border:1px solid rgba(15,24,20,.35); box-shadow:var(--shadow-deep), inset 0 1px 0 rgba(255,255,255,.65); padding:var(--pad);}
-.kicker-surface .coach::after{content:'';position:absolute;right:-22px;bottom:-22px;width:64px;height:64px;transform:rotate(45deg); background:rgba(29,40,36,.08);border:1px solid rgba(29,40,36,.1);pointer-events:none;}
-.kicker-surface .coach-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
-.kicker-surface .coach-kicker{display:flex;align-items:center;gap:7px;font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin-bottom:4px}
-.kicker-surface .coach-kicker::before{content:'';width:6px;height:6px;border-radius:50%;background:#c67a1e}
-.kicker-surface .coach-title{font-family:var(--font-display);font-size:23px;font-weight:600;line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
-.kicker-surface .coach-title:focus{outline:none}
-.kicker-surface .seg{display:inline-flex;padding:2px;border-radius:9px;background:rgba(29,40,36,.09);border:1px solid rgba(29,40,36,.13)}
-.kicker-surface .seg button{border:0;background:transparent;color:var(--ink-2);font-size:10.5px;font-weight:700;letter-spacing:.02em; padding:5px 8px;border-radius:7px;min-height:28px;line-height:1.2;white-space:nowrap;}
-.kicker-surface .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper-2);box-shadow:0 2px 5px rgba(0,0,0,.18)}
-.kicker-surface .coach-body{margin-top:14px;padding-top:14px;border-top:1px solid var(--paper-line);position:relative;z-index:1}
-.kicker-surface .stamp{display:inline-block;padding:3px 9px 2px;border:1.5px solid currentColor;border-radius:4px; font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;line-height:1.5; transform:rotate(-1.5deg);color:#9a5a0c;background:rgba(255,255,255,.35);}
-.kicker-surface .stamp--good{color:#1e7c56;background:rgba(109,214,164,.16)}
-.kicker-surface .stamp--bad{color:#b23c31;background:rgba(255,120,103,.14)}
-.kicker-surface .stamp--mid{color:#8a6413;background:rgba(242,193,78,.18)}
-.kicker-surface .advice__action{font-family:var(--font-display);font-size:clamp(28px,3vw,34px);font-weight:600;line-height:1.05;letter-spacing:-.015em;margin:9px 0 4px;color:var(--ink);text-wrap:balance}
-.kicker-surface .advice__concept{font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:.02em}
-.kicker-surface .equity-viz{display:flex;flex-direction:column;gap:7px;margin:14px 0 12px;padding:12px 13px;border-radius:12px;background:rgba(255,255,255,.42);border:1px solid var(--paper-line)}
-.kicker-surface .meter-row{display:flex;align-items:center;gap:9px}
-.kicker-surface .meter-label{flex:0 0 72px;font-size:10.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
-.kicker-surface .meter-track{position:relative;flex:1;height:9px;border-radius:999px;background:rgba(29,40,36,.12);overflow:hidden}
-.kicker-surface .meter-fill{height:100%;border-radius:inherit;min-width:3px;transition:width .35s ease}
-.kicker-surface .meter-fill--eq{background:linear-gradient(90deg,#2d6a53,#173f32)}
-.kicker-surface .meter-fill--price{background:linear-gradient(90deg,#e3a14a,#c67a1e)}
-.kicker-surface .meter-val{flex:0 0 36px;text-align:right;font-size:12px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
-.kicker-surface .advice__reason{font-size:13.5px;line-height:1.58;color:#26332e;text-wrap:pretty}
-.kicker-surface .advice__foot{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(29,40,36,.2);font-size:10px;line-height:1.45;color:#6c7a73}
-.kicker-surface .coach-thinking{display:flex;gap:11px;align-items:flex-start;padding:4px 0 2px}
-.kicker-surface .coach-thinking__icon{flex:0 0 auto;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(29,40,36,.09);color:var(--ink);margin-top:2px}
-.kicker-surface .coach-thinking__title{font-family:var(--font-display);font-size:21px;font-weight:600;line-height:1.15;color:var(--ink);margin-bottom:3px}
-.kicker-surface .coach-thinking__text{font-size:13px;line-height:1.55;color:#33413b}
-.kicker-surface .coach-exam{padding:4px 0 0}
-.kicker-surface .coach-exam__q{font-family:var(--font-display);font-size:25px;font-weight:600;line-height:1.12;color:var(--ink);margin:8px 0 7px;letter-spacing:-.01em}
-.kicker-surface .coach-exam__text{font-size:13px;line-height:1.55;color:#33413b}
-.kicker-surface .coach-exam__hint{margin-top:12px;display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:var(--ink-2);background:rgba(255,255,255,.45);border:1px solid var(--paper-line);border-radius:10px;padding:9px 11px}
-.kicker-surface .feedback{margin-top:16px;padding-top:14px;border-top:1px solid var(--paper-line);position:relative;z-index:1}
-.kicker-surface .feedback__label{font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:#7a8881;margin-bottom:7px}
-.kicker-surface .feedback__card{border-radius:13px;padding:13px 13px 12px;border:1px solid rgba(29,40,36,.14);background:rgba(255,255,255,.42)}
-.kicker-surface .feedback__card.v-good{background:rgba(109,214,164,.16);border-color:rgba(35,132,92,.3)}
-.kicker-surface .feedback__card.v-bad{background:rgba(255,120,103,.12);border-color:rgba(190,68,55,.34)}
-.kicker-surface .feedback__card.v-mid{background:rgba(242,193,78,.16);border-color:rgba(174,128,29,.3)}
-.kicker-surface .feedback__top{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;margin-bottom:6px;flex-wrap:wrap}
-.kicker-surface .feedback__title{font-family:var(--font-display);font-size:20px;font-weight:600;line-height:1.12;color:var(--ink);letter-spacing:-.01em}
-.kicker-surface .feedback__text{font-size:13px;line-height:1.55;color:#2b3833}
-.kicker-surface .feedback__moves{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.kicker-surface .move-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:7px;font-size:10.5px;font-weight:700;background:rgba(29,40,36,.08);color:var(--ink);border:1px solid rgba(29,40,36,.12)}
-.kicker-surface .move-chip span{font-weight:600;color:var(--ink-2)}
-.kicker-surface .feedback__coach{font-size:11px;font-weight:700;color:var(--ink-2);margin-top:8px}
-.kicker-surface .coach-empty{margin-top:16px;padding-top:14px;border-top:1px solid var(--paper-line);display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.5;color:var(--ink-2);position:relative;z-index:1}
-.kicker-surface .coach-empty svg{flex:0 0 auto;margin-top:2px;color:#9a5a0c}
-.kicker-surface .side-note{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 17px;}
-.kicker-surface .side-note__title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-.kicker-surface .side-note__title b{color:var(--accent);font-weight:700}
-.kicker-surface .rival-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid var(--line);font-size:12px}
-.kicker-surface .rival-row:first-of-type{border-top:0}
-.kicker-surface .rival-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:var(--seat-color)}
-.kicker-surface .rival-row b{font-weight:700;color:var(--text);min-width:56px}
-.kicker-surface .rival-row span{color:var(--muted);font-size:11.5px}
-.kicker-surface .side-note__foot{margin-top:9px;padding-top:10px;border-top:1px dashed var(--line);font-size:10.5px;color:var(--faint);line-height:1.45}
-.kicker-surface .meter-fill{display:block}
+/* Kicker R5-2 — feedback banner (alto contraste WCAG AA) y CoachCard compacto post-acción en papel. */
 
-/* K2 — Sellos de procedencia (SealBadge) y descargos honestos en papel y en oscuro */
+/* ---------------------------------------------------------------- Feedback banner */
+.kicker-surface .feedback-banner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 132px;
+  padding: 9px 14px;
+  border-radius: 13px;
+  border: 1px solid var(--line-strong);
+  background: var(--fb-neutral-bg);
+  color: var(--fb-text);
+}
+.kicker-surface .feedback-banner.is-good {
+  background: var(--fb-good-bg);
+  border-color: var(--fb-good-border);
+}
+.kicker-surface .feedback-banner.is-mid {
+  background: var(--fb-mid-bg);
+  border-color: var(--fb-mid-border);
+}
+.kicker-surface .feedback-banner.is-bad {
+  background: var(--fb-bad-bg);
+  border-color: var(--fb-bad-border);
+}
+.kicker-surface .feedback-banner.is-hint {
+  background: var(--fb-neutral-bg);
+  border-color: var(--accent);
+}
+
+.kicker-surface .feedback-banner__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.kicker-surface .feedback-banner__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.kicker-surface .feedback-banner__pill.is-good {
+  background: rgba(109, 214, 164, 0.18);
+  color: #8ff0bf;
+}
+.kicker-surface .feedback-banner__pill.is-mid {
+  background: rgba(247, 205, 107, 0.18);
+  color: #f7cd6b;
+}
+.kicker-surface .feedback-banner__pill.is-bad {
+  background: rgba(255, 155, 140, 0.16);
+  color: #ff9b8c;
+}
+.kicker-surface .feedback-banner__pill.is-hint {
+  background: rgba(242, 179, 92, 0.2);
+  color: #ffd18a;
+}
+.kicker-surface .feedback-banner__title {
+  font-family: var(--font-ui);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--fb-text);
+  letter-spacing: -0.01em;
+}
+.kicker-surface .feedback-banner.is-good .feedback-banner__title {
+  color: #8ff0bf;
+}
+.kicker-surface .feedback-banner.is-mid .feedback-banner__title {
+  color: #f7cd6b;
+}
+.kicker-surface .feedback-banner.is-bad .feedback-banner__title {
+  color: #ff9b8c;
+}
+.kicker-surface .feedback-banner.is-hint .feedback-banner__title {
+  color: #ffd18a;
+}
+/* Verificar contraste: #8ff0bf sobre #142c22 ≈ 10.8:1; #f7cd6b sobre #2e2512 ≈ 10.4:1;
+   #ff9b8c sobre #331917 ≈ 8.6:1; cuerpo #f3ede0 sobre fondos semánticos > 11:1. */
+.kicker-surface .feedback-banner__text {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.42;
+  color: var(--fb-text);
+  max-width: 74ch;
+}
+.kicker-surface .feedback-banner__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.kicker-surface .feedback-banner__moves {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--fb-text);
+}
+.kicker-surface .feedback-banner__moves b {
+  font-weight: 700;
+  color: var(--fb-text);
+}
+.kicker-surface .feedback-banner__sep {
+  color: #9aa9a1;
+}
+.kicker-surface .feedback-banner .seal-badge {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.kicker-surface .feedback-banner.is-neutral {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.kicker-surface .feedback-banner__neutral-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.kicker-surface .feedback-banner__status-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--fb-text);
+  line-height: 1.3;
+}
+.kicker-surface .feedback-banner__status-context {
+  font-size: 13px;
+  color: #d7e2dc;
+  line-height: 1.35;
+}
+.kicker-surface .feedback-banner__status-note {
+  font-size: 13px;
+  color: #d7e2dc;
+  line-height: 1.35;
+}
+.kicker-surface .ask-hint-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  font-size: 13px;
+  background: var(--surface-3);
+  border-color: rgba(242, 179, 92, 0.45);
+  color: var(--paper);
+}
+
+/* ---------------------------------------------------------------- CoachCard papel compacto */
+.kicker-surface .coach {
+  position: relative;
+  color: var(--ink);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--paper-2) 0%, var(--paper) 100%);
+  border: 1px solid rgba(15, 24, 20, 0.35);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  padding: 16px 16px 12px;
+}
+.kicker-surface .coach-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.kicker-surface .coach-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7a4b0f;
+  margin-bottom: 2px;
+}
+.kicker-surface .coach-title {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.kicker-surface .coach-title:focus {
+  outline: none;
+}
+.kicker-surface .coach-mode-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(29, 40, 36, 0.08);
+  color: #2f3d37;
+}
+.kicker-surface .coach-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--paper-line);
+}
+
+.kicker-surface .coach-neutral__lead {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.kicker-surface .coach-context-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #26332e;
+}
+.kicker-surface .coach-neutral__note {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #2b3833;
+}
+
+.kicker-surface .coach-hint {
+  padding-left: 10px;
+  border-left: 4px solid #c67a1e;
+}
+.kicker-surface .coach-hint__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.kicker-surface .coach-hint__concept {
+  font-size: 13.5px;
+  color: #26332e;
+  margin-top: 4px;
+}
+
+.kicker-surface .feedback {
+  margin-top: 0;
+}
+.kicker-surface .coach-hint + .feedback {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--paper-line);
+}
+.kicker-surface .feedback__label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #4c5b54;
+  margin-bottom: 6px;
+}
+.kicker-surface .feedback__card {
+  padding: 0 0 0 11px;
+  border-left: 4px solid #8a6413;
+  background: transparent;
+}
+.kicker-surface .feedback__card.v-good {
+  border-left-color: #1e7c56;
+}
+.kicker-surface .feedback__card.v-bad {
+  border-left-color: #b23c31;
+}
+.kicker-surface .feedback__top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.kicker-surface .feedback__title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.18;
+  color: var(--ink);
+}
+.kicker-surface .stamp {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #7d5b0e;
+}
+.kicker-surface .stamp--good {
+  color: #176645;
+}
+.kicker-surface .stamp--bad {
+  color: #a33228;
+}
+.kicker-surface .stamp--mid {
+  color: #7d5b0e;
+}
+.kicker-surface .feedback__text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #1d2824;
+}
+.kicker-surface .feedback__moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.kicker-surface .move-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(29, 40, 36, 0.09);
+  color: var(--ink);
+}
 .kicker-surface .coach-seal-row {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin: 10px 0 4px;
+  margin: 8px 0 2px;
 }
 .kicker-surface .seal-badge {
   font-size: 12px;
   font-weight: 700;
   line-height: 1.3;
   border-width: 1px;
-  padding: 4px 10px;
+  padding: 3px 8px;
   white-space: nowrap;
-}
-.kicker-surface .coach-disclaimers {
-  margin-top: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #55645d;
-}
-.kicker-surface .ci95-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: #55645d;
-  margin-top: 2px;
 }
 .kicker-surface .review-seal-cell {
   margin-top: 8px;
   display: inline-flex;
+}
+
+.kicker-surface .coach-details {
+  margin-top: 12px;
+  padding-top: 6px;
+  border-top: 1px solid var(--paper-line);
+}
+.kicker-surface .coach-details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #2b3833;
+  cursor: pointer;
+  list-style-position: inside;
+  border-radius: 6px;
+}
+.kicker-surface .coach-details__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #2b3833;
+}
+
+@media (max-width: 720px) {
+  .kicker-surface .feedback-banner {
+    min-height: 104px;
+    padding: 6px 11px;
+    gap: 2px;
+  }
+  .kicker-surface .feedback-banner__title {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .kicker-surface .feedback-banner__text {
+    font-size: 15px;
+    line-height: 1.32;
+  }
+  .kicker-surface .feedback-banner__moves {
+    font-size: 12px;
+    line-height: 1.3;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .kicker-surface .feedback-banner .seal-badge {
+    padding: 1px 7px;
+  }
+  .kicker-surface .feedback-banner.is-neutral {
+    flex-direction: row;
+    min-height: 104px;
+  }
+  .kicker-surface .feedback-banner__status-title {
+    font-size: 14px;
+  }
+  .kicker-surface .feedback-banner__status-context,
+  .kicker-surface .feedback-banner__status-note {
+    font-size: 12px;
+  }
+  .kicker-surface .ask-hint-btn {
+    font-size: 12.5px;
+    padding: 8px 10px;
+    gap: 5px;
+  }
 }

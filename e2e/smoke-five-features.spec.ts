@@ -5,23 +5,42 @@
 import { expect, test } from '@playwright/test';
 import { LESSONS } from '../src/game/lessons';
 import { COACH_DISCLAIMERS } from '../src/game/coach';
-import { playFullHand, waitForSnapshotHand } from './helpers/kicker';
+import { playFullHand, waitForSnapshotHand, waitHeroTurnOrComplete } from './helpers/kicker';
 
 test.describe.configure({ mode: 'parallel' });
 
-test('capacidad 1 — Jugar con mesa, coach en vivo (equity, ±4 pp, descargos) y acción sellada', async ({
+test('capacidad 1 — Jugar con mesa, coach post-acción (sin spoiler previo) y veredicto sellado', async ({
   page,
 }) => {
   await page.goto('/');
   await expect(page.getByTestId('pantalla-jugar')).toBeVisible();
   await expect(page.getByTestId('coach-card')).toBeVisible();
+  await expect(page.getByTestId('feedback-banner')).toBeVisible();
   await expect(page.getByTestId('raise-slider')).toBeAttached();
 
-  await expect(page.getByTestId('equity-bar')).toBeVisible({ timeout: 12_000 });
-  await expect(page.getByTestId('equity-bar')).toContainText('±4 pp');
+  await waitHeroTurnOrComplete(page);
+  if (await page.getByTestId('siguiente-mano').isVisible()) {
+    await page.getByTestId('siguiente-mano').click();
+    await waitHeroTurnOrComplete(page);
+  }
+  await expect(page.getByTestId('coach-card')).not.toContainText('Mejor opción:');
+  await expect(page.getByTestId('feedback-banner')).not.toContainText('Mejor opción:');
+  await expect(page.getByTestId('equity-bar')).toHaveCount(0);
+
+  await page.getByTestId('coach-details').locator('summary').click();
   for (const disclaimer of Object.values(COACH_DISCLAIMERS)) {
     await expect(page.getByTestId('coach-card')).toContainText(disclaimer);
   }
+
+  const passBtn = page.getByTestId('pasar-igualar');
+  if ((await passBtn.isVisible()) && (await passBtn.isEnabled())) await passBtn.click();
+  else await page.getByTestId('dock-fold').click();
+
+  await expect(page.getByTestId('feedback-banner')).toContainText('Mejor opción:');
+  await expect(page.getByTestId('ultima-jugada')).toBeVisible();
+  await expect(
+    page.getByTestId('ultima-jugada-sello').locator('[data-source-type="regla_probabilidad"]'),
+  ).toBeVisible();
 
   await page.getByTestId('tab-aprender').click();
   await page.getByTestId('tab-jugar').click();

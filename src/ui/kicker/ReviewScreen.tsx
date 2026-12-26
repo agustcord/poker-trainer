@@ -13,6 +13,7 @@ import {
   STREET_LABEL,
   type ReviewHandItem,
   netClass,
+  plainLeakLabel,
   stampClass,
   timelineClass,
   verdictWord,
@@ -28,7 +29,7 @@ export interface ReviewScreenProps {
 }
 
 function netResultLabel(reason: string): string {
-  return reason === 'showdown' ? 'Showdown' : 'Fold';
+  return reason === 'showdown' ? 'Showdown' : 'Retirada';
 }
 
 export function ReviewScreen({
@@ -77,7 +78,7 @@ export function ReviewScreen({
             Cada decisión deja rastro.
           </h1>
           <p className="screen-lede">
-            Releé la mano calle por calle: qué hiciste, qué recomendaba el coach, cuánta equidad tenías y qué
+            Releé la mano calle por calle: qué hiciste, cuál era la mejor opción, tus chances de ganar y qué
             conviene repetir.
           </p>
         </div>
@@ -170,7 +171,7 @@ export function ReviewScreen({
                     <div className="timeline-top">
                       <span className="street-tag">{STREET_LABEL[d.street] || d.street}</span>
                       <span className={stampClass(d.verdict)}>{verdictWord(d.verdict)}</span>
-                      {d.leak && <span className="pill pill-bad">{d.leak}</span>}
+                      {d.leak && <span className="pill pill-bad">{plainLeakLabel(d.leak)}</span>}
                     </div>
                     <h3 className="timeline-title">{d.title}</h3>
                     <p className="timeline-text">{d.text}</p>
@@ -179,10 +180,10 @@ export function ReviewScreen({
                         <b>Hiciste:</b> {d.takenLabel}
                       </span>
                       <span className="move">
-                        <b>Coach:</b> {d.recommendedLabel}
+                        <b>Mejor opción:</b> {d.recommendedLabel}
                       </span>
                       <span className="move">
-                        <b>Equidad:</b> {d.equityPct}%
+                        <b>Prob. ganar:</b> {d.equityPct}%
                       </span>
                       <span className="move">
                         <b>{d.potOddsPct > 0 ? 'Precio bote:' : 'Sin precio:'}</b>{' '}

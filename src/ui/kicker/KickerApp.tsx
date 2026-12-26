@@ -14,6 +14,7 @@ import {
   generateSessionSeed,
   handLogOf,
   nextHand,
+  npcActionFor,
   playHeroAction,
   resumeSession,
   sessionLogOf,
@@ -33,7 +34,6 @@ import { DesafiosScreen } from './DesafiosScreen';
 import { Icon, type IconName } from './Icon';
 import { LearnScreen } from './LearnScreen';
 import {
-  handNumberLabel,
   reviewHandFromLog,
   routeFromHash,
   hashForRoute,
@@ -44,7 +44,7 @@ import {
 import { PlayScreen } from './PlayScreen';
 import { ProgressScreen } from './ProgressScreen';
 import { ReviewScreen } from './ReviewScreen';
-import type { CoachMode, LastFeedbackState } from './CoachCard';
+import { playSound, primeSounds, setSoundEnabled } from './sounds';
 
 import '../../styles/kicker/tokens.css';
 import '../../styles/kicker/fonts.css';
@@ -130,8 +130,8 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
     currentStreak: 0,
     freezes: 2,
   });
-  const [coachMode, setCoachMode] = useState<CoachMode>('live');
-  const [lastFeedback, setLastFeedback] = useState<LastFeedbackState | null>(null);
+  const [hintKey, setHintKey] = useState<string | null>(null);
+  const [soundOn, setSoundOn] = useState(true);
   const [selectedHandId, setSelectedHandId] = useState<string | null>(null);
 
   const [route, setRoute] = useState<KickerRoute>(() =>
@@ -322,7 +322,34 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
     };
   }, [session, booted]);
 
-  // --- Turnos NPC animados uno a uno con setTimeout limpio y cancelable ---
+  // --- Sonidos: preferencia persistida en kv_meta y registro perezoso al primer gesto ---
+  useEffect(() => {
+    let cancelled = false;
+    storage
+      .getMeta('kickerSoundOn')
+      .then((val) => {
+        if (cancelled) return;
+        const on = typeof val === 'boolean' ? val : true;
+        setSoundOn(on);
+        setSoundEnabled(on);
+      })
+      .catch(() => undefined);
+    primeSounds();
+    return () => {
+      cancelled = true;
+    };
+  }, [storage]);
+
+  const handleToggleSound = useCallback(() => {
+    const next = !soundOn;
+    setSoundOn(next);
+    setSoundEnabled(next);
+    if (next) primeSounds();
+    void storageRef.current.setMeta('kickerSoundOn', next).catch(() => undefined);
+    playSound('click');
+  }, [soundOn]);
+
+  // --- Turnos NPC animados uno a uno con setTimeout limpio y sonido por acción ---
   useEffect(() => {
     if (!booted || !session || !game) return;
     if (game.phase !== 'betting' || game.actor === HERO || game.actor === null) return;
@@ -330,13 +357,43 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
     const timer = window.setTimeout(() => {
       const cur = sessionRef.current;
       if (cur && cur.game.phase === 'betting' && cur.game.actor !== HERO && cur.game.actor !== null) {
-        applySession(stepNpc(cur));
+        const npcMove = npcActionFor(cur.game);
+        const next = stepNpc(cur);
+        playSound(npcMove.type === 'fold' ? 'fold' : npcMove.type === 'check' ? 'check' : 'chips');
+        applySession(next);
       }
     }, delayMs);
     return () => window.clearTimeout(timer);
   }, [session, booted, game, applySession]);
 
-  // --- Consejo del coach memoizado por estado de mano (barra % y texto comparten objeto) ---
+  // --- Sonidos de reparto / nuevo board / inicio de turno del héroe por transición de estado ---
+  const prevGameSoundRef = useRef<{
+    handId: string;
+    communityLen: number;
+    heroActiveTurn: boolean;
+  } | null>(null);
+  useEffect(() => {
+    if (!booted || !session || !game) return;
+    const heroActiveTurn = game.phase === 'betting' && game.actor === HERO;
+    const prev = prevGameSoundRef.current;
+    if (prev) {
+      if (session.handId !== prev.handId) {
+        playSound('deal');
+      } else if (game.community.length > prev.communityLen) {
+        playSound('deal');
+      }
+      if (heroActiveTurn && !prev.heroActiveTurn) {
+        playSound('turn');
+      }
+    }
+    prevGameSoundRef.current = {
+      handId: session.handId,
+      communityLen: game.community.length,
+      heroActiveTurn,
+    };
+  }, [session, booted, game]);
+
+  // --- Consejo memoizado: solo se muestra si el usuario pide pista; feedback desde session.decisions ---
   const heroTurn = Boolean(game && game.phase === 'betting' && game.actor === HERO);
   const busy = !booted || !game || (game.phase === 'betting' && game.actor !== HERO);
   const advice = useMemo(
@@ -344,28 +401,26 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
     [game, heroTurn],
   );
   const currentKey = game ? currentKeyOf(game) : '';
+  const showHint = Boolean(heroTurn && advice && hintKey !== null && hintKey === currentKey);
+  const lastDecision = session && session.decisions.length > 0 ? session.decisions[session.decisions.length - 1] : null;
+
+  const handleAskHint = useCallback(() => {
+    primeSounds();
+    setHintKey(currentKey);
+  }, [currentKey]);
 
   const handleHeroAction = useCallback(
     (action: PlayerAction) => {
       const cur = sessionRef.current;
       if (!cur || cur.game.phase !== 'betting' || cur.game.actor !== HERO) return;
-      const preKey = currentKeyOf(cur.game);
-      const preAdvice = getAdvice(cur.game, HERO);
       const next = playHeroAction(cur, action);
       if (next === cur) return;
+      setHintKey(null);
       const decision = next.decisions[next.decisions.length - 1];
       if (next.decisions.length > cur.decisions.length && decision) {
-        setLastFeedback({
-          decision,
-          key: preKey,
-          adviceAction: preAdvice.action,
-          adviceLabel: preAdvice.label,
-          adviceConcept: preAdvice.concept,
-        });
+        playSound(decision.verdict === 'acierto' ? 'win' : decision.verdict === 'ajuste' ? 'chips' : 'error');
         setAnnouncement(
-          `Última jugada: ${decision.title}. Veredicto: ${decision.verdict}. ${decision.takenLabel}. ${
-            decision.seal === 'regla_probabilidad' ? 'Sello: Regla + probabilidad.' : ''
-          }`,
+          `Última jugada: ${decision.title}. ${decision.takenLabel}. ${decision.coachLine}.`,
         );
       }
       applySession(next);
@@ -373,27 +428,25 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
     [applySession],
   );
 
-  // Anuncio accesible de turno para lectores de pantalla (sin revelar consejo en modo Después).
+  // Anuncio accesible de turno para lectores de pantalla (sin revelar consejo antes de actuar).
   useEffect(() => {
     if (!booted || !game || !session) return;
     if (game.phase === 'complete') {
       setAnnouncement(`Mano ${session.handNumber} terminada. Stack del héroe: ${fmt(game.players[HERO].stack)} fichas.`);
     } else if (heroTurn) {
       setAnnouncement(
-        `Tu turno, calle ${game.street}. Stack ${fmt(game.players[HERO].stack)}. ${
-          coachMode === 'after' ? 'Modo Después activo: decidí sin recomendación previa.' : ''
-        }`,
+        `Tu turno, calle ${game.street}. Stack ${fmt(game.players[HERO].stack)}. El coach analiza tu jugada cuando la hacés.`,
       );
     } else {
       setAnnouncement('Jugando los rivales. Esperá tu turno.');
     }
-  }, [booted, game, session, heroTurn, coachMode]);
+  }, [booted, game, session, heroTurn]);
 
   const handleNextHand = useCallback(() => {
     const cur = sessionRef.current;
     if (!cur || cur.game.phase !== 'complete') return;
     const next = nextHand(cur);
-    setLastFeedback(null);
+    setHintKey(null);
     applySession(next);
     navigate('jugar');
     if (dockTitleRef.current) dockTitleRef.current.focus({ preventScroll: true });
@@ -401,7 +454,7 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
 
   const handleResetSession = useCallback(() => {
     const fresh = createSession({ seed: generateSessionSeed() });
-    setLastFeedback(null);
+    setHintKey(null);
     applySession(fresh);
     navigate('jugar');
     showToast(
@@ -479,10 +532,7 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
   }, [progressHands]);
 
   const activeTabForNav: KickerTab = route === 'desafios' ? 'aprender' : route;
-  const handNumber = session?.handNumber ?? 1;
   const heroStackValue = game ? game.players[HERO].stack : START_STACK;
-  const sessionLabel = `Sesión · Mano ${handNumber}`;
-  const sessionLong = `Sesión ${session?.sessionId ?? ''} · ${handNumber} ${handNumber === 1 ? 'mano repartida' : 'manos repartidas'}`;
 
   function setHeadingRef(tab: KickerTab): (el: HTMLHeadingElement | null) => void {
     return (el) => {
@@ -520,13 +570,14 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
           {NAV_ITEMS.map((item) => (
             <a
               key={item.id}
-              className="nav-link"
+              className={`nav-link ${activeTabForNav === item.id ? 'is-active' : ''}`}
               href={hashForRoute(item.id)}
               data-testid={item.testId}
               aria-current={activeTabForNav === item.id ? 'page' : undefined}
               aria-label={item.ariaLabel}
               onClick={(e) => {
                 e.preventDefault();
+                playSound('click');
                 navigate(item.id);
               }}
             >
@@ -534,11 +585,6 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
                 <Icon name={item.icon} size={19} />
               </span>
               <span className="nav-text">{item.label}</span>
-              {item.id === 'jugar' && (
-                <span className="nav-meta" aria-hidden="true">
-                  Mano {handNumber}
-                </span>
-              )}
             </a>
           ))}
         </nav>
@@ -584,28 +630,27 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
             </span>
             <span>Kicker</span>
           </a>
-          <div className="topline__context">
-            <span>{ROUTE_CONTEXT[route]}</span>
-            <span className="topline__dot" aria-hidden="true" />
-            <span>
-              Ciegas {fmt(SB)} / {fmt(BB)}
-            </span>
-            <span className="topline__dot" aria-hidden="true" />
-            <span>4 jugadores</span>
-          </div>
+          {route !== 'jugar' && (
+            <div className="topline__context">
+              <span>{ROUTE_CONTEXT[route]}</span>
+              <span className="topline__dot" aria-hidden="true" />
+              <span>
+                Ciegas {fmt(SB)} / {fmt(BB)}
+              </span>
+            </div>
+          )}
           <div className="topline__actions">
-            <span
-              className={`session-chip ${handLogs.length === 0 ? 'is-fresh' : ''}`}
-              title={sessionLong}
-              aria-label={sessionLong}
+            <button
+              type="button"
+              className="sound-toggle"
+              data-testid="sound-toggle"
+              aria-pressed={soundOn}
+              aria-label={soundOn ? 'Silenciar sonidos' : 'Activar sonidos'}
+              title={soundOn ? 'Silenciar sonidos' : 'Activar sonidos'}
+              onClick={handleToggleSound}
             >
-              <span className="session-chip__long" aria-hidden="true">
-                {sessionLabel}
-              </span>
-              <span className="session-chip__short" aria-hidden="true">
-                {handNumberLabel(handNumber)}
-              </span>
-            </span>
+              <Icon name={soundOn ? 'volume' : 'mute'} size={20} />
+            </button>
           </div>
         </header>
 
@@ -639,10 +684,9 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
                   heroTurn={heroTurn}
                   busy={busy}
                   advice={advice}
-                  coachMode={coachMode}
-                  onModeChange={setCoachMode}
-                  lastFeedback={lastFeedback}
-                  currentKey={currentKey}
+                  lastDecision={lastDecision}
+                  showHint={showHint}
+                  onAskHint={handleAskHint}
                   onAction={handleHeroAction}
                   onNextHand={handleNextHand}
                   onReview={() => navigate('revisar')}

@@ -1,25 +1,24 @@
-// Pantalla principal Jugar: mesa + dock de acciones a la izquierda, cuaderno del coach y rivales a la derecha.
+// Pantalla Jugar: cabecera compacta de 1 línea, mesa ancha con cartas grandes, banner de feedback
+// inmediato entre mesa y dock, y CoachCard post-acción a la derecha (sin sugerencias pre-acción).
 
-import type { CSSProperties, Ref } from 'react';
+import type { Ref } from 'react';
 import type { Advice } from '../../game/coach';
 import { fmt } from '../../game/format';
-import { type GameState, type PlayerAction } from '../../game/types';
+import type { Decision, GameState, PlayerAction } from '../../game/types';
 import { TESTID } from '../dataTestIds';
 import { ActionDock } from './ActionDock';
-import { CoachCard, type CoachMode, type LastFeedbackState } from './CoachCard';
-import { Icon } from './Icon';
+import { CoachCard } from './CoachCard';
+import { FeedbackBanner } from './FeedbackBanner';
 import { PokerTable } from './PokerTable';
-import { SEATS } from '../../game/types';
 
 export interface PlayScreenProps {
   game: GameState;
   heroTurn: boolean;
   busy: boolean;
   advice: Advice | null;
-  coachMode: CoachMode;
-  onModeChange: (mode: CoachMode) => void;
-  lastFeedback: LastFeedbackState | null;
-  currentKey: string;
+  lastDecision: Decision | null;
+  showHint: boolean;
+  onAskHint: () => void;
   onAction: (action: PlayerAction) => void;
   onNextHand: () => void;
   onReview: () => void;
@@ -28,38 +27,14 @@ export interface PlayScreenProps {
   coachTitleRef?: Ref<HTMLHeadingElement>;
 }
 
-function RivalsNote() {
-  return (
-    <div className="side-note">
-      <div className="side-note__title">
-        <span>Rivales de práctica</span>
-        <b>3 NPC</b>
-      </div>
-      {SEATS.filter((s) => s.npc).map((s) => (
-        <div
-          className="rival-row"
-          key={s.name}
-          style={{ '--seat-color': s.color } as CSSProperties}
-        >
-          <span className="rival-dot" aria-hidden="true" />
-          <b>{s.name}</b>
-          <span>{s.style}</span>
-        </div>
-      ))}
-      <p className="side-note__foot">Bots heurísticos locales. No son jugadores reales ni imitan a una sala.</p>
-    </div>
-  );
-}
-
 export function PlayScreen({
   game,
   heroTurn,
   busy,
   advice,
-  coachMode,
-  onModeChange,
-  lastFeedback,
-  currentKey,
+  lastDecision,
+  showHint,
+  onAskHint,
   onAction,
   onNextHand,
   onReview,
@@ -74,56 +49,57 @@ export function PlayScreen({
       data-testid={TESTID.pantallaJugar}
       data-hand-number={game.handNo}
       data-phase={game.phase}
-      className="screen"
+      className="screen screen--jugar"
       aria-labelledby="jugar-title"
     >
-      <div className="screen-head">
-        <div className="screen-head__text">
-          <span className="eyebrow">Mesa de práctica</span>
-          <h1 id="jugar-title" className="screen-title" tabIndex={-1} ref={headingRef}>
-            Jugá, mirá por qué y corregí.
+      <div className="play-bar">
+        <div className="play-bar__main">
+          <h1 id="jugar-title" className="play-bar__title" tabIndex={-1} ref={headingRef}>
+            Mesa de práctica
           </h1>
-          <p className="screen-lede">
-            Texas Hold&apos;em de cuatro asientos contra tres rivales con estilo propio. El coach te acompaña en
-            cada decisión y después revisás qué salió bien.
-          </p>
-        </div>
-        <div className="screen-head__side">
-          <span className="pill pill-neutral" data-testid={TESTID.handNumber}>
-            <Icon name="card" size={13} /> Mano {game.handNo}
+          <span className="play-bar__sep" aria-hidden="true">
+            ·
           </span>
-          <span className="pill pill-accent">
-            Ciegas {fmt(game.sb)} / {fmt(game.bb)}
+          <span className="play-bar__meta">Ciegas {fmt(game.sb)} / {fmt(game.bb)}</span>
+          <span className="play-bar__sep" aria-hidden="true">
+            ·
+          </span>
+          <span className="play-bar__meta" data-testid={TESTID.handNumber}>
+            Mano {game.handNo}
           </span>
         </div>
+        <span className="play-bar__mode">El coach analiza después de actuar</span>
       </div>
       <div className="play-grid">
         <div className="table-wrap">
           <PokerTable game={game} />
+          <FeedbackBanner
+            game={game}
+            heroTurn={heroTurn}
+            lastDecision={lastDecision}
+            advice={advice}
+            showHint={showHint}
+            onAskHint={onAskHint}
+          />
           <ActionDock
             game={game}
             heroTurn={heroTurn}
             busy={busy}
-            advice={advice}
-            mode={coachMode}
             onAction={onAction}
             onNextHand={onNextHand}
             onReview={onReview}
             titleRef={dockTitleRef}
           />
         </div>
-        <aside className="play-side" aria-label="Coach y rivales">
+        <aside className="play-side" aria-label="Coach de la mesa">
           <CoachCard
             game={game}
             heroTurn={heroTurn}
             advice={advice}
-            mode={coachMode}
-            onModeChange={onModeChange}
-            lastFeedback={lastFeedback}
-            currentKey={currentKey}
+            lastDecision={lastDecision}
+            showHint={showHint}
             titleRef={coachTitleRef}
           />
-          <RivalsNote />
         </aside>
       </div>
     </section>

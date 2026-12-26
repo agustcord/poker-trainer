@@ -63,9 +63,10 @@ function spotById(id: string): Spot {
 async function waitForHeroDockEnabled() {
   await waitFor(
     () => {
-      const passBtn = screen.getByTestId(TESTID.pasarIgualar) as HTMLButtonElement;
-      const foldBtn = screen.getByTestId(TESTID.dockFold) as HTMLButtonElement;
-      expect(passBtn.disabled === false || foldBtn.disabled === false).toBe(true);
+      if (screen.queryByTestId(TESTID.siguienteMano)) return;
+      const passBtn = screen.queryByTestId(TESTID.pasarIgualar) as HTMLButtonElement | null;
+      const foldBtn = screen.queryByTestId(TESTID.dockFold) as HTMLButtonElement | null;
+      expect(Boolean(passBtn && !passBtn.disabled) || Boolean(foldBtn && !foldBtn.disabled)).toBe(true);
     },
     { timeout: 5000 },
   );
@@ -197,25 +198,42 @@ describe('App Kicker — mesa, coach y persistencia v2', () => {
     expect((await storage.getAllHandLogs()).length).toBe(1);
   }, 45000);
 
-  it('modo Después oculta la recomendación y la barra de equity antes de actuar', async () => {
+  it('coach post-acción: sin spoiler previo ni toggle, pista sólo bajo demanda y feedback al actuar', async () => {
     const user = userEvent.setup({ delay: null });
     const storage = createMemoryStorage();
     renderApp(storage);
     await screen.findByTestId(TESTID.pantallaJugar);
-
-    await user.click(screen.getByTestId('coach-mode-after'));
     await waitForHeroDockEnabled();
+
+    expect(screen.queryByTestId('coach-mode-after')).toBeNull();
+    expect(screen.queryByTestId('coach-mode-live')).toBeNull();
     const coach = screen.getByTestId(TESTID.coachCard);
+    const banner = screen.getByTestId('feedback-banner');
     await waitFor(() => {
       expect(within(coach).queryByTestId('equity-bar')).toBeNull();
-      expect(coach.textContent).toContain('Modo examen');
+      expect(coach.textContent).not.toContain('Mejor opción:');
+      expect(coach.textContent).not.toContain('Pista pedida:');
+      expect(banner.textContent).not.toContain('Mejor opción:');
+      expect(coach.textContent).toContain('El coach analiza tu jugada cuando la hacés.');
+    });
+
+    const askBtn = screen.getByTestId('ask-hint') as HTMLButtonElement;
+    await user.click(askBtn);
+    await waitFor(() => {
+      expect(coach.textContent).toContain('Pista pedida:');
+      expect(banner.textContent).toContain('Pista pedida:');
     });
 
     const passBtn = screen.getByTestId(TESTID.pasarIgualar) as HTMLButtonElement;
     const foldBtn = screen.getByTestId(TESTID.dockFold) as HTMLButtonElement;
     await user.click(!passBtn.disabled ? passBtn : foldBtn);
     await screen.findByTestId(TESTID.ultimaJugada);
-    expect(screen.getByTestId('coach-mode-after').getAttribute('aria-pressed')).toBe('true');
+    await waitFor(() => {
+      expect(banner.getAttribute('data-verdict')).toMatch(/acierto|ajuste|error/);
+      expect(banner.textContent).toContain('Mejor opción:');
+      expect(banner.textContent).not.toContain('Pista pedida:');
+      expect(coach.textContent).not.toContain('Pista pedida:');
+    });
   }, 15000);
 
   it('«Reiniciar sesión» arranca una sesión nueva en mano 1 con stack 1000 y conserva hand_log previo', async () => {

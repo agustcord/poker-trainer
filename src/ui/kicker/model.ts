@@ -71,6 +71,40 @@ export function netClass(n: number): string {
   return n > 0 ? 'is-win' : n < 0 ? 'is-lose' : 'is-even';
 }
 
+/** Traducción llana de conceptos internos del coach para no mostrar jerga en UI. */
+export function plainConcept(concept: string): string {
+  const map: Record<string, string> = {
+    'Pot odds': 'Precio del bote',
+    'Equidad': 'Probabilidad de ganar',
+  };
+  return map[concept] ?? concept;
+}
+
+/** Labels llanos de fugas conservando intactas las claves internas de `LeakKey`. */
+export const LEAK_LABEL_PLAIN: Record<LeakKey, string> = {
+  'Pot odds': 'Pagar sin buen precio',
+  'Fold de más': 'Retirarse de más',
+  'Valor perdido': 'Dejar de cobrar valor',
+  'Farol sin plan': 'Farol sin respaldo',
+};
+
+export function plainLeakLabel(leak: LeakKey | null): string {
+  return leak ? (LEAK_LABEL_PLAIN[leak] ?? leak) : '';
+}
+
+export const LEAK_TEXT_PLAIN: Record<LeakKey, string> = {
+  'Pot odds': 'Pagaste apuestas cuyo precio no compensaba tu probabilidad de ganar.',
+  'Fold de más': 'Te retiraste en situaciones donde tu probabilidad justificaba seguir.',
+  'Valor perdido': 'Dejaste de apostar con manos fuertes y regalaste chances de cobrar.',
+  'Farol sin plan': 'Pusiste fichas de más con poco respaldo de mano o proyecto.',
+};
+
+export function bannerVerdictLabel(verdict: Verdict): string {
+  if (verdict === 'acierto') return 'Bien jugada';
+  if (verdict === 'ajuste') return 'Se puede mejorar';
+  return 'A corregir';
+}
+
 export function signedFmt(n: number): string {
   return signed(n);
 }
@@ -162,7 +196,7 @@ export const DEMO_HANDS: readonly ReviewHandItem[] = [
     board: [C(13, 's'), C(9, 'c'), C(4, 'd'), C(2, 's'), C(11, 'h')],
     net: -45,
     reason: 'fold',
-    headline: 'Fold en el turn',
+    headline: 'Te retiraste en el turn',
     decisions: [],
   },
   {
@@ -181,50 +215,50 @@ export const DEMO_HANDS: readonly ReviewHandItem[] = [
 export const DEMO_DECISIONS: readonly (ReviewDecisionItem & { handId: string })[] = [
   {
     id: 'demo-d1', handId: 'demo-1', street: 'preflop', verdict: 'acierto', leak: null,
-    title: 'Subida por valor',
-    text: 'A♠Q♠ domina desde el botón. Subir aísla a los rivales y te da iniciativa para apostar el flop.',
+    title: 'Bien: subiste con mano fuerte',
+    text: 'A♠Q♠ es una mano fuerte desde el botón. Subir achica la mesa y te da iniciativa para el flop.',
     takenLabel: 'Subí a 60', recommendedLabel: 'Subir a 60', equityPct: 64, potOddsPct: 25, seal: 'regla_probabilidad',
   },
   {
     id: 'demo-d2', handId: 'demo-1', street: 'flop', verdict: 'acierto', leak: null,
-    title: 'Apuesta de valor',
-    text: 'Tenés top pair con kicker alto. Apostar cobra a peores ases, parejas medias y proyectos de color.',
+    title: 'Bien: apostaste para cobrar',
+    text: 'Tenés par de ases con la mejor carta de apoyo. Apostar cobra fichas a manos peores que te siguen.',
     takenLabel: 'Aposté 60', recommendedLabel: 'Apostar 65', equityPct: 71, potOddsPct: 0, seal: 'regla_probabilidad',
   },
   {
     id: 'demo-d3', handId: 'demo-1', street: 'river', verdict: 'error', leak: 'Valor perdido',
-    title: 'Valor perdido en el river',
-    text: 'Con top pair y el rival sin subir, el check regala una calle de valor. Apostar cobra a manos peores que te pagan.',
+    title: 'Dejaste de cobrar con buena mano',
+    text: 'Tu mano ganaba el 86% de las veces y nadie había apostado. Pasar regaló fichas que manos peores te habrían pagado.',
     takenLabel: 'Pasé', recommendedLabel: 'Apostar 120', equityPct: 86, potOddsPct: 0, seal: 'regla_probabilidad',
   },
   {
     id: 'demo-d4', handId: 'demo-2', street: 'preflop', verdict: 'acierto', leak: null,
-    title: 'Igualar barato',
-    text: 'Con pareja media y posición, pagar 20 para ver el flop mantiene el bote controlado.',
+    title: 'Bien: pagaste con buen precio',
+    text: 'Con un par medio y buena posición, poner 20 para ver el flop mantuvo el bote chico y controlado.',
     takenLabel: 'Igualé 20', recommendedLabel: 'Igualar 20', equityPct: 52, potOddsPct: 28, seal: 'regla_probabilidad',
   },
   {
     id: 'demo-d5', handId: 'demo-2', street: 'flop', verdict: 'error', leak: 'Pot odds',
-    title: 'Call sin pot odds',
-    text: 'Tu equity estimada (26%) no llegaba al precio del bote (29%). Pagar en un board con K quema fichas a largo plazo.',
+    title: 'Pagaste caro para tus chances',
+    text: 'Tu probabilidad de ganar (26%) era menor que el 29% que pedía el precio del bote. Pagar ahí pierde fichas a la larga.',
     takenLabel: 'Igualé 35', recommendedLabel: 'Retirarse', equityPct: 26, potOddsPct: 29, seal: 'regla_probabilidad',
   },
   {
     id: 'demo-d6', handId: 'demo-2', street: 'turn', verdict: 'acierto', leak: null,
-    title: 'Fold correcto',
-    text: 'Seguir pagando sin mejorar no era rentable: 18% de equity contra un precio del 24%. Buen fold, sin culpa.',
+    title: 'Bien: te retiraste a tiempo',
+    text: 'Con 18% de probabilidad de ganar y un precio del 24%, retirarte ahorró fichas. Buena decisión, sin culpa.',
     takenLabel: 'Me retiré', recommendedLabel: 'Retirarse', equityPct: 18, potOddsPct: 24, seal: 'regla_probabilidad',
   },
   {
     id: 'demo-d7', handId: 'demo-3', street: 'preflop', verdict: 'acierto', leak: null,
-    title: 'Check gratis',
-    text: 'Desde la ciega grande nadie subió: ver el flop gratis con K♦J♦ es estándar. No hay que inflar el bote fuera de posición.',
+    title: 'Bien: viste la mesa gratis',
+    text: 'Desde la ciega grande nadie subió: ver el flop sin poner más fichas con K♦J♦ era lo correcto.',
     takenLabel: 'Pasé', recommendedLabel: 'Pasar', equityPct: 34, potOddsPct: 0, seal: 'regla_probabilidad',
   },
   {
     id: 'demo-d8', handId: 'demo-3', street: 'turn', verdict: 'acierto', leak: null,
-    title: 'Subida con la escalera',
-    text: 'La A completa tu escalera al as. Subir cobra a pares, dobles parejas y proyectos; el rival paga con manos peores.',
+    title: 'Bien: subiste con la escalera',
+    text: 'Completaste escalera al as y estabas muy por delante (93%). Subir cobra a parejas y proyectos rivales.',
     takenLabel: 'Subí a 180', recommendedLabel: 'Subir a 180', equityPct: 93, potOddsPct: 20, seal: 'regla_probabilidad',
   },
 ];

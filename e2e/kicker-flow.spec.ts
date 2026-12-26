@@ -1,16 +1,18 @@
-// Plan R4 (K2) — Flujo completo de Kicker en desktop 1280×800:
-// Jugar (mano completa por dock real) → Última jugada con sello → Siguiente mano →
-// Revisar (timeline real) → Progreso (KPIs/fugas) → Aprender (lección + quiz) →
+// Flujo completo Kicker R5-2 en desktop 1280×800:
+// Jugar con coach post-acción (sin spoiler previo; feedback en banner + CoachCard al actuar) →
+// mano completa → Última jugada sellada → Siguiente mano → Revisar → Progreso → Aprender →
 // recarga y verificación de persistencia (mano, stack, historial y progreso de lección).
 
 import { expect, test } from '@playwright/test';
 import { LESSONS } from '../src/game/lessons';
 import { COACH_DISCLAIMERS } from '../src/game/coach';
-import { playFullHand, waitForSnapshotHand } from './helpers/kicker';
+import { playFullHand, waitForSnapshotHand, waitHeroTurnOrComplete } from './helpers/kicker';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-test('flujo Kicker completo con persistencia real tras recargar', async ({ page }) => {
+test('flujo Kicker completo con feedback post-acción y persistencia real tras recargar', async ({
+  page,
+}) => {
   await page.goto('/');
   await expect(page.getByTestId('pantalla-jugar')).toBeVisible();
   await expect(page.getByTestId('tab-jugar')).toHaveAttribute('aria-current', 'page');
@@ -26,18 +28,34 @@ test('flujo Kicker completo con persistencia real tras recargar', async ({ page 
   expect(fontsOk.fraunces).toBe(true);
   expect(fontsOk.dmSans).toBe(true);
 
-  // Modo Después: oculta recomendación y equity antes de actuar; vuelta a En vivo.
-  await page.getByTestId('coach-mode-after').click();
-  await expect(page.getByTestId('coach-card')).toContainText('Modo examen');
+  // Coach post-acción: sin toggle de modo, sin recomendación ni equity antes de actuar.
+  await expect(page.getByTestId('coach-mode-live')).toHaveCount(0);
+  await expect(page.getByTestId('coach-mode-after')).toHaveCount(0);
+  await waitHeroTurnOrComplete(page);
+  if (await page.getByTestId('siguiente-mano').isVisible()) {
+    await page.getByTestId('siguiente-mano').click();
+    await waitHeroTurnOrComplete(page);
+  }
+  await expect(page.getByTestId('coach-card')).toContainText(
+    'El coach analiza tu jugada cuando la hacés.',
+  );
+  await expect(page.getByTestId('coach-card')).not.toContainText('Mejor opción:');
+  await expect(page.getByTestId('feedback-banner')).not.toContainText('Mejor opción:');
   await expect(page.getByTestId('equity-bar')).toHaveCount(0);
-  await page.getByTestId('coach-mode-live').click();
 
-  // Esperar turno del héroe y verificar barra equity vs pot odds + ±4 pp + descargos literales.
-  await expect(page.getByTestId('equity-bar')).toBeVisible({ timeout: 12_000 });
-  await expect(page.getByTestId('equity-bar')).toContainText('±4 pp');
+  // Descargos honestos agrupados en un único details plegado: se expanden al abrir.
+  await page.getByTestId('coach-details').locator('summary').click();
   for (const disclaimer of Object.values(COACH_DISCLAIMERS)) {
     await expect(page.getByTestId('coach-card')).toContainText(disclaimer);
   }
+  await page.getByTestId('coach-details').locator('summary').click();
+
+  // Actuar del héroe revela feedback inmediato en banner y en CoachCard.
+  const passFirst = page.getByTestId('pasar-igualar');
+  if ((await passFirst.isVisible()) && (await passFirst.isEnabled())) await passFirst.click();
+  else await page.getByTestId('dock-fold').click();
+  await expect(page.getByTestId('feedback-banner')).toContainText('Mejor opción:');
+  await expect(page.getByTestId('ultima-jugada')).toBeVisible();
 
   // Jugar mano completa con botones reales del dock.
   await playFullHand(page);
@@ -91,7 +109,9 @@ test('flujo Kicker completo con persistencia real tras recargar', async ({ page 
 
   await page.getByTestId('tab-revisar').click();
   await expect(page.getByTestId('review-timeline')).toBeVisible();
-  await expect(page.getByTestId('review-timeline').locator('[data-testid="feedback-seal"]').first()).toBeVisible();
+  await expect(
+    page.getByTestId('review-timeline').locator('[data-testid="feedback-seal"]').first(),
+  ).toBeVisible();
 
   await page.getByTestId('tab-aprender').click();
   await expect(page.getByTestId('pantalla-aprender')).toBeVisible();

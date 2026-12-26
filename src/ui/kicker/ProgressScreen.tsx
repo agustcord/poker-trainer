@@ -9,7 +9,7 @@ import { fmtBB, signed } from '../../game/format';
 import type { LeakKey, Verdict } from '../../game/types';
 import { TESTID } from '../dataTestIds';
 import { Icon } from './Icon';
-import { netClass } from './model';
+import { LEAK_LABEL_PLAIN, LEAK_TEXT_PLAIN, netClass } from './model';
 
 export interface StreakSummary {
   currentStreak: number;
@@ -49,9 +49,13 @@ export function ProgressScreen({
     if (e.leak) leakCounts[e.leak] = (leakCounts[e.leak] || 0) + 1;
   }
   const leakTypesCount = ALL_LEAK_KEYS.filter((k) => (leakCounts[k] ?? 0) > 0).length;
-  const leakRows = ALL_LEAK_KEYS.map((key) => ({ key, count: leakCounts[key] ?? 0, ...LEAKS[key] })).sort(
-    (a, b) => b.count - a.count,
-  );
+  const leakRows = ALL_LEAK_KEYS.map((key) => ({
+    key,
+    count: leakCounts[key] ?? 0,
+    label: LEAK_LABEL_PLAIN[key] ?? LEAKS[key].label,
+    text: LEAK_TEXT_PLAIN[key] ?? LEAKS[key].text,
+    lesson: LEAKS[key].lesson,
+  })).sort((a, b) => b.count - a.count);
   const maxLeak = Math.max(1, ...leakRows.map((l) => l.count));
   const net = hands.reduce((sum, h) => sum + h.net, 0);
   const lastHands = hands.slice(-8);

@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'fonts/*.woff2'],
+      includeAssets: ['icon.svg', 'fonts/*.woff2', 'avatars/*.webp', 'sounds/*.wav'],
       manifest: {
         name: 'Kicker — Entrenador de Póker',
         short_name: 'Kicker',
@@ -28,7 +28,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,json,png,webmanifest,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,json,png,webp,wav,webmanifest,woff2}'],
         maximumFileSizeToCacheInBytes: 8388608,
         navigateFallback: 'index.html',
       },

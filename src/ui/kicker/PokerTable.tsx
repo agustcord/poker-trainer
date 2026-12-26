@@ -1,7 +1,6 @@
-// Mesa Kicker completa: fieltro, 4 asientos, bote, board y estado de calle.
+// Mesa Kicker completa: fieltro ovalado amplio, 4 asientos con retratos, bote y board protagonista.
 
-import type { ReactNode } from 'react';
-import { seatLabel, totalCommitted } from '../../game/betting';
+import { totalCommitted } from '../../game/betting';
 import { fmt } from '../../game/format';
 import { HERO, SEATS, type GameState } from '../../game/types';
 import { TESTID } from '../dataTestIds';
@@ -16,29 +15,8 @@ export interface PokerTableProps {
 export function PokerTable({ game }: PokerTableProps) {
   const pot = totalCommitted(game);
   const complete = game.phase === 'complete';
-  const result = game.result;
-  const actor = game.actor;
   const street = STREET_LABEL[game.street] || game.street;
   const heroStack = game.players[HERO].stack;
-
-  let status: ReactNode;
-  if (complete && result) {
-    status = <strong>{result.headline}</strong>;
-  } else if (actor === HERO) {
-    status = (
-      <>
-        <strong>Tu turno.</strong> Elegí tu jugada abajo.
-      </>
-    );
-  } else if (actor != null) {
-    status = (
-      <>
-        <strong>{seatLabel(actor)}</strong> está evaluando su jugada…
-      </>
-    );
-  } else {
-    status = 'Repartiendo…';
-  }
 
   return (
     <div
@@ -59,11 +37,11 @@ export function PokerTable({ game }: PokerTableProps) {
           <span className="pot-chip" data-testid={TESTID.potAmount}>
             Bote {fmt(pot)}
           </span>
+          {complete && game.result && (
+            <span className="table-result-chip">{game.result.heroWon > 0 ? 'Bote ganado' : 'Mano cerrada'}</span>
+          )}
         </div>
         <BoardRow board={game.community} size="board" placeholderCount={5} />
-        <div className={`table-status ${complete ? 'is-result' : ''}`} aria-live="polite">
-          {status}
-        </div>
       </div>
     </div>
   );

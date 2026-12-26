@@ -7,7 +7,7 @@ import { SUIT_SYMBOL, cardLabel } from './model';
 export interface KickerCardProps {
   card?: Card | null;
   faceDown?: boolean;
-  size?: 'sm' | 'md' | 'board' | 'lg';
+  size?: 'sm' | 'md' | 'board' | 'lg' | 'xl';
   ghost?: boolean;
   folded?: boolean;
   label?: string;
@@ -58,7 +58,7 @@ export function KickerCard({
 
 export interface BoardRowProps {
   board?: readonly Card[];
-  size?: 'sm' | 'md' | 'board' | 'lg';
+  size?: 'sm' | 'md' | 'board' | 'lg' | 'xl';
   placeholderCount?: number;
   label?: string;
 }

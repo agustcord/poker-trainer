@@ -1,10 +1,13 @@
-// Asiento de la mesa Kicker (Tú, Nora, Viktor, Máximo). Conserva clases .seat__npc, .pos-badge y .seat__last.
+// Asiento de la mesa Kicker (Tú, Nora, Viktor, Máximo) con retrato local en public/avatars.
+// Conserva clases .seat__npc, .pos-badge y .seat__last sin truncado por ellipsis.
 
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { positionOf } from '../../game/betting';
 import { fmt } from '../../game/format';
 import { HERO, SEATS, type GameState } from '../../game/types';
 import { KickerCard } from './KickerCard';
+
+const AVATAR_FILES = ['hero.webp', 'nora.webp', 'viktor.webp', 'maximo.webp'] as const;
 
 function seatPositionClass(index: number): string {
   return ['seat--hero', 'seat--left', 'seat--top', 'seat--right'][index] || 'seat--top';
@@ -35,6 +38,8 @@ export function Seat({ game, seat }: SeatProps) {
   const lastClass = last ? `is-action ${last.kind === 'fold' ? 'is-fold' : ''}` : '';
   const lastText = last ? last.label : 'En mano';
   const seatColorStyle = { '--seat-color': meta.color } as CSSProperties;
+  const [imgFailed, setImgFailed] = useState(false);
+  const avatarSrc = `${import.meta.env.BASE_URL}avatars/${AVATAR_FILES[seat] ?? AVATAR_FILES[0]}`;
 
   return (
     <div
@@ -44,20 +49,30 @@ export function Seat({ game, seat }: SeatProps) {
       data-stack={p.stack}
       aria-label={`${meta.name}, stack ${fmt(p.stack)}, posición ${position}`}
     >
-      {active && <span className="seat__flag seat__flag--turn">{isHero ? 'Tu turno' : 'Pensando'}</span>}
+      {active && isHero && <span className="seat__flag seat__flag--turn">Tu turno</span>}
       {winner && <span className="seat__flag seat__flag--win">Ganó</span>}
-      {p.bet > 0 && !complete && (
-        <span className="seat__bet" aria-label={`Apuesta ${fmt(p.bet)} fichas`}>
-          <i className="seat__chip" aria-hidden="true" />
-          {fmt(p.bet)}
-        </span>
-      )}
       <div className="seat__pod">
         <div className="seat__avatar-wrap">
           <div className="seat__avatar" aria-hidden="true">
-            {meta.short}
+            {!imgFailed ? (
+              <img
+                className="seat__avatar-img"
+                src={avatarSrc}
+                alt=""
+                width={64}
+                height={64}
+                decoding="async"
+                onError={() => setImgFailed(true)}
+              />
+            ) : (
+              <span className="seat__avatar-initial">{meta.short}</span>
+            )}
           </div>
-          {seat === game.dealer && <span className="dealer-btn" title="Botón del dealer" aria-label="Dealer">D</span>}
+          {seat === game.dealer && (
+            <span className="dealer-btn" title="Botón del dealer" aria-label="Dealer">
+              D
+            </span>
+          )}
         </div>
         <div className="seat__info">
           <div className="seat__name">
@@ -70,7 +85,7 @@ export function Seat({ game, seat }: SeatProps) {
           </div>
           <div className={`seat__last ${lastClass}`}>{lastText}</div>
         </div>
-        {(isHero || showCards) && (
+        {showCards && (
           <div className="seat__cards" data-testid={isHero ? 'hero-cards' : undefined}>
             {p.hole.map((c, i) => (
               <KickerCard
