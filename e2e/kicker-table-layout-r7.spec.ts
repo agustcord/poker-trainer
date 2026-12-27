@@ -65,7 +65,8 @@ interface Geometry {
   } | null;
   pods: Array<{ pos: 'hero' | 'left' | 'top' | 'right'; seat: number; rect: Rect }>;
   avatars: Array<{ seat: number; pos: string; rect: Rect }>;
-  infos: Array<{ seat: number; scrollWidth: number; clientWidth: number }>;
+  infos: Array<{ seat: number; scrollWidth: number; clientWidth: number; lastText: string }>;
+  bets: Array<{ seat: number; bet: number; last: string }>;
   fonts: { name: number; stack: number; last: number; chipValue: number; chipPill: number };
   npcCards: Array<{ seat: number; rect: Rect; cards: Rect[]; backs: number; faceDown: string | null }>;
   seatChips: SeatChipInfo[];
@@ -113,11 +114,13 @@ function decompose(amount: number): number[] {
   return out;
 }
 
+const r2 = (n: number): number => Math.round(n * 100) / 100;
+
 function overlap(a: Rect | null, b: Rect | null): number {
   if (!a || !b) return 0;
-  return (
+  return r2(
     Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
-    Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+      Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)),
   );
 }
 
@@ -125,7 +128,148 @@ function distance(a: Rect | null, b: Rect | null): number {
   if (!a || !b) return 0;
   const dx = Math.max(0, Math.max(a.left - b.right, b.left - a.right));
   const dy = Math.max(0, Math.max(a.top - b.bottom, b.top - a.bottom));
-  return Math.hypot(dx, dy);
+  return r2(Math.hypot(dx, dy));
+}
+
+function infoTrunc(els: Array<{ scrollWidth: number; clientWidth: number }>): number {
+  return Math.max(0, ...els.map((e) => r2(e.scrollWidth - e.clientWidth)));
+}
+
+/** Validación del instrumento contra casos sintéticos de valor conocido (§7.4 / §7.8),
+ *  ejecutada antes de aceptar cualquier medición de geometría. */
+function validateInstrument(): Array<{ name: string; ok: boolean; got: string; expect: string }> {
+  const R0: Rect = { left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10, cx: 5, cy: 5 };
+  // Hueco medido desde el borde derecho de R0; desplazamiento de solape desde el izquierdo.
+  const gapRect = (gap: number, dy = 0): Rect => ({
+    ...R0,
+    left: r2(R0.right + gap),
+    right: r2(R0.right + gap + 10),
+    top: r2(R0.top + dy),
+    bottom: r2(R0.bottom + dy),
+    cx: r2(R0.right + gap + 5),
+    cy: r2(R0.cy + dy),
+  });
+  const overlapRect = (dx: number, dy = 0): Rect => ({
+    ...R0,
+    left: r2(R0.left + dx),
+    right: r2(R0.right + dx),
+    top: r2(R0.top + dy),
+    bottom: r2(R0.bottom + dy),
+    cx: r2(R0.cx + dx),
+    cy: r2(R0.cy + dy),
+  });
+  const d12 = distance(R0, gapRect(12));
+  const o12 = overlap(R0, gapRect(12));
+  const d834 = distance(R0, gapRect(8.34));
+  const o834 = overlap(R0, gapRect(8.34));
+  const oDiag = overlap(R0, overlapRect(5, 5));
+  const dDiag = distance(R0, overlapRect(5, 5));
+  const oHoriz = overlap(R0, overlapRect(3));
+  const dHoriz = distance(R0, overlapRect(3));
+  const t7 = infoTrunc([
+    { scrollWidth: 100, clientWidth: 100 },
+    { scrollWidth: 107, clientWidth: 100 },
+    { scrollWidth: 103, clientWidth: 100 },
+  ]);
+  const t0 = infoTrunc([{ scrollWidth: 100, clientWidth: 100 }]);
+  return [
+    { name: 'hueco 12 px → d=12, o=0', ok: d12 === 12 && o12 === 0, got: `d=${d12}, o=${o12}`, expect: 'd=12, o=0' },
+    { name: 'hueco 8,34 px → d=8.34, o=0', ok: d834 === 8.34 && o834 === 0, got: `d=${d834}, o=${o834}`, expect: 'd=8.34, o=0' },
+    { name: 'rectángulos que se pisan 5×5 → o=25 > 0, d=0', ok: oDiag === 25 && dDiag === 0, got: `o=${oDiag}, d=${dDiag}`, expect: 'o=25, d=0' },
+    { name: '.seat__info +7 px → maxInfoTrunc=7', ok: t7 === 7, got: `maxInfoTrunc=${t7}`, expect: 'maxInfoTrunc=7' },
+    { name: 'solape horizontal puro 7×10 → o=70 > 0, d=0', ok: oHoriz === 70 && dHoriz === 0, got: `o=${oHoriz}, d=${dHoriz}`, expect: 'o=70, d=0' },
+    { name: 'sin desborde → maxInfoTrunc=0', ok: t0 === 0, got: `maxInfoTrunc=${t0}`, expect: 'maxInfoTrunc=0' },
+  ];
+}
+
+interface Sample {
+  when: string;
+  worst: { d: number; o: number; pair: string };
+  maxInfoTrunc: number;
+  worstInfo: { seat: number; diff: number; text: string };
+  bets: Array<{ seat: number; bet: number; last: string }>;
+}
+
+/** Mide los 50 pares/muestra (4 pilas × 11 objetivos + 6 pares de pilas) y el truncado máximo. */
+function measureSample(g: Geometry, when: string): Sample {
+  const targets: Array<{ name: string; rect: Rect | null }> = [
+    { name: 'pot-chips', rect: g.potChips },
+    { name: 'board', rect: g.board },
+    { name: 'table-meta', rect: g.tableMeta },
+    { name: 'felt-dealer', rect: g.dealer?.rect ?? null },
+    ...g.pods.map((p) => ({ name: `pod-${p.seat}`, rect: p.rect })),
+    ...g.npcCards.map((c) => ({ name: `npc-cards-${c.seat}`, rect: c.rect })),
+  ];
+  const pairs: Array<[string, string, Rect, Rect]> = [];
+  for (const s of g.seatChips) {
+    for (const o of targets) {
+      if (o.rect) pairs.push([`seat-chips-${s.seat}`, o.name, s.rect, o.rect]);
+    }
+  }
+  for (let i = 0; i < g.seatChips.length; i++) {
+    for (let j = i + 1; j < g.seatChips.length; j++) {
+      pairs.push([
+        `seat-chips-${g.seatChips[i].seat}`,
+        `seat-chips-${g.seatChips[j].seat}`,
+        g.seatChips[i].rect,
+        g.seatChips[j].rect,
+      ]);
+    }
+  }
+  let worst: Sample['worst'] = { d: Number.POSITIVE_INFINITY, o: 0, pair: 'ninguno' };
+  for (const [a, b, ra, rb] of pairs) {
+    const d = distance(ra, rb);
+    const o = overlap(ra, rb);
+    if (d < worst.d || (d === worst.d && o > worst.o)) worst = { d, o, pair: `${a} × ${b}` };
+  }
+  const infos = g.infos.map((i) => ({ seat: i.seat, diff: r2(i.scrollWidth - i.clientWidth), text: i.lastText }));
+  const worstInfo = infos.reduce(
+    (m, x) => (x.diff > m.diff ? x : m),
+    { seat: -1, diff: -Infinity, text: '' },
+  );
+  return {
+    when,
+    worst,
+    maxInfoTrunc: infoTrunc(g.infos),
+    worstInfo: { seat: worstInfo.seat, diff: worstInfo.diff, text: worstInfo.text },
+    bets: g.bets,
+  };
+}
+
+async function pollKickerState(page: Page): Promise<{
+  hero: Array<{ id: string | null; text: string; disabled: boolean }>;
+  quick: Array<{ text: string; disabled: boolean }>;
+  complete: boolean;
+  bets: Array<{ seat: number; bet: number; last: string }>;
+}> {
+  return page.evaluate(() => ({
+    hero: Array.from(document.querySelectorAll<HTMLButtonElement>('.dock-actions .btn')).map((b) => ({
+      id: b.getAttribute('data-testid'),
+      text: b.textContent?.trim() ?? '',
+      disabled: b.disabled,
+    })),
+    quick: Array.from(document.querySelectorAll<HTMLButtonElement>('.quick-chip')).map((b) => ({
+      text: b.textContent?.trim() ?? '',
+      disabled: b.disabled,
+    })),
+    complete: Boolean(document.querySelector('[data-testid="siguiente-mano"]')),
+    bets: Array.from(document.querySelectorAll<HTMLElement>('.seat')).map((s) => ({
+      seat: Number(s.getAttribute('data-seat')),
+      bet: Number(s.getAttribute('data-bet')),
+      last: s.querySelector('.seat__last')?.textContent?.trim() ?? '',
+    })),
+  }));
+}
+
+function parseBetLabel(label: string): { type: string; amount: number } {
+  let type = 'state';
+  if (/Sube a|Apuesta/.test(label)) type = /Sube a/.test(label) ? 'raise' : 'bet';
+  else if (/Iguala|All-in/.test(label)) type = 'call';
+  else if (/Pasa/.test(label)) type = 'check';
+  else if (/Se retira/.test(label)) type = 'fold';
+  else if (/Ciega/.test(label)) type = 'post';
+  const m = label.replace(/\./g, '').match(/(\d+)/);
+  return { type, amount: m ? Number(m[1]) : 0 };
 }
 
 function centerDistance(a: Rect | null, b: Rect | null): number {
@@ -276,6 +420,12 @@ const readGeometry = (page: Page): Promise<Geometry> =>
         seat: Number(el.closest('.seat')?.getAttribute('data-seat')),
         scrollWidth: el.scrollWidth,
         clientWidth: el.clientWidth,
+        lastText: el.querySelector('.seat__last')?.textContent?.trim() ?? '',
+      })),
+      bets: qa('.seat').map((el) => ({
+        seat: Number(el.getAttribute('data-seat')),
+        bet: Number(el.getAttribute('data-bet')),
+        last: el.querySelector('.seat__last')?.textContent?.trim() ?? '',
       })),
       fonts: {
         name: font(q('.seat__name')),
@@ -780,4 +930,178 @@ test('R7-C5 / R6-C4: 6 reversos en mano, 0 al retirarse y 2 destapadas iguales a
   }
   expect(sawFolded, 'se observó un rival retirado').toBe(true);
   expect(sawShowdown, 'se observó un destape con 2 cartas destapadas').toBe(true);
+});
+
+test.describe('R7-C3b / R7-1b: instrumento validado y secuencia determinista de monto alto', () => {
+  test.setTimeout(600_000);
+
+  const HIGH_VIEWS = [...DESKTOP, { width: 1366, height: 768 }, ...MOBILE];
+
+  test('instrumento validado contra casos sintéticos (6/6) antes de medir', async () => {
+    const cases = validateInstrument();
+    for (const c of cases) {
+      expect(c.ok, `${c.name}: obtenido ${c.got}, esperado ${c.expect}`).toBe(true);
+    }
+  });
+
+  test('seed=8: «Apuesta 1.280» en 7 viewports con o=0, d>=12 px y maxInfoTrunc=0', async ({ browser }) => {
+    for (const vp of HIGH_VIEWS) {
+      // Contexto limpio por viewport: la sesión v2 persiste en IndexedDB y de otro modo
+      // la mano 5 de seed=8 no se reproduciría en los viewports posteriores.
+      const context = await browser.newContext({ viewport: vp, deviceScaleFactor: 1 });
+      const page = await context.newPage();
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.addInitScript(() => {
+        const orig = crypto.getRandomValues.bind(crypto);
+        crypto.getRandomValues = ((arr: ArrayBufferView) => {
+          if (arr instanceof Uint32Array && arr.length === 1) {
+            arr[0] = 8;
+            return arr;
+          }
+          return orig(arr);
+        }) as unknown as typeof crypto.getRandomValues;
+      });
+      await page.goto('/');
+      await expect(page.getByTestId('pantalla-jugar')).toBeVisible();
+      const isMobile = vp.width <= 720;
+      const label = `${vp.width}×${vp.height}`;
+      const samples: Sample[] = [];
+      const geometries: Array<{ when: string; g: Geometry }> = [];
+      let actionIdx = 0;
+      let prevBets: Record<number, { bet: number; last: string }> = {};
+
+      const record = async (when: string): Promise<Sample> => {
+        const g = await readGeometry(page);
+        const s = measureSample(g, when);
+        samples.push(s);
+        geometries.push({ when, g });
+        return s;
+      };
+
+      const absorbNpcDeltas = async (hand: number) => {
+        const st = await pollKickerState(page);
+        const changed = st.bets.filter((b) => {
+          const before = prevBets[b.seat];
+          return before && (before.last !== b.last || before.bet !== b.bet);
+        });
+        for (const b of changed) {
+          actionIdx++;
+          const p = parseBetLabel(b.last);
+          await record(`h${hand}·a${actionIdx}·s${b.seat}·${p.type}·${p.amount}`);
+        }
+        if (changed.length) {
+          prevBets = Object.fromEntries(st.bets.map((b) => [b.seat, { bet: b.bet, last: b.last }]));
+        }
+        return st;
+      };
+
+      const waitTurn = async (hand: number, maxMs = 12000): Promise<'hero' | 'complete' | 'timeout'> => {
+        const t0 = Date.now();
+        while (Date.now() - t0 < maxMs) {
+          const st = await absorbNpcDeltas(hand);
+          if (st.complete) return 'complete';
+          if (st.hero.some((b) => (b.id === 'pasar-igualar' || b.id === 'dock-fold') && !b.disabled)) {
+            return 'hero';
+          }
+          await page.waitForTimeout(25);
+        }
+        return 'timeout';
+      };
+
+      let hand = 1;
+      for (let h = 0; h < 8; h++) {
+        const init = await pollKickerState(page);
+        prevBets = Object.fromEntries(init.bets.map((b) => [b.seat, { bet: b.bet, last: b.last }]));
+        actionIdx = 0;
+        await record(`h${hand}·a0·inicio·start·0`);
+        for (let step = 0; step < 30; step++) {
+          const state = await waitTurn(hand);
+          if (state === 'complete') break;
+          expect(state, `turno del héroe en ${label} h${hand}`).toBe('hero');
+          const st = await pollKickerState(page);
+          const raiseBtn = st.hero.find((b) => b.id === 'subir-apostar');
+          const passiveBtn = st.hero.find((b) => b.id === 'pasar-igualar' && !b.disabled);
+          const foldBtn = st.hero.find((b) => b.id === 'dock-fold' && !b.disabled);
+          const wantRaise = Boolean(
+            raiseBtn &&
+              !raiseBtn.disabled &&
+              ((step === 0 && [1, 2, 3, 4, 6, 7].includes(hand)) ||
+                (step === 2 && [1, 3, 5, 8].includes(hand))),
+          );
+          let target: string;
+          let type: string;
+          let amount = 0;
+          if (wantRaise) {
+            const sizeText =
+              hand === 3 && step === 0 ? 'Todo' : hand === 7 && step === 0 ? '¾ bote' : 'Bote';
+            const quick =
+              st.quick.find((q) => !q.disabled && q.text === sizeText) ??
+              st.quick.find((q) => !q.disabled && q.text === 'Bote') ??
+              st.quick.find((q) => !q.disabled);
+            if (quick) await page.locator('.quick-chip', { hasText: quick.text }).first().click({ timeout: 3000 });
+            target = 'subir-apostar';
+            const raw = (await page.getByTestId(target).textContent())?.trim() ?? '';
+            const m = raw.replace(/\./g, '').match(/(\d+)/);
+            amount = m ? Number(m[1]) : 0;
+            type = /Apostar/.test(raw) ? 'bet' : 'raise';
+          } else if (passiveBtn) {
+            target = 'pasar-igualar';
+            const m = passiveBtn.text.replace(/\./g, '').match(/(\d+)/);
+            amount = m ? Number(m[1]) : 0;
+            type = /Igualar/.test(passiveBtn.text) ? 'call' : 'check';
+          } else if (foldBtn) {
+            target = 'dock-fold';
+            type = 'fold';
+          } else {
+            break;
+          }
+          await page.getByTestId(target).click({ timeout: 4000 });
+          actionIdx++;
+          await page.waitForTimeout(45);
+          await absorbNpcDeltas(hand);
+          await record(`h${hand}·a${actionIdx}·hero·${type}·${amount}`);
+        }
+        await waitTurn(hand);
+        actionIdx++;
+        await record(`h${hand}·a${actionIdx}·showdown·complete·0`);
+        const next = page.locator('[data-testid="siguiente-mano"]');
+        if (!(await next.count())) break;
+        await next.click({ timeout: 4000 });
+        await page.waitForTimeout(50);
+        hand++;
+      }
+
+      for (const { when, g } of geometries) assertChipsContract(g, isMobile, `${label} ${when}`);
+
+      const violations = samples.filter((s) => s.worst.o > 0 || s.worst.d < 12);
+      expect(
+        violations,
+        `0 px² y d>=12px en ${label}: ${JSON.stringify(violations.slice(0, 3))}`,
+      ).toEqual([]);
+      const truncs = samples.filter((s) => s.maxInfoTrunc > 0);
+      expect(
+        truncs,
+        `maxInfoTrunc=0 en ${label}: ${JSON.stringify(truncs.slice(0, 3))}`,
+      ).toEqual([]);
+      expect(samples.length, `>=45 muestras en ${label}`).toBeGreaterThanOrEqual(45);
+      // El índice de acción y su tokenización pueden variar ±1 con la granularidad de muestreo;
+      // se fija el hecho semántico del árbitro §7.7: «Apuesta 1.280» del asiento 3.
+      const tuple = samples.find((s) =>
+        s.bets.some((b) => b.seat === 3 && b.bet === 1280 && b.last === 'Apuesta 1.280'),
+      );
+      expect(tuple, `caso «Apuesta 1.280» (asiento 3) presente en ${label}`).toBeTruthy();
+      expect(tuple!.worst.o, `o=0 en «Apuesta 1.280» de ${label} @ ${tuple!.when}`).toBe(0);
+      expect(
+        tuple!.worst.d,
+        `d>=12px en «Apuesta 1.280» de ${label} @ ${tuple!.when} (${tuple!.worst.pair})`,
+      ).toBeGreaterThanOrEqual(12);
+      expect(tuple!.maxInfoTrunc, `maxInfoTrunc=0 en «Apuesta 1.280» de ${label}`).toBe(0);
+      const small = samples.find((s) =>
+        s.bets.some((b) => b.seat === 3 && b.bet === 550 && b.last === 'Apuesta 550'),
+      );
+      expect(small, `caso «Apuesta 550» (asiento 3) presente en ${label}`).toBeTruthy();
+      expect(small!.maxInfoTrunc, `maxInfoTrunc=0 en «Apuesta 550» de ${label}`).toBe(0);
+      await context.close();
+    }
+  });
 });

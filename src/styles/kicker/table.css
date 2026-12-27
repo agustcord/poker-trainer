@@ -258,6 +258,12 @@
   top: 50%;
   transform: translateY(-50%);
 }
+/* R7-1b: el ancla W/E tiene altura estable, independiente del texto de la última acción.
+   Así `.seat-chips` y `.seat__cards--npc` no se desplazan con el alto del pod. */
+.kicker-surface .seat--left,
+.kicker-surface .seat--right {
+  height: 68px;
+}
 .kicker-surface .seat--hero {
   left: 50%;
   bottom: 0;
@@ -281,13 +287,15 @@
    El ancho acotado del info hace que NFC/posición pasen a la segunda línea, manteniendo
    el pod dentro del carril del riel sin invadir el board (422px) ni el bote central. */
 .kicker-surface .seat:not(.seat--hero) .seat__pod {
-  gap: 4px;
-  padding: 4px 4px;
+  gap: 3px;
+  padding: 4px 2px;
   border-radius: 13px;
 }
+/* 82px acomoda «Apuesta 1.280» (81,09px a 12px) sin truncado ni bajar la tipografía;
+   el ahorro de paddings/gap mantiene el pod dentro del pasillo de R7-C2 en 1080×720. */
 .kicker-surface .seat:not(.seat--hero) .seat__info {
   gap: 0;
-  width: 74px;
+  width: 82px;
 }
 .kicker-surface .seat:not(.seat--hero) .seat__name {
   flex-wrap: wrap;
@@ -471,12 +479,14 @@
   left: calc(100% + 66px);
   top: 0;
 }
+/* R7-1b: anclaje al borde exterior del riel (2px) en vez de 8px, para que la pila de
+   «Apuesta 1.280» conserve >=12px frente al pod del héroe en el table más estrecho. */
 .kicker-surface .seat--left .seat-chips {
-  left: 8px;
+  left: 2px;
   top: calc(100% + 40px);
 }
 .kicker-surface .seat--right .seat-chips {
-  right: 8px;
+  right: 2px;
   top: calc(100% + 40px);
 }
 .kicker-surface .seat--hero .seat-chips {
@@ -900,13 +910,17 @@
     top: 62px;
     transform: none;
   }
-  /* Pods NPC de una sola línea de nombre (46px de alto): dejan el carril del bote
-     libre y conservan los textos a >=12px sin truncado (R7-C1). */
+  .kicker-surface .seat--left,
+  .kicker-surface .seat--right {
+    height: 50px;
+  }
+  /* Pods NPC de una sola línea de nombre (50px de alto): dejan el carril del bote
+     libre y conservan los textos a >=12px sin truncado (R7-C1 / R7-1b). */
   .kicker-surface .seat:not(.seat--hero) .seat__info {
-    width: 76px;
+    width: 82px;
   }
   /* La etiqueta NPC sigue visible (>=12px) pero se aparta del flujo del nombre
-     para que el pod NPC complete una sola línea de stack y quede a 46px de alto. */
+     para que el pod NPC complete una sola línea de stack y quede a 50px de alto. */
   .kicker-surface .seat__npc {
     position: absolute;
     left: 2px;
@@ -1059,12 +1073,16 @@
     left: 56px;
     top: -60px;
   }
+  /* R7-1b: +6px hacia el riel exterior para separar la pila de `.pot-chips` /
+     `.table-meta` sin acortar la holgura contra el pod del héroe. */
   .kicker-surface .seat--right .seat-chips {
-    right: calc(var(--half-w) - 172px);
+    right: calc(var(--half-w) - 178px);
     top: 78px;
   }
+  /* R7-1b: -50px (antes -45px) absorbe el ancho variable de la última acción del héroe
+     («All-in 1.000» etc.) manteniendo >=12px frente a `.pod-0` en todos los barridos. */
   .kicker-surface .seat--hero .seat-chips {
-    left: -45px;
+    left: -50px;
     top: 7px;
   }
   .kicker-surface .felt-dealer {
