@@ -4,7 +4,7 @@
 import type { Ref } from 'react';
 import { LEAKS } from '../../game/coach';
 import { starsForVerdict } from '../../game/coach';
-import { KICKER_LESSONS } from '../../game/lessons';
+import { KICKER_LESSONS, LESSONS } from '../../game/lessons';
 import { fmtBB, signed } from '../../game/format';
 import type { LeakKey, Verdict } from '../../game/types';
 import { TESTID } from '../dataTestIds';
@@ -60,7 +60,8 @@ export function ProgressScreen({
   const net = hands.reduce((sum, h) => sum + h.net, 0);
   const lastHands = hands.slice(-8);
   const maxAbs = Math.max(1, ...lastHands.map((h) => Math.abs(h.net)));
-  const pathLessons = KICKER_LESSONS;
+  // En el orden en que el lector las presenta (LESSONS), no en el orden de definición.
+  const pathLessons = LESSONS.filter((lesson) => lesson.source === 'kicker');
   const doneCount = pathLessons.filter((l) => completedLessons.includes(l.id)).length;
   const pathPct = Math.round((doneCount / pathLessons.length) * 100);
   const totalStars = decisions.reduce((sum, d) => sum + starsForVerdict(d.verdict), 0);

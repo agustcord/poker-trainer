@@ -57,6 +57,27 @@ describe('lessons — 5 de Kicker + 12 de R con quiz de 3 opciones y exactamente
       'farol',
       'tamano',
     ]);
+    // El orden de lectura intercala Kicker y currículo: cada lección solo usa conceptos
+    // ya presentados (el método de cartas buenas va antes de «El precio del bote»).
+    expect(LESSONS.map((l) => l.id)).toEqual([
+      'posicion',
+      'u1-l1-manos-y-posicion',
+      'u1-l2-apertura-por-posicion',
+      'u1-l3-defensa-y-3bet',
+      'pot-odds',
+      'u2-l5-outs-y-equity',
+      'u2-l4-pot-odds',
+      'valor',
+      'tamano',
+      'farol',
+      'u2-l6-spr-y-compromiso',
+      'u3-l7-rango-y-textura',
+      'u3-l8-cbet-valor-y-bluff',
+      'u3-l9-defensa-postflop',
+      'u3-l10-turn-y-river-acotado',
+      'u4-l11-calling-station',
+      'u4-l12-nit',
+    ]);
     for (const l of KICKER_LESSONS) expect(l.source).toBe('kicker');
 
     const rIds = R_CURRICULUM_LESSONS.map((l) => l.id);

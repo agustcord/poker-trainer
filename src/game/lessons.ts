@@ -637,7 +637,49 @@ export const CURRICULUM_LESSONS: readonly Lesson[] = [
   },
 ];
 
-export const LESSONS: readonly Lesson[] = [...KICKER_LESSONS, ...CURRICULUM_LESSONS];
+/**
+ * Orden pedagógico de lectura en el lector: intercala Kicker y currículo para que cada
+ * lección solo use conceptos ya presentados (el método de cartas buenas, por ejemplo,
+ * va antes de «El precio del bote»). Los arreglos de arriba solo fijan pertenencia.
+ */
+const LESSON_ORDER: readonly string[] = [
+  'posicion',
+  'u1-l1-manos-y-posicion',
+  'u1-l2-apertura-por-posicion',
+  'u1-l3-defensa-y-3bet',
+  'pot-odds',
+  'u2-l5-outs-y-equity',
+  'u2-l4-pot-odds',
+  'valor',
+  'tamano',
+  'farol',
+  'u2-l6-spr-y-compromiso',
+  'u3-l7-rango-y-textura',
+  'u3-l8-cbet-valor-y-bluff',
+  'u3-l9-defensa-postflop',
+  'u3-l10-turn-y-river-acotado',
+  'u4-l11-calling-station',
+  'u4-l12-nit',
+];
+
+const LESSON_BY_ID = new Map(
+  [...KICKER_LESSONS, ...CURRICULUM_LESSONS].map((lesson) => [lesson.id, lesson] as const),
+);
+
+function orderedLessons(): readonly Lesson[] {
+  const seen = new Set<string>();
+  const ordered: Lesson[] = [];
+  for (const id of LESSON_ORDER) {
+    const lesson = LESSON_BY_ID.get(id);
+    if (!lesson || seen.has(id)) throw new Error(`LESSON_ORDER inválida: ${id}`);
+    seen.add(id);
+    ordered.push(lesson);
+  }
+  if (ordered.length !== LESSON_BY_ID.size) throw new Error('LESSON_ORDER no cubre todas las lecciones');
+  return ordered;
+}
+
+export const LESSONS: readonly Lesson[] = orderedLessons();
 
 export function getLesson(id: string): Lesson | undefined {
   return LESSONS.find((lesson) => lesson.id === id);
