@@ -167,24 +167,25 @@
   gap: 8px;
 }
 
-/* ---------------------------------------------------------------- Naipes */
+/* ---------------------------------------------------------------- Naipes (R7-2: SVG locales CC0) */
 .kicker-surface .card {
   position: relative;
   flex: 0 0 auto;
-  display: inline-grid;
-  place-items: center;
+  display: inline-block;
   overflow: hidden;
-  background: linear-gradient(158deg, #fffaf1 0%, #f3ead8 72%, #e7dcc8 100%);
-  color: #1b2421;
-  border: 1px solid rgba(22, 34, 28, 0.28);
+  background: transparent;
+  border: 0;
   border-radius: 9px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 8px rgba(0, 0, 0, 0.32);
-  font-family: var(--font-ui);
-  font-weight: 700;
-  line-height: 1;
+  box-shadow: none;
   user-select: none;
   min-width: 0;
   min-height: 0;
+}
+.kicker-surface .card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .kicker-surface .card--sm {
   width: 26px;
@@ -211,73 +212,11 @@
   height: 86px;
   border-radius: 9px;
 }
-.kicker-surface .card--red {
-  color: #bf3731;
-}
-.kicker-surface .card--black {
-  color: #1b2421;
-}
-.kicker-surface .card__corner {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 0.95;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.kicker-surface .card__corner--tl {
-  top: 6%;
-  left: 8%;
-}
-.kicker-surface .card__corner--br {
-  bottom: 6%;
-  right: 8%;
-  top: auto;
-  left: auto;
-  transform: rotate(180deg);
-}
-.kicker-surface .card__corner i {
-  font-style: normal;
-  font-size: 0.78em;
-}
-.kicker-surface .card__pip {
-  font-size: 2.3em;
-  line-height: 1;
-  opacity: 0.95;
-}
-.kicker-surface .card--sm .card__corner {
-  font-size: 12px;
-}
-.kicker-surface .card--sm .card__corner--br {
-  display: none;
-}
-.kicker-surface .card--sm .card__pip {
-  font-size: 15px;
-}
-.kicker-surface .card--md .card__corner {
-  font-size: 12px;
-}
-.kicker-surface .card--md .card__pip {
-  font-size: 20px;
-}
-.kicker-surface .card--board .card__corner {
-  font-size: 15px;
-}
-.kicker-surface .card--board .card__pip {
-  font-size: 32px;
-}
-.kicker-surface .card--lg .card__corner {
-  font-size: 17px;
-}
-.kicker-surface .card--lg .card__pip {
-  font-size: 38px;
-}
-.kicker-surface .card--xl .card__corner {
-  font-size: 13px;
-}
-.kicker-surface .card--xl .card__pip {
-  font-size: 26px;
+/* Clases de contrato conservadas: el color y el dibujo del reverso los aporta el SVG local. */
+.kicker-surface .card--red,
+.kicker-surface .card--black,
+.kicker-surface .card-back {
+  background: transparent;
 }
 .kicker-surface .card--ghost {
   background: rgba(4, 12, 9, 0.24);
@@ -289,52 +228,11 @@
   opacity: 0.5;
   filter: grayscale(0.5);
 }
-.kicker-surface .card-back {
-  background:
-    repeating-linear-gradient(45deg, rgba(242, 179, 92, 0.16) 0 2px, transparent 2px 6px),
-    repeating-linear-gradient(-45deg, rgba(242, 179, 92, 0.16) 0 2px, transparent 2px 6px),
-    #1b2e27;
-  border-color: rgba(242, 179, 92, 0.5);
-  box-shadow:
-    inset 0 0 0 1px rgba(242, 179, 92, 0.35),
-    0 2px 5px rgba(0, 0, 0, 0.35);
-}
-.kicker-surface .card-back__mark {
-  display: grid;
-  place-items: center;
-  /* Cuadrado por construcción en `em` (misma unidad en ambos ejes) → medallón circular real. */
-  width: 1.15em;
-  height: 1.15em;
-  aspect-ratio: auto;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 34%, #25483a 0%, #142420 100%);
-  border: 1px solid rgba(242, 179, 92, 0.72);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45);
-  color: var(--accent);
-  font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 1;
-}
 /* Carta de rival: par de reversos (o destapadas) apoyadas sobre el tapete, junto al asiento. */
 .kicker-surface .card--npc {
   width: 40px;
   height: 56px;
   border-radius: 6px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 2px 5px rgba(0, 0, 0, 0.35);
-}
-.kicker-surface .card--npc .card__corner {
-  font-size: 11px;
-}
-.kicker-surface .card--npc .card__corner--br {
-  display: none;
-}
-.kicker-surface .card--npc .card__pip {
-  font-size: 20px;
-}
-.kicker-surface .card--npc .card-back__mark {
-  font-size: 14px;
 }
 
 /* ---------------------------------------------------------------- Asientos y retratos */
@@ -1095,15 +993,6 @@
     height: 38px;
     border-radius: 4px;
   }
-  .kicker-surface .card--npc .card__corner {
-    font-size: 9px;
-  }
-  .kicker-surface .card--npc .card__pip {
-    font-size: 14px;
-  }
-  .kicker-surface .card--npc .card-back__mark {
-    font-size: 10px;
-  }
   /* Carril de cartas móvil: pares uniformes pegados a cada pod, sin invadir el bote ni el board. */
   .kicker-surface .seat--top .seat__cards--npc {
     right: auto;
@@ -1233,23 +1122,11 @@
     height: 56px;
     border-radius: 7px;
   }
-  .kicker-surface .card--board .card__corner {
-    font-size: 12px;
-  }
-  .kicker-surface .card--board .card__pip {
-    font-size: 21px;
-  }
   .kicker-surface .seat--hero .card--lg {
     width: clamp(56px, 15.5vw, 62px);
     height: auto;
     aspect-ratio: 7 / 9.4;
     border-radius: 8px;
-  }
-  .kicker-surface .seat--hero .card--lg .card__corner {
-    font-size: 13px;
-  }
-  .kicker-surface .seat--hero .card--lg .card__pip {
-    font-size: 25px;
   }
   .kicker-surface .action-dock {
     padding: 6px 10px;

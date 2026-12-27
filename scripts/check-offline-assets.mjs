@@ -163,6 +163,40 @@ if (fontErrors.length > 0) {
   process.exit(1);
 }
 
+// R7-C6: baraja local CC0 (52 caras + 1 reverso = 53 SVG) precacheada, dentro del presupuesto
+// PWA y sin recursos externos cargados dentro del SVG (namespaces/DTD declarativos no cuentan).
+const cardsDir = join(ROOT, 'public', 'cards');
+const cardSvgs =
+  existsSync(cardsDir) && statSync(cardsDir).isDirectory()
+    ? readdirSync(cardsDir).filter((name) => name.endsWith('.svg')).sort()
+    : [];
+const cardErrors = [];
+const EXTERNAL_SVG_RESOURCE = /<image\b|@import|url\(\s*["']?https?:/i;
+let cardsTotal = 0;
+let cardsMax = 0;
+
+if (cardSvgs.length !== 53) {
+  cardErrors.push(`se esperaban 53 SVG en public/cards/, hallados ${cardSvgs.length}`);
+}
+for (const name of cardSvgs) {
+  const full = join(cardsDir, name);
+  const size = statSync(full).size;
+  cardsTotal += size;
+  cardsMax = Math.max(cardsMax, size);
+  if (size > 8388608) cardErrors.push(`public/cards/${name} supera 8388608 B (${size} B)`);
+  if (!swContent.includes(`cards/${name}`)) cardErrors.push(`dist/sw.js no precachea cards/${name}`);
+  if (EXTERNAL_SVG_RESOURCE.test(readFileSync(full, 'utf8'))) {
+    cardErrors.push(`public/cards/${name} carga un recurso externo (<image>, @import o url(http))`);
+  }
+}
+if (cardsTotal > 7000000) cardErrors.push(`el conjunto de SVG supera 7000000 B (${cardsTotal} B)`);
+
+if (cardErrors.length > 0) {
+  console.error(`FAIL check-offline-assets: ${cardErrors.length} problema(s) de baraja offline:`);
+  for (const e of cardErrors) console.error(`  ${e}`);
+  process.exit(1);
+}
+
 console.log(
-  `PASS check-offline-assets: cero recursos externos en runtime; PWA (index.html, manifest.webmanifest, sw.js) presente; ${woff2Files.length} WOFF2 locales válidos y precacheados en sw.js`,
+  `PASS check-offline-assets: cero recursos externos en runtime; PWA (index.html, manifest.webmanifest, sw.js) presente; ${woff2Files.length} WOFF2 locales válidos y precacheados en sw.js; ${cardSvgs.length} SVG locales de baraja precacheados sin recursos externos (${cardsTotal} B, máx. ${cardsMax} B)`,
 );

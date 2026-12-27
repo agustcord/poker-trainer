@@ -4,7 +4,8 @@
 // R6-C2b)   1366×768 sin scroll y 1080×720 con scroll vertical declarado y dock alcanzable.
 // R6-C3)    regresión móvil 360×800 y 390×844 post-acción con feedback largo inyectado.
 // R6-C4)    cartas de rivales: 6 reversos en mano, 0 al retirarse, 2 destapadas en el destape con
-//           oráculo de semilla (kv_meta.kickerSession → makeHand) y medallón cuadrado.
+//           oráculo de semilla (kv_meta.kickerSession → makeHand). R7-2: reverso como asset SVG
+//           local (sustituye el chequeo de `.card-back__mark` cuadrado del dibujo CSS).
 // R6-C5/C5b) fichas coherentes con el estado (topes 3/4 móvil, 5/7 escritorio) y tipografía mínima.
 // R6-C6/C6b) botón `D` único sobre el tapete, z-index 7, sin solape en las 4 rotaciones de dealer.
 //
@@ -259,6 +260,8 @@ interface OverlapSnapshot {
   markCount: number;
   markDeltaMax: number;
   markWidthMin: number;
+  cardImages: number;
+  cardImagesLocal: number;
   seatChipsVsBoard: number;
   seatChipsVsAvatar: number;
   seatChipsVsInfo: number;
@@ -327,15 +330,25 @@ async function readOverlaps(page: Page): Promise<OverlapSnapshot> {
       for (let j = i + 1; j < npcRects.length; j++) cardsVsNpcCards += overlap(r, npcRects[j]);
     }
 
-    const marks = qa('.card-back__mark');
+    // R7-C6: el reverso pasó a ser un asset SVG local; se verifica el <img> decorativo
+    // (proporción natural 1500/2100 del viewBox de origen) y que todo <img> de carta sea local.
+    const marks = qa('.card-back img');
     let markDeltaMax = 0;
     let markWidthMin = Number.POSITIVE_INFINITY;
     for (const m of marks) {
+      const img = m as HTMLImageElement;
       const b = m.getBoundingClientRect();
-      markDeltaMax = Math.max(markDeltaMax, Math.abs(b.width - b.height));
+      markDeltaMax = Math.max(
+        markDeltaMax,
+        Math.abs(img.naturalWidth / (img.naturalHeight || 1) - 1500 / 2100),
+      );
       markWidthMin = Math.min(markWidthMin, b.width);
     }
     if (!marks.length) markWidthMin = 0;
+    const cardImgSrcs = qa('.kicker-surface .card img').map(
+      (el) => (el as HTMLImageElement).getAttribute('src') ?? '',
+    );
+    const cardImagesLocal = cardImgSrcs.filter((s) => /^(?:\.?\/)?cards\//.test(s)).length;
 
     let seatChipsVsBoard = 0;
     let seatChipsVsAvatar = 0;
@@ -405,6 +418,8 @@ async function readOverlaps(page: Page): Promise<OverlapSnapshot> {
       markCount: marks.length,
       markDeltaMax: round(markDeltaMax),
       markWidthMin: round(markWidthMin),
+      cardImages: cardImgSrcs.length,
+      cardImagesLocal,
       seatChipsVsBoard,
       seatChipsVsAvatar,
       seatChipsVsInfo,
@@ -697,9 +712,11 @@ test('R6-C4/C5: cartas rivales, medallón cuadrado y fichas sin solapes en 6 vie
     await page.waitForTimeout(100);
     const m = await readOverlaps(page);
     const label = `${vp.width}×${vp.height}`;
-    expect(m.markCount, `medallones renderizados en ${label}`).toBeGreaterThan(0);
-    expect(m.markDeltaMax, `|w−h| del medallón en ${label}`).toBeLessThanOrEqual(0.5);
-    if (vp.width <= 720) expect(m.markWidthMin, `ancho del medallón en ${label}`).toBeGreaterThanOrEqual(11);
+    expect(m.markCount, `reversos SVG locales en ${label}`).toBeGreaterThan(0);
+    expect(m.cardImages, `imágenes de carta en ${label}`).toBeGreaterThan(0);
+    expect(m.cardImagesLocal, `todas las imágenes de carta son locales en ${label}`).toBe(m.cardImages);
+    expect(m.markDeltaMax, `proporción natural del asset de reverso en ${label}`).toBeLessThanOrEqual(0.01);
+    if (vp.width <= 720) expect(m.markWidthMin, `ancho del reverso en ${label}`).toBeGreaterThanOrEqual(11);
     expect(m.cardsVsPods, `cartas rivales × pod en ${label}`).toBe(0);
     expect(m.cardsVsAvatar, `cartas rivales × retrato en ${label}`).toBe(0);
     expect(m.cardsVsInfo, `cartas rivales × nameplate en ${label}`).toBe(0);

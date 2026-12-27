@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'fonts/*.woff2', 'avatars/*.webp', 'sounds/*.wav'],
+      includeAssets: ['icon.svg', 'fonts/*.woff2', 'avatars/*.webp', 'sounds/*.wav', 'cards/*.svg'],
       manifest: {
         name: 'Kicker — Entrenador de Póker',
         short_name: 'Kicker',

@@ -1,8 +1,10 @@
 // Naipes de Kicker (KickerCard) y fila de board. No choca con ui/components/PlayingCard.tsx (Desafíos).
+// R7-2: baraja local SVG CC0 de AustinGabriel/Public-Domain-and-CC0-Playing-Cards @ 3765067.
+// El contrato del componente (props, role="img", aria-label, clases y data-testid) permanece intacto;
+// el <img> es decorativo (alt="" + aria-hidden) y el nombre accesible vive en el contenedor.
 
-import { rankText } from '../../game/deck';
-import type { Card } from '../../game/types';
-import { SUIT_SYMBOL, cardLabel } from './model';
+import type { Card, Suit } from '../../game/types';
+import { cardLabel } from './model';
 
 export interface KickerCardProps {
   card?: Card | null;
@@ -12,6 +14,37 @@ export interface KickerCardProps {
   folded?: boolean;
   label?: string;
 }
+
+/** Mapeo de `cardLabel(card)` al nombre exacto del SVG de origen (con espacios). */
+const RANK_ASSET: Record<number, string> = {
+  2: '2',
+  3: '3',
+  4: '4',
+  5: '5',
+  6: '6',
+  7: '7',
+  8: '8',
+  9: '9',
+  10: '10',
+  11: 'jack',
+  12: 'queen',
+  13: 'king',
+  14: 'ace',
+};
+const SUIT_ASSET: Record<Suit, string> = {
+  s: 'spades',
+  h: 'hearts',
+  d: 'diamonds',
+  c: 'clubs',
+};
+
+export const CARD_BACK_ASSET = 'card back blue.svg';
+
+export function cardAssetName(card: Card): string {
+  return `${RANK_ASSET[card.r]} of ${SUIT_ASSET[card.s]}.svg`;
+}
+
+const cardSrc = (asset: string): string => `${import.meta.env.BASE_URL}cards/${encodeURI(asset)}`;
 
 export function KickerCard({
   card,
@@ -24,9 +57,7 @@ export function KickerCard({
   if (faceDown) {
     return (
       <span className={`card card--${size} card-back`} role="img" aria-label={label || 'Carta boca abajo'}>
-        <span className="card-back__mark" aria-hidden="true">
-          K
-        </span>
+        <img src={cardSrc(CARD_BACK_ASSET)} alt="" aria-hidden="true" decoding="async" />
       </span>
     );
   }
@@ -34,24 +65,13 @@ export function KickerCard({
     return <span className={`card card--${size} card--ghost`} aria-hidden="true" />;
   }
   const red = card.s === 'h' || card.s === 'd';
-  const symbol = SUIT_SYMBOL[card.s];
   return (
     <span
       className={`card card--${size} ${red ? 'card--red' : 'card--black'} ${folded ? 'card--folded' : ''}`}
       role="img"
       aria-label={label || cardLabel(card)}
     >
-      <span className="card__corner card__corner--tl" aria-hidden="true">
-        <b>{rankText(card.r)}</b>
-        <i>{symbol}</i>
-      </span>
-      <span className="card__pip" aria-hidden="true">
-        {symbol}
-      </span>
-      <span className="card__corner card__corner--br" aria-hidden="true">
-        <b>{rankText(card.r)}</b>
-        <i>{symbol}</i>
-      </span>
+      <img src={cardSrc(cardAssetName(card))} alt="" aria-hidden="true" decoding="async" />
     </span>
   );
 }

@@ -609,3 +609,77 @@ Tipografías incorporadas localmente (WOFF2, subset latin, sin CDN en runtime):
   Fraunces (pesos 500, 600, 700) — SIL Open Font License 1.1 — texto en public/fonts/OFL-Fraunces.txt
   DM Sans  (pesos 400, 500, 600, 700) — SIL Open Font License 1.1 — texto en public/fonts/OFL-DMSans.txt
 
+================================================================
+Baraja (R7-2)
+================================================================
+
+Fuente única e inmutable: AustinGabriel/Public-Domain-and-CC0-Playing-Cards
+URL: https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards
+Commit fijado: 3765067c32fcef42a30e87022332db729658e7cd
+Licencia: CC0-1.0 (Creative Commons Legal Code, CC0 1.0 Universal; sin atribución obligatoria)
+Texto literal de licencia: public/cards/LICENSE.txt (7048 B)
+  sha256: a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499
+
+Extracción: copia literal sin transformación (sin optimización preparatoria, sin jokers, sin PNG).
+Los 53 archivos conservan el nombre exacto del origen (incluidos los espacios), aplanados desde
+`svg cards/card fronts/<palo>/<nombre>` y `svg cards/card backs/card back blue.svg` a public/cards/.
+Total: 53 SVG / 6512412 B (<= 7000000 B); archivo máximo: 719157 B (<= 8388608 B).
+sha256 del conjunto extraído: 89694e5fdf50a8cd2452c42e5c5c722dc6c1cd4656bdaeda815cbc50fc3764d1
+  Método: SHA-256 sobre la concatenación en UTF-8 (LF) de las 53 líneas ordenadas
+  lexicográficamente "<nombre>  <sha256 del archivo>\n", sin incluir LICENSE.txt.
+
+Lista de los 53 archivos y sha256 individual:
+  10 of clubs.svg 736aa824550357f0e1995b86dab36ea37c3fb0bf8013e29d5355b424b8443056
+  10 of diamonds.svg d50e0fca98eff47bcb35c64ccfbdfb4e10bb570c1b8062598b08b57af511dba4
+  10 of hearts.svg c7b07f71f844c29517d7141f9e8278dacc4629c86797746a9a9cc93c11d2bd33
+  10 of spades.svg ac135f68bc80698b092032edc75973d3d546bfa91ffcad81c26d87a96973106e
+  2 of clubs.svg dbe54fe7ccbdea8627b22c1550b77c778d15fba330fa1460906ba3d89d6f1240
+  2 of diamonds.svg 0db89568815248bc34b8b4e8c933a46558892e36552645570f7ed5b379fab38a
+  2 of hearts.svg 86dfce7af24d49ab8147dbaffbe194e155b365bc3c29c41413f540726e563dec
+  2 of spades.svg f77083eaa095acd3d434bfac0b8a0bb922fde5d463667ec609ee548f6d2dae42
+  3 of clubs.svg 9c9e23add8144935630c3d4c402f904553812f566a064a5491840ce4d11881da
+  3 of diamonds.svg 83c1d603d031ee4c59ff69475a018ae28ec32bbea2eab2748ba86c296738e369
+  3 of hearts.svg 6811af9037e0574981e7ccd31f747abb1903d1330a69a8b2b80fdadbffae441d
+  3 of spades.svg 84b735e5a3ca76bd75348dac72556e8cfe268ced6ecbb1a79f9a6adad02aa127
+  4 of clubs.svg 0adf86eee47d5dd55538fde9538247595932f32510dae3cee7700a19bf8d6124
+  4 of diamonds.svg 100165608ecb5da1b397b69fb4e017a8f565bbb493bbe9feb969da38fb47783f
+  4 of hearts.svg 2dcb3d8afd2a04507e76c0fe216df02acfbfedcee6e63d3419cc2319d29fb771
+  4 of spades.svg 5cfa8d3d7d446d59e55902deb49fb72a73558c6fb1c75c67a8eccdfdd6b71dfc
+  5 of clubs.svg b05754fa9eeefb0a0f2a670d2d11c4cec58dd5f023dba65ab3d6de306ff1ec53
+  5 of diamonds.svg 1bbbdbc7c88cbe71f58aeaa8a8da5234dc7354c0fea353fe7f3030f8c265416d
+  5 of hearts.svg d4c186c630451bedec3f52d9a5b61638a84815879cfede854c582542b137f44c
+  5 of spades.svg adfdd98eef09b0f4b21e4f0203d686ad7b9745cb638d8a03083d19fcdbac7adb
+  6 of clubs.svg 20143f24046d9f3be060dd8b8bae8c084b5dcde56d91aed570746c7abafbc73d
+  6 of diamonds.svg 421e66f6d12ec374cef60ca086e8f2c728f67ab63eb06c7b92714c5d1851f1fd
+  6 of hearts.svg 60c0585870b8f17fa52855235dc115ad4f87ac79d0cacc642944418e977ab8b8
+  6 of spades.svg dff0ec1a3b1d0faeac82ac769aea24115edc23e4dd92c0cdd534925867431977
+  7 of clubs.svg fe19e9964a53d9f0c026e8b46e1a4efc264409e1bcc7fecba93804c5892158a4
+  7 of diamonds.svg 6d5e70777288561728425edb681e46883406d7aee45f51751157f0c847db7aa6
+  7 of hearts.svg e5d89c00d87b7789dde4a54f351328943c5ebb48bd7c93e9e2f65aa4cad20ff5
+  7 of spades.svg 961a6aaffc88cbad05f7b317aa3307c6566fa1cb248aae345fb62768c58437f6
+  8 of clubs.svg b890b9924891eb6802ee5179c476e6ea94a938ac757de0cbc97d46a9e3ce2761
+  8 of diamonds.svg f96d20859d38d5dbeb79c35486bf25664f2e08dea998b61ad737dc3507b852b7
+  8 of hearts.svg a5adfdd690ae5fbad7c95af885c9ac801a9f132f929c5ce36428fa03880483ea
+  8 of spades.svg d9ffbe96e1e91ec8f22013d52d5a3c6c4dc7aafaeae67bae296e3620dd737d64
+  9 of clubs.svg 8b1042601361253ed86835058ab691c7b419ea2633e89c4c4c0b6128adb5f07a
+  9 of diamonds.svg 7fee22a6907aff5c5e66bc06606cbc630f9b27e81e3b187414fe4bf9cfb5aa4f
+  9 of hearts.svg 065aecae09b8d59d8edc5d549be2cd850ed9987e5a0859ea06bf30989f8ead7c
+  9 of spades.svg fec75c583cd43d3ff52b7aef6db5c9167688fa80e850d6aaa5febc815611fee1
+  ace of clubs.svg d24e57cad212e1eea30181795b35644cef795b50e2f14064769a7d02b1d1f3e6
+  ace of diamonds.svg ab0a4a9d45c3f6d4c0c35e3307549d9f4bb692f748901cb6642643bdba4ee1b5
+  ace of hearts.svg d980a14c6af8be62fdcc0f1c31a25375be7bfbdabd0daf060804bb0e62739040
+  ace of spades.svg b6f68c9280229557559e9c05a4707ba942229735ac162b43c053549f7abeeb37
+  card back blue.svg d495d8318f01d0b18b539dfd5717dec0df01fc1d8aea5a648273e2ae27d613f4
+  jack of clubs.svg 74ce471114e5e8864ce7cf119c315fcf1ad26a456eae180752740814bd472aa2
+  jack of diamonds.svg 2ce1182b59b05e9bf656f780c5a5d181be76879f7ffae904ea41f2bfb6267e0a
+  jack of hearts.svg 4c4e466a67f7dc84e7708b0a73fcf762484a7b90e5d2db407356ed08baac1b75
+  jack of spades.svg 3a79476842a2f14127176ca7d23e7e0257cc018019859bdf610f1f55cf98cc2d
+  king of clubs.svg 2fb7c477e67b42308b97bf83b512d231f266f1d3a19619000c1bbef4e4be6e00
+  king of diamonds.svg cf955d1f708ccfde60371ebe46a007bf8faaa36909cb0491c2ae491d4e44350c
+  king of hearts.svg f0bd499873e13dc663cd31940c4ef7e61a7e2b15c77e67738597bfacd846e7dc
+  king of spades.svg ac324d163e4a1b59a0286cea4ce97b504ee00503549661df98b590237f872ea9
+  queen of clubs.svg de20d3534501ea5988998db6ce2e9d5ec20c2d3e8d44cdc18b22e81e44caec67
+  queen of diamonds.svg d8716c07b5512a56c5e6ccfc77668001ab62f1204c3220c5481d77f62b94212d
+  queen of hearts.svg aac78b3ebfbe8d655cd1ccbb72b4d4cc46129d533c0b61f234bffbfa6d30651b
+  queen of spades.svg f9343e12f6769a2beadfbefc67e3ac488c5f3b285bf6851ec2c5191ae7691a83
+
