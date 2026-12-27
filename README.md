@@ -17,6 +17,7 @@ npm run verify
 
 - **Local-first:** el progreso se guarda en el navegador; no requiere backend ni cuenta.
 - **PWA instalable:** puede instalarse y funcionar sin conexión.
+- **Aprender:** 17 lecciones cortas en orden pedagógico (`LESSON_ORDER`) con ejemplo en mesa y mini-reto, más un curso de matemáticas de 8 módulos con ejercicios y respuestas desarrolladas (`src/content/course/mathCourse.ts`).
 
 ## Licencias
 
