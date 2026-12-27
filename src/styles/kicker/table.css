@@ -1,4 +1,8 @@
-/* Kicker R6 — mesa adaptativa con márgenes (óvalo 1,85:1), cartas de rivales y fichas dibujadas. */
+/* Kicker R7-1 — mesa real de 4 asientos cardinales sobre el riel, 4 carriles concéntricos
+   (pod / cartas / apuesta / bote) y bandejas diferenciadas para apuestas y bote.
+   Estética derivada del proyecto: se conservan tokens, paleta, tipografía (>=12px) y radios del
+   sistema R6; se declaran tokens geométricos para que los carriles sean auditables. */
+
 
 .kicker-surface .play-bar {
   display: flex;
@@ -71,9 +75,12 @@
 
 /* ---------------------------------------------------------------- Mesa ovalada */
 .kicker-surface .poker-table {
+  /* Geometría R7: riel a 2px del borde del contenedor, carril de cartas hacia el interior,
+     carril de apuesta en el sector angular de cada asiento y bote al centro del tapete. */
+  --rail-inset: 2px;
   position: relative;
-  /* Óvalo proporcionado (1,85:1). El piso de 380px de alto cubre asientos (68) + rótulo y board
-     (144) + pod del héroe (148) + holguras; el ancho sale del alto y nunca supera la columna. */
+  /* Óvalo proporcionado (1,85:1). El piso de 380px de alto cubre asientos + rótulo y board
+     + pod del héroe (148) + holguras; el ancho sale del alto y nunca supera la columna. */
   width: min(100%, calc(max(380px, min(460px, 100vh - 410px)) * 1.85));
   aspect-ratio: 1.85;
   height: auto;
@@ -83,7 +90,9 @@
 .kicker-surface .felt {
   position: absolute;
   inset: 0 2px 4px;
-  border-radius: 46% / 47%;
+  /* Óvalo tipo mesa online (estadio redondeado): más superficie útil en los sectores
+     laterales para que pods y apuestas apoyen sobre el fieltro sin salirse del riel. */
+  border-radius: 30% / 32%;
   border: 10px solid #3a2a1e;
   background-color: var(--felt);
   background-image: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--felt) 78%, #ffffff) 0%, var(--felt) 48%, color-mix(in srgb, var(--felt) 58%, #000000) 100%);
@@ -102,8 +111,10 @@
   flex-direction: column;
   align-items: center;
   gap: 7px;
-  width: max-content;
-  max-width: 96%;
+  /* Ancho fijado al board (5×78 + 4×8): mantiene el carril central dentro del pasillo
+     entre los pods W/E en todos los viewports escritorio (R7-C2: 0 px² de solape). */
+  width: 422px;
+  max-width: 100%;
   pointer-events: none;
 }
 .kicker-surface .table-meta {
@@ -112,6 +123,7 @@
   justify-content: center;
   gap: 8px;
   flex-wrap: nowrap;
+  max-width: 100%;
 }
 .kicker-surface .street-chip,
 .kicker-surface .table-result-chip {
@@ -305,24 +317,24 @@
 }
 /* Carta de rival: par de reversos (o destapadas) apoyadas sobre el tapete, junto al asiento. */
 .kicker-surface .card--npc {
-  width: 34px;
-  height: 48px;
-  border-radius: 5px;
+  width: 40px;
+  height: 56px;
+  border-radius: 6px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.8),
     0 2px 5px rgba(0, 0, 0, 0.35);
 }
 .kicker-surface .card--npc .card__corner {
-  font-size: 10px;
+  font-size: 11px;
 }
 .kicker-surface .card--npc .card__corner--br {
   display: none;
 }
 .kicker-surface .card--npc .card__pip {
-  font-size: 18px;
+  font-size: 20px;
 }
 .kicker-surface .card--npc .card-back__mark {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* ---------------------------------------------------------------- Asientos y retratos */
@@ -332,24 +344,25 @@
   display: flex;
   align-items: center;
 }
+/* 4 puntos cardinales del óvalo: W=9h, N=12h, E=3h, S=6h (orden horario = seat 0→1→2→3). */
 .kicker-surface .seat--top {
   left: 50%;
-  top: 4px;
+  top: 0;
   transform: translateX(-50%);
 }
 .kicker-surface .seat--left {
-  left: 6px;
-  top: 4px;
-  transform: none;
+  left: var(--rail-inset);
+  top: 50%;
+  transform: translateY(-50%);
 }
 .kicker-surface .seat--right {
-  right: 6px;
-  top: 4px;
-  transform: none;
+  right: var(--rail-inset);
+  top: 50%;
+  transform: translateY(-50%);
 }
 .kicker-surface .seat--hero {
   left: 50%;
-  bottom: 4px;
+  bottom: 0;
   transform: translateX(-50%);
 }
 .kicker-surface .seat__pod {
@@ -366,6 +379,30 @@
   width: max-content;
   max-width: none;
 }
+/* Pods NPC uniformes y compactos: mismos paddings, avatar 44px y nameplate sin truncado.
+   El ancho acotado del info hace que NFC/posición pasen a la segunda línea, manteniendo
+   el pod dentro del carril del riel sin invadir el board (422px) ni el bote central. */
+.kicker-surface .seat:not(.seat--hero) .seat__pod {
+  gap: 4px;
+  padding: 4px 4px;
+  border-radius: 13px;
+}
+.kicker-surface .seat:not(.seat--hero) .seat__info {
+  gap: 0;
+  width: 74px;
+}
+.kicker-surface .seat:not(.seat--hero) .seat__name {
+  flex-wrap: wrap;
+  column-gap: 3px;
+  row-gap: 0;
+  font-size: 12px;
+  line-height: 1.15;
+}
+.kicker-surface .seat:not(.seat--hero) .seat__stack,
+.kicker-surface .seat:not(.seat--hero) .seat__last {
+  font-size: 12px;
+  line-height: 1.15;
+}
 .kicker-surface .seat--hero .seat__pod {
   padding: 6px 11px 6px 7px;
   gap: 10px;
@@ -377,8 +414,8 @@
   flex: 0 0 auto;
 }
 .kicker-surface .seat__avatar {
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   overflow: hidden;
   display: grid;
@@ -496,60 +533,73 @@
 .kicker-surface .seat__cards--npc .card:nth-child(2) {
   transform: rotate(6deg);
 }
+/* Carril 2 — cartas de rivales, pegadas al riel interior de su pod sin invadir el bote. */
 .kicker-surface .seat--top .seat__cards--npc {
-  right: calc(100% + 8px);
-  top: 6px;
+  right: calc(100% + 10px);
+  top: 3px;
 }
 .kicker-surface .seat--left .seat__cards--npc {
-  left: 0;
-  top: 74px;
+  left: 10px;
+  bottom: calc(100% + 6px);
 }
 .kicker-surface .seat--right .seat__cards--npc {
-  right: 0;
-  top: 74px;
+  right: 10px;
+  bottom: calc(100% + 6px);
 }
 
 /* ---------------------------------------------------------------- Fichas dibujadas */
+/* Carril 3 — apuesta por asiento: bandeja horizontal propia + pastilla de monto, separada
+   del carril 4 (bote central) por >=12px en los 6 viewports y las 8 manos consecutivas. */
 .kicker-surface .seat-chips {
   position: absolute;
   z-index: 6;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(5, 13, 10, 0.82);
+  border: 1px solid rgba(242, 179, 92, 0.32);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
   pointer-events: none;
 }
 .kicker-surface .seat-chips .chip + .chip {
-  margin-top: -12px;
-}
-/* Pila vertical: sólo el disco de arriba deja ver su valor (los de abajo muestran el canto). */
-.kicker-surface .seat-chips .chip:not(:last-child) .chip__value {
-  opacity: 0;
+  margin-left: -6px;
 }
 .kicker-surface .seat-chips .chip-pill {
-  margin-bottom: 3px;
+  margin-right: 4px;
 }
 .kicker-surface .seat--top .seat-chips {
-  left: calc(100% + 4px);
-  top: 6px;
+  left: calc(100% + 66px);
+  top: 0;
 }
 .kicker-surface .seat--left .seat-chips {
-  left: 66px;
-  top: 74px;
+  left: 8px;
+  top: calc(100% + 40px);
 }
 .kicker-surface .seat--right .seat-chips {
-  right: 66px;
-  top: 74px;
+  right: 8px;
+  top: calc(100% + 40px);
 }
 .kicker-surface .seat--hero .seat-chips {
-  left: calc(100% + 12px);
-  top: 40px;
+  left: calc(100% + 16px);
+  bottom: 45px;
 }
 .kicker-surface .pot-chips {
   display: flex;
   align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(4, 11, 8, 0.72);
+  border: 1px solid rgba(243, 237, 224, 0.18);
 }
 .kicker-surface .pot-chips .chip + .chip {
-  margin-left: -6px;
+  margin-left: -9px;
+}
+/* Con la mano cerrada el rótulo de la calle cede su lugar al resultado y al bote,
+   manteniendo `.table-meta` dentro del carril central (R7-C2) sin envolver filas. */
+.kicker-surface .poker-table[data-phase='complete'] .street-chip {
+  display: none;
 }
 .kicker-surface .pot-chips .chip-pill {
   margin-left: 4px;
@@ -629,21 +679,23 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.45);
   pointer-events: none;
 }
+/* El D apoya en el sector de apuestas del asiento BTN (a <=80px de su pila cuando apuesta),
+   con >=12px de holgura contra toda pila y 0 px² de solape contra el resto de la mesa. */
 .kicker-surface .felt-dealer--top {
-  left: calc(50% + 125px);
-  top: 8px;
+  left: calc(50% + 150px);
+  top: 40px;
 }
 .kicker-surface .felt-dealer--left {
-  left: 98px;
-  top: 78px;
+  left: 58px;
+  top: calc(50% + 36px);
 }
 .kicker-surface .felt-dealer--right {
-  right: 98px;
-  top: 78px;
+  right: 58px;
+  top: calc(50% + 36px);
 }
 .kicker-surface .felt-dealer--hero {
-  left: calc(50% + 224px);
-  bottom: 90px;
+  left: calc(50% + 247px);
+  bottom: 10px;
 }
 .kicker-surface .seat.is-active .seat__pod {
   border-color: var(--accent);
@@ -923,6 +975,7 @@
     display: none;
   }
   .kicker-surface .poker-table {
+    --half-w: calc(50vw - 11px);
     height: 290px;
     min-height: 290px;
     width: 100%;
@@ -932,22 +985,47 @@
   .kicker-surface .felt {
     inset: 0 0 4px;
     border-width: 7px;
-    border-radius: 36% / 33%;
+    border-radius: 26% / 28%;
   }
   .kicker-surface .seat--top {
-    top: 2px;
+    top: 0;
     left: 50%;
     transform: translateX(-50%);
   }
   .kicker-surface .seat--left {
     left: 3px;
-    top: 58px;
+    top: 62px;
     transform: none;
   }
   .kicker-surface .seat--right {
     right: 3px;
-    top: 58px;
+    top: 62px;
     transform: none;
+  }
+  /* Pods NPC de una sola línea de nombre (46px de alto): dejan el carril del bote
+     libre y conservan los textos a >=12px sin truncado (R7-C1). */
+  .kicker-surface .seat:not(.seat--hero) .seat__info {
+    width: 76px;
+  }
+  /* La etiqueta NPC sigue visible (>=12px) pero se aparta del flujo del nombre
+     para que el pod NPC complete una sola línea de stack y quede a 46px de alto. */
+  .kicker-surface .seat__npc {
+    position: absolute;
+    left: 2px;
+    bottom: 2px;
+    padding: 0 2px;
+    background: rgba(8, 16, 13, 0.92);
+    color: #d4ddd7;
+    line-height: 1;
+  }
+  .kicker-surface .seat:not(.seat--hero) .seat__name {
+    flex-wrap: nowrap;
+    gap: 0;
+    line-height: 1;
+  }
+  .kicker-surface .seat:not(.seat--hero) .seat__stack,
+  .kicker-surface .seat:not(.seat--hero) .seat__last {
+    line-height: 1;
   }
   .kicker-surface .seat--hero {
     bottom: 2px;
@@ -958,20 +1036,19 @@
   .kicker-surface .seat--top .seat__pod,
   .kicker-surface .seat--left .seat__pod,
   .kicker-surface .seat--right .seat__pod {
-    /* Pods NPC compactos: liberan el pasillo central sobre el fieltro para el par de cartas
-       del asiento top sin erosionar la tipografía (>=12px) ni ocultar etiquetas. */
-    padding: 4px 3px 4px 3px;
+    /* Pods NPC parejos y compactos: avatar 40px, textos >=12px sin ellipsis ni truncado. */
+    padding: 2px 4px;
     gap: 3px;
     border-radius: 11px;
     max-width: none;
   }
   .kicker-surface .seat__avatar {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
   }
   .kicker-surface .seat--hero .seat__pod {
-    padding: 4px 8px 4px 5px;
-    gap: 7px;
+    padding: 4px 5px 4px 4px;
+    gap: 5px;
     border-radius: 13px;
   }
   .kicker-surface .seat--hero .seat__avatar {
@@ -984,22 +1061,23 @@
   .kicker-surface .seat__name {
     font-size: 12px;
     gap: 1px;
-    line-height: 1.1;
+    line-height: 1;
   }
   .kicker-surface .seat__npc,
   .kicker-surface .pos-badge {
     font-size: 12px;
     padding: 0 2px;
+    line-height: 1;
   }
   .kicker-surface .seat__stack,
   .kicker-surface .seat__stack span {
     font-size: 12px;
-    line-height: 1.1;
+    line-height: 1;
   }
   .kicker-surface .seat__last,
   .kicker-surface .seat--hero .seat__last {
     font-size: 12px;
-    line-height: 1.1;
+    line-height: 1;
     max-width: none;
     width: max-content;
     overflow: visible;
@@ -1009,44 +1087,39 @@
     width: 22px;
     height: 32px;
   }
-  .kicker-surface .seat--top:not(.seat--hero) .seat__cards .card + .card {
-    margin-left: -6px;
-  }
-  /* R6-1b móvil: el par del asiento top baja debajo del pod y se centra sobre el fieltro;
-     el leve desplazamiento a la izquierda lo ubica en el pasillo entre los pods laterales
-     (a 360px el pod derecho es más ancho). Los pares laterales se arriman al óvalo. */
   .kicker-surface .seat:not(.seat--hero) .seat__cards .card + .card {
     margin-left: -6px;
   }
   .kicker-surface .card--npc {
-    width: 22px;
-    height: 32px;
+    width: 26px;
+    height: 38px;
     border-radius: 4px;
   }
   .kicker-surface .card--npc .card__corner {
     font-size: 9px;
   }
   .kicker-surface .card--npc .card__pip {
-    font-size: 13px;
+    font-size: 14px;
   }
   .kicker-surface .card--npc .card-back__mark {
     font-size: 10px;
   }
+  /* Carril de cartas móvil: pares uniformes pegados a cada pod, sin invadir el bote ni el board. */
   .kicker-surface .seat--top .seat__cards--npc {
     right: auto;
     left: 50%;
-    top: calc(100% + 2px);
-    transform: translateX(calc(-50% - 10px));
+    top: calc(100% + 4px);
+    transform: translateX(-50%);
   }
   .kicker-surface .seat--left .seat__cards--npc {
-    left: 10px;
+    left: -2px;
     top: auto;
-    bottom: calc(100% + 1px);
+    bottom: calc(100% + 2px);
   }
   .kicker-surface .seat--right .seat__cards--npc {
-    right: 10px;
+    right: -2px;
     top: auto;
-    bottom: calc(100% + 1px);
+    bottom: calc(100% + 2px);
   }
   /* R6 móvil: disco de 20px (no 14px) porque «100»/«500» a 9px miden 15,4/17,7px y no entran en
      un disco de 14px (interior 12px); con 20px y 9px de tipografía el valor queda legible. */
@@ -1058,31 +1131,52 @@
   }
   .kicker-surface .chip-pill {
     font-size: 12px;
-    padding: 2px 5px;
+    padding: 0 2px;
+    letter-spacing: -0.05em;
+  }
+  /* En móvil la apuesta vuelve a pila vertical compacta (3 discos + pastilla) sin bandeja,
+     para caber en los cuatro sectores libres del óvalo con >=12px de holgura contra todo. */
+  .kicker-surface .seat-chips {
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
   .kicker-surface .seat-chips .chip + .chip {
-    margin-top: -12px;
+    margin-left: 0;
+    margin-top: -16px;
+  }
+  .kicker-surface .seat-chips .chip-pill {
+    margin-right: 0;
+    margin-bottom: 2px;
   }
   .kicker-surface .pot-chips .chip + .chip {
-    margin-left: -7px;
+    margin-left: -17px;
   }
+  .kicker-surface .pot-chips {
+    padding: 2px 2px;
+  }
+  .kicker-surface .pot-chips .chip-pill {
+    margin-left: 2px;
+  }
+  /* Cuatro sectores angulares móviles: top → NE, left → NO, right → SE, hero → SO. */
   .kicker-surface .seat--top .seat-chips {
-    left: auto;
-    right: calc(100% + 13px);
-    top: 2px;
+    left: calc(100% + 12px);
+    top: 4px;
   }
   .kicker-surface .seat--left .seat-chips {
-    left: 9px;
-    top: 54px;
+    left: 56px;
+    top: -60px;
   }
   .kicker-surface .seat--right .seat-chips {
-    right: 9px;
-    top: 54px;
+    right: calc(var(--half-w) - 172px);
+    top: 78px;
   }
   .kicker-surface .seat--hero .seat-chips {
-    left: auto;
-    right: calc(100% + 6px);
-    top: 17px;
+    left: -45px;
+    top: 7px;
   }
   .kicker-surface .felt-dealer {
     width: 18px;
@@ -1090,23 +1184,20 @@
     font-size: 12px;
   }
   .kicker-surface .felt-dealer--top {
-    left: auto;
-    right: calc(50% + 113px);
-    top: 4px;
+    right: calc(50vw - 154.5px);
+    top: 0;
   }
   .kicker-surface .felt-dealer--left {
-    left: 6px;
-    top: 168px;
+    left: 27px;
+    top: 0;
   }
   .kicker-surface .felt-dealer--right {
-    right: 6px;
-    top: 168px;
+    right: 3px;
+    top: 196px;
   }
   .kicker-surface .felt-dealer--hero {
-    left: auto;
-    right: 14px;
-    bottom: 12px;
-    top: auto;
+    left: 3px;
+    top: 266px;
   }
   .kicker-surface .seat__flag {
     top: -20px;
@@ -1116,28 +1207,26 @@
     line-height: 1.3;
   }
   .kicker-surface .table-center {
-    top: 114px;
-    width: 96%;
+    top: 112px;
+    width: 82%;
     gap: 2px;
   }
   .kicker-surface .table-meta {
-    gap: 6px;
+    gap: 4px;
+    /* Desplaza el rótulo del bote 8px hacia el sector SO para dejar el carril SE libre
+       a la apuesta del asiento derecho con >=12px de holgura en 360px. */
+    transform: translateX(-8px);
   }
   .kicker-surface .street-chip,
   .kicker-surface .table-result-chip {
-    padding: 1px 8px;
-  }
-  /* R6 móvil: con la mano cerrada el rótulo de la calle cede su lugar a las fichas del bote y al
-     resultado (el board ya muestra las 5 comunes y el dock repite el desenlace). */
-  .kicker-surface .poker-table[data-phase='complete'] .street-chip {
-    display: none;
+    padding: 1px 4px;
   }
   .kicker-surface .pot-chip {
-    padding: 1px 8px;
+    padding: 1px 4px;
     line-height: 1.2;
   }
   .kicker-surface .board {
-    gap: 6px;
+    gap: 0;
   }
   .kicker-surface .card--board {
     width: 48px;

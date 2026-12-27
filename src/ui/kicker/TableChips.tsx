@@ -88,7 +88,9 @@ interface ChipStackProps {
 function ChipStack({ amount, cap, testId, layout }: ChipStackProps) {
   const full = decomposeChips(amount);
   const shown = full.slice(0, cap);
-  const needsPill = amount > 0 && (full.length > cap || chipSum(shown) < amount);
+  // R7-C3: toda apuesta de asiento (>0) expone su monto en pastilla visible >=12px,
+  // no sólo cuando la pila se topea; el bote conserva el criterio R6 (sólo al topearse).
+  const needsPill = amount > 0 && (layout === 'seat' || full.length > cap || chipSum(shown) < amount);
   const pill = needsPill ? <span className="chip-pill">{fmt(amount)}</span> : null;
   const discs = shown.map((denom, i) => (
     <span key={`${denom}-${i}`} className={`chip chip--${denom}`} data-value={denom}>
