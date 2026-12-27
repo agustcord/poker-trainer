@@ -1,10 +1,11 @@
 // Kicker R6 — fichas dibujadas sobre el tapete (sin imágenes externas ni aleatoriedad).
-// `decomposeChips` es puro y determinista: descompone un monto en fichas [1000, 500, 100, 20, 5]
-// de forma codiciosa descendente. Cada pila se topea (5 discos por asiento, 7 en el bote) y, si el
-// monto no queda representado, se agrega una pastilla numérica para no perder fidelidad.
-// El monto real siempre vive en `data-amount` y el texto accesible en el asiento / rótulo del bote:
-// las fichas son refuerzo visual y van `aria-hidden`.
+// `decomposeChips` y `capsFor` son puros y deterministas: descomponen un monto en fichas
+// [1000, 500, 100, 20, 5] de forma codiciosa descendente, y fijan el tope de discos según
+// viewport. Cada pila se topea y, si el monto no queda representado, se agrega una pastilla
+// numérica para no perder fidelidad. El monto real siempre vive en `data-amount` y el texto
+// accesible en el asiento / rótulo del bote: las fichas son refuerzo visual y van `aria-hidden`.
 
+import { useEffect, useState } from 'react';
 import { totalCommitted } from '../../game/betting';
 import { fmt } from '../../game/format';
 import type { GameState } from '../../game/types';
@@ -13,9 +14,40 @@ import { TESTID, seatChips } from '../dataTestIds';
 export const CHIP_DENOMS = [1000, 500, 100, 20, 5] as const;
 export type ChipDenom = (typeof CHIP_DENOMS)[number];
 
-/** Tope de discos por pila: apuesta de un asiento y bote central. */
-export const SEAT_CHIP_CAP = 5;
-export const POT_CHIP_CAP = 7;
+/** Topes de discos por pila, según viewport (móvil 3/4, escritorio 5/7). */
+export interface ChipCaps {
+  readonly seat: number;
+  readonly pot: number;
+}
+
+/** Helper puro: dispositivo móvil (≤720px) → 3 discos por asiento y 4 en el bote. */
+export function capsFor(isMobile: boolean): ChipCaps {
+  return isMobile ? { seat: 3, pot: 4 } : { seat: 5, pot: 7 };
+}
+
+/** Topes de escritorio, conservados como constantes públicas para consumidores existentes. */
+export const SEAT_CHIP_CAP = capsFor(false).seat;
+export const POT_CHIP_CAP = capsFor(false).pot;
+
+const MOBILE_QUERY = '(max-width:720px)';
+
+/** Suscripción al breakpoint de mesa; sin `matchMedia` (SSR/tests) cae a escritorio. */
+export function useChipCaps(): ChipCaps {
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(MOBILE_QUERY).matches
+      : false,
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(MOBILE_QUERY);
+    const onChange = (ev: MediaQueryListEvent) => setIsMobile(ev.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return capsFor(isMobile);
+}
 
 /** Etiqueta corta del disco (el valor sigue disponible en `data-value`). */
 const CHIP_TEXT: Readonly<Record<number, string>> = {
@@ -81,10 +113,12 @@ function ChipStack({ amount, cap, testId, layout }: ChipStackProps) {
 
 /** Pila de fichas de un asiento: se monta dentro de `.seat` para anclarse a su pod. */
 export function SeatChips({ seat, amount }: { seat: number; amount: number }) {
-  return <ChipStack amount={amount} cap={SEAT_CHIP_CAP} testId={seatChips(seat)} layout="seat" />;
+  const { seat: cap } = useChipCaps();
+  return <ChipStack amount={amount} cap={cap} testId={seatChips(seat)} layout="seat" />;
 }
 
 /** Pila del bote: se monta junto al rótulo del bote, dentro de `.table-meta`. */
 export function TableChips({ game }: { game: GameState }) {
-  return <ChipStack amount={totalCommitted(game)} cap={POT_CHIP_CAP} testId={TESTID.potChips} layout="pot" />;
+  const { pot: cap } = useChipCaps();
+  return <ChipStack amount={totalCommitted(game)} cap={cap} testId={TESTID.potChips} layout="pot" />;
 }

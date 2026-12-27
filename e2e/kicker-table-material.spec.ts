@@ -1,18 +1,26 @@
-// R6 (ani-frontend) — Materialidad de la mesa:
+// R6 (ani-frontend / R6-1b) — Materialidad de la mesa:
 // R6-C1/C2) óvalo adaptativo con márgenes (1,45–2,1), sidebar 184px intacto, pantalla única 1280×800
 //           y contraste AA del banner.
+// R6-C2b)   1366×768 sin scroll y 1080×720 con scroll vertical declarado y dock alcanzable.
 // R6-C3)    regresión móvil 360×800 y 390×844 post-acción con feedback largo inyectado.
-// R6-C4)    cartas de rivales: 6 reversos en mano, 0 al retirarse, 2 destapadas en el destape.
-// R6-C5)    fichas coherentes con el estado (tope 5 por asiento / 7 en el bote) y sin solapes.
-// R6-C6)    botón `D` único sobre el tapete que rota con el dealer.
+// R6-C4)    cartas de rivales: 6 reversos en mano, 0 al retirarse, 2 destapadas en el destape con
+//           oráculo de semilla (kv_meta.kickerSession → makeHand) y medallón cuadrado.
+// R6-C5/C5b) fichas coherentes con el estado (topes 3/4 móvil, 5/7 escritorio) y tipografía mínima.
+// R6-C6/C6b) botón `D` único sobre el tapete, z-index 7, sin solape en las 4 rotaciones de dealer.
 //
 // Los valores esperados de fichas se recalculan acá con la misma descomposición codiciosa pública
 // (no se importa el módulo de UI para que el test siga siendo una verificación independiente).
+// El oráculo de destape usa únicamente módulos puros de `src/game/*` y el snapshot de persistencia
+// v2 leído por IndexedDB: cero dependencia de internals de UI.
 
 import { expect, test, type Page } from '@playwright/test';
+import { rankText } from '../src/game/deck';
+import { handSeedFor } from '../src/game/seeds';
+import { makeHand } from '../src/game/session';
+import type { Suit } from '../src/game/types';
 
-const SEAT_CHIP_CAP = 5;
-const POT_CHIP_CAP = 7;
+const DESKTOP_CAPS = { seat: 5, pot: 7 };
+const MOBILE_CAPS = { seat: 3, pot: 4 };
 
 const DESKTOP = [
   { width: 1280, height: 800 },
@@ -25,6 +33,67 @@ const MOBILE = [
   { width: 390, height: 844 },
 ];
 const CARD_LABEL = /^(2|3|4|5|6|7|8|9|T|J|Q|K|A) de (picas|corazones|diamantes|tréboles)$/;
+const SUIT_NAME: Record<Suit, string> = {
+  s: 'picas',
+  h: 'corazones',
+  d: 'diamantes',
+  c: 'tréboles',
+};
+
+interface SessionSnapshot {
+  sessionId: string;
+  sessionSeed: number;
+  handNumber: number;
+  dealer: number;
+  stacks: number[];
+  handId: string;
+}
+
+/** Lee `kv_meta.kickerSession` de `poker_trainer_db` (mismo patrón que `readSoundMeta`). */
+async function readKickerSession(page: Page): Promise<SessionSnapshot | undefined> {
+  return page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const req = indexedDB.open('poker_trainer_db');
+        req.onerror = () => resolve(undefined);
+        req.onsuccess = () => {
+          const db = req.result;
+          try {
+            const tx = db.transaction('kv_meta', 'readonly');
+            const r = tx.objectStore('kv_meta').get('kickerSession');
+            r.onsuccess = () => {
+              const row = r.result as { value?: unknown } | undefined;
+              db.close();
+              resolve(row ? (row.value as SessionSnapshot) : undefined);
+            };
+            r.onerror = () => {
+              db.close();
+              resolve(undefined);
+            };
+          } catch {
+            db.close();
+            resolve(undefined);
+          }
+        };
+      }),
+  );
+}
+
+/** Recalcula las dos cartas privadas del asiento desde la semilla persisted (oráculo R6-C4 / §0.5). */
+async function oracleHoleLabels(page: Page, seat: number): Promise<string[]> {
+  const snapshot = await readKickerSession(page);
+  expect(snapshot, 'kv_meta.kickerSession disponible').toBeTruthy();
+  const domHand = await page.locator('.poker-table').getAttribute('data-hand-number');
+  expect(Number(domHand), 'data-hand-number coincide con snapshot.handNumber').toBe(snapshot!.handNumber);
+  const game = makeHand({
+    id: snapshot!.handId,
+    handNo: snapshot!.handNumber,
+    dealer: snapshot!.dealer,
+    stacks: snapshot!.stacks,
+    seed: handSeedFor(snapshot!.sessionSeed, snapshot!.handNumber),
+  });
+  return game.players[seat].hole.map((c) => `${rankText(c.r)} de ${SUIT_NAME[c.s]}`);
+}
 
 /** Descomposición codiciosa descendente [1000, 500, 100, 20, 5] (contrato R6-C5). */
 function decompose(amount: number): number[] {
@@ -82,6 +151,7 @@ async function finishHandAndNext(page: Page): Promise<boolean> {
 }
 
 interface TableSnapshot {
+  handNumber: number | null;
   phase: string;
   foldedNpcs: number[];
   liveNpcs: number[];
@@ -127,6 +197,7 @@ async function readTable(page: Page): Promise<TableSnapshot> {
       else live.push(seat);
     }
     return {
+      handNumber: Number(document.querySelector('.poker-table')?.getAttribute('data-hand-number') ?? '0') || null,
       phase: document.querySelector('.poker-table')?.getAttribute('data-phase') ?? '',
       foldedNpcs: folded,
       liveNpcs: live,
@@ -151,15 +222,43 @@ async function readTable(page: Page): Promise<TableSnapshot> {
   });
 }
 
+interface DealerSnapshot {
+  count: number;
+  zIndex: number;
+  diameter: number;
+  fontSize: number;
+  pointerEvents: string;
+  insideTable: boolean;
+  insideViewport: boolean;
+  vsPods: number;
+  vsAvatars: number;
+  vsInfos: number;
+  vsNpcCards: number;
+  vsSeatChips: number;
+  vsPotChips: number;
+  vsBoard: number;
+  vsMeta: number;
+  vsSidebar: number;
+}
+
 interface OverlapSnapshot {
   ratio: number;
   sidebarWidth: number;
   marginLeft: number;
   marginRight: number;
   table: { width: number; height: number };
+  cardsVsPods: number;
   cardsVsAvatar: number;
   cardsVsInfo: number;
   cardsVsBoard: number;
+  cardsVsChips: number;
+  cardsVsPot: number;
+  cardsVsMeta: number;
+  cardsVsNav: number;
+  cardsVsNpcCards: number;
+  markCount: number;
+  markDeltaMax: number;
+  markWidthMin: number;
   seatChipsVsBoard: number;
   seatChipsVsAvatar: number;
   seatChipsVsInfo: number;
@@ -170,17 +269,19 @@ interface OverlapSnapshot {
   potVsNav: number;
   nonEmptySeatStacks: number;
   potChips: number;
+  dealer: DealerSnapshot | null;
 }
 
 async function readOverlaps(page: Page): Promise<OverlapSnapshot> {
   return page.evaluate(() => {
     const round = (n: number) => Math.round(n * 100) / 100;
-    const rect = (el: Element | null) => {
+    type R = { left: number; top: number; right: number; bottom: number } | null;
+    const rect = (el: Element | null): R => {
       if (!el) return null;
       const b = el.getBoundingClientRect();
       return { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
     };
-    const overlap = (a: ReturnType<typeof rect>, b: ReturnType<typeof rect>) => {
+    const overlap = (a: R, b: R) => {
       if (!a || !b) return 0;
       return (
         Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
@@ -189,28 +290,59 @@ async function readOverlaps(page: Page): Promise<OverlapSnapshot> {
     };
     const q = (s: string) => document.querySelector(s);
     const qa = (s: string) => Array.from(document.querySelectorAll(s));
+    const sum = (r: R, list: R[]) => list.reduce<number>((acc, item) => acc + overlap(r, item), 0);
+    const inside = (a: R, b: R) =>
+      Boolean(a && b && a.left >= b.left - 0.5 && a.top >= b.top - 0.5 && a.right <= b.right + 0.5 && a.bottom <= b.bottom + 0.5);
+
     const nav = rect(q('.kicker-app .sidebar'));
+    const tableRect = rect(q('.poker-table'));
     const board = rect(q('.poker-table .board'));
+    const meta = rect(q('.poker-table .table-meta'));
+    const pods = qa('.seat__pod').map(rect);
     const avatars = qa('.seat__avatar').map(rect);
     const infos = qa('.seat__info').map(rect);
-    const sum = (r: ReturnType<typeof rect>, list: (ReturnType<typeof rect>)[]) =>
-      list.reduce<number>((acc, item) => acc + overlap(r, item), 0);
+    const seatChipEls = qa('[data-testid^="seat-chips-"]');
+    const npcCardEls = qa('[data-testid^="npc-cards-"]');
 
+    let cardsVsPods = 0;
     let cardsVsAvatar = 0;
     let cardsVsInfo = 0;
     let cardsVsBoard = 0;
-    for (const el of qa('[data-testid^="npc-cards-"]')) {
-      const r = rect(el);
+    let cardsVsChips = 0;
+    let cardsVsPot = 0;
+    let cardsVsMeta = 0;
+    let cardsVsNav = 0;
+    let cardsVsNpcCards = 0;
+    const npcRects = npcCardEls.map(rect);
+    for (let i = 0; i < npcCardEls.length; i++) {
+      const r = npcRects[i];
+      cardsVsPods += sum(r, pods);
       cardsVsAvatar += sum(r, avatars);
       cardsVsInfo += sum(r, infos);
       cardsVsBoard += overlap(r, board);
+      cardsVsChips += sum(r, seatChipEls.map((el) => rect(el)));
+      cardsVsPot += overlap(r, rect(q('[data-testid="pot-chips"]')));
+      cardsVsMeta += overlap(r, meta);
+      cardsVsNav += overlap(r, nav);
+      for (let j = i + 1; j < npcRects.length; j++) cardsVsNpcCards += overlap(r, npcRects[j]);
     }
+
+    const marks = qa('.card-back__mark');
+    let markDeltaMax = 0;
+    let markWidthMin = Number.POSITIVE_INFINITY;
+    for (const m of marks) {
+      const b = m.getBoundingClientRect();
+      markDeltaMax = Math.max(markDeltaMax, Math.abs(b.width - b.height));
+      markWidthMin = Math.min(markWidthMin, b.width);
+    }
+    if (!marks.length) markWidthMin = 0;
+
     let seatChipsVsBoard = 0;
     let seatChipsVsAvatar = 0;
     let seatChipsVsInfo = 0;
     let seatChipsVsNav = 0;
     let nonEmptySeatStacks = 0;
-    for (const el of qa('[data-testid^="seat-chips-"]')) {
+    for (const el of seatChipEls) {
       if (el.querySelectorAll('.chip').length > 0) nonEmptySeatStacks += 1;
       const r = rect(el);
       seatChipsVsBoard += overlap(r, board);
@@ -222,6 +354,36 @@ async function readOverlaps(page: Page): Promise<OverlapSnapshot> {
     const pot = rect(potEl);
     const sidebar = rect(q('.kicker-app .sidebar'))!;
     const felt = rect(q('.felt'))!;
+
+    const dealerEl = q('[data-testid="dealer-button"]');
+    const dealerRect = rect(dealerEl);
+    const dealerStyle = dealerEl ? getComputedStyle(dealerEl) : null;
+    const dealer: DealerSnapshot | null =
+      dealerEl && dealerRect && dealerStyle
+        ? {
+            count: qa('[data-testid="dealer-button"]').length,
+            zIndex: Number(dealerStyle.zIndex),
+            diameter: round(dealerRect.right - dealerRect.left),
+            fontSize: parseFloat(dealerStyle.fontSize),
+            pointerEvents: dealerStyle.pointerEvents,
+            insideTable: inside(dealerRect, tableRect),
+            insideViewport:
+              dealerRect.left >= 0 &&
+              dealerRect.top >= 0 &&
+              dealerRect.right <= window.innerWidth &&
+              dealerRect.bottom <= window.innerHeight,
+            vsPods: sum(dealerRect, pods),
+            vsAvatars: sum(dealerRect, avatars),
+            vsInfos: sum(dealerRect, infos),
+            vsNpcCards: sum(dealerRect, npcRects),
+            vsSeatChips: sum(dealerRect, seatChipEls.map((el) => rect(el))),
+            vsPotChips: overlap(dealerRect, pot),
+            vsBoard: overlap(dealerRect, board),
+            vsMeta: overlap(dealerRect, meta),
+            vsSidebar: overlap(dealerRect, nav),
+          }
+        : null;
+
     return {
       ratio: round((felt.right - felt.left) / (felt.bottom - felt.top)),
       sidebarWidth: round(sidebar.right - sidebar.left),
@@ -231,9 +393,18 @@ async function readOverlaps(page: Page): Promise<OverlapSnapshot> {
         width: round((q('.poker-table')!.getBoundingClientRect().width)),
         height: round((q('.poker-table')!.getBoundingClientRect().height)),
       },
+      cardsVsPods,
       cardsVsAvatar,
       cardsVsInfo,
       cardsVsBoard,
+      cardsVsChips,
+      cardsVsPot,
+      cardsVsMeta,
+      cardsVsNav,
+      cardsVsNpcCards,
+      markCount: marks.length,
+      markDeltaMax: round(markDeltaMax),
+      markWidthMin: round(markWidthMin),
       seatChipsVsBoard,
       seatChipsVsAvatar,
       seatChipsVsInfo,
@@ -244,6 +415,7 @@ async function readOverlaps(page: Page): Promise<OverlapSnapshot> {
       potVsNav: overlap(pot, nav),
       nonEmptySeatStacks,
       potChips: potEl ? potEl.querySelectorAll('.chip').length : 0,
+      dealer,
     };
   });
 }
@@ -267,6 +439,46 @@ async function contrastOf(page: Page, selector: string): Promise<number> {
     const bg = lum(parse(getComputedStyle(banner).backgroundColor));
     return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
   }, selector);
+}
+
+/** Contraste real del texto «D» contra el fondo del propio botón. */
+async function dealerContrast(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const el = document.querySelector('.felt-dealer')!;
+    const parse = (s: string): [number, number, number] => {
+      const nums = s.match(/[\d.]+/g) ?? ['0', '0', '0'];
+      return [Number(nums[0]), Number(nums[1]), Number(nums[2])];
+    };
+    const lum = (c: [number, number, number]) => {
+      const f = c.map((v) => {
+        const x = v / 255;
+        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+    };
+    const st = getComputedStyle(el);
+    const fg = lum(parse(st.color));
+    const bg = lum(parse(st.backgroundColor));
+    return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+  });
+}
+
+async function assertDealerClear(page: Page, label: string, isMobile: boolean): Promise<void> {
+  const m = await readOverlaps(page);
+  const d = m.dealer;
+  expect(d, `botón D presente: ${label}`).not.toBeNull();
+  expect(d!.count, `botón D único: ${label}`).toBe(1);
+  expect(d!.zIndex, `z-index del D: ${label}`).toBeGreaterThanOrEqual(7);
+  expect(d!.pointerEvents, `D no intercepta puntero: ${label}`).toBe('none');
+  expect(d!.diameter, `diámetro del D: ${label}`).toBeGreaterThanOrEqual(isMobile ? 18 : 22);
+  expect(d!.fontSize, `tipografía «D»: ${label}`).toBeCloseTo(12, 1);
+  expect(d!.insideTable, `D dentro de .poker-table: ${label}`).toBe(true);
+  expect(d!.insideViewport, `D dentro del viewport: ${label}`).toBe(true);
+  for (const key of [
+    'vsPods', 'vsAvatars', 'vsInfos', 'vsNpcCards', 'vsSeatChips', 'vsPotChips', 'vsBoard', 'vsMeta', 'vsSidebar',
+  ] as const) {
+    expect(d![key], `solape D × ${key}: ${label}`).toBe(0);
+  }
 }
 
 test('R6-C1/C2: óvalo adaptativo 1,45–2,1 con márgenes, sidebar 184px y pantalla única 1280×800', async ({
@@ -335,7 +547,70 @@ test('R6-C1/C2: óvalo adaptativo 1,45–2,1 con márgenes, sidebar 184px y pant
   expect(await contrastOf(page, '.feedback-banner__text')).toBeGreaterThanOrEqual(4.5);
 });
 
-test('R6-C4: cartas de rivales — 6 reversos con 3 rivales vivos, 0 al retirarse y 2 destapadas en el destape', async ({
+test('R6-C2b: 1366×768 sin scroll y 1080×720 scroll vertical declarado con dock alcanzable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/');
+  await expect(page.getByTestId('pantalla-jugar')).toBeVisible();
+  await waitHeroOrComplete(page);
+
+  const fit = await page.evaluate(() => {
+    const felt = document.querySelector('.felt')!.getBoundingClientRect();
+    return {
+      innerHeight: window.innerHeight,
+      scrollHeight: document.documentElement.scrollHeight,
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+      sidebarWidth: document.querySelector('.kicker-app .sidebar')!.getBoundingClientRect().width,
+      ratio: (felt.right - felt.left) / (felt.bottom - felt.top),
+      hero: document.querySelector('[data-testid="hero-cards"] .card')!.getBoundingClientRect().width,
+      board: document.querySelector('.poker-table .board .card')!.getBoundingClientRect().width,
+    };
+  });
+  expect(fit.scrollHeight, '1366×768 sin scroll vertical').toBeLessThanOrEqual(768);
+  expect(fit.scrollWidth, '1366×768 sin scroll horizontal').toBeLessThanOrEqual(fit.clientWidth);
+  expect(fit.sidebarWidth).toBe(184);
+  expect(fit.ratio).toBeGreaterThanOrEqual(1.45);
+  expect(fit.ratio).toBeLessThanOrEqual(2.1);
+  expect(fit.hero).toBeGreaterThanOrEqual(92);
+  expect(fit.board).toBeGreaterThanOrEqual(76);
+
+  // 1080×720: scroll vertical permitido y declarado; dock alcanzable por scroll, sin solape con nav.
+  await page.setViewportSize({ width: 1080, height: 720 });
+  await page.waitForTimeout(100);
+  const scroll = await page.evaluate(() => {
+    document.querySelector('.action-dock')!.scrollIntoView({ block: 'end' });
+    const nav = document.querySelector('.kicker-app .sidebar')!.getBoundingClientRect();
+    const felt = document.querySelector('.felt')!.getBoundingClientRect();
+    const dock = document.querySelector('.action-dock')!.getBoundingClientRect();
+    const btns = Array.from(document.querySelectorAll('.dock-actions .btn')).map((b) => b.getBoundingClientRect());
+    const overlap = (b: { left: number; top: number; right: number; bottom: number }) =>
+      Math.max(0, Math.min(nav.right, b.right) - Math.max(nav.left, b.left)) *
+      Math.max(0, Math.min(nav.bottom, b.bottom) - Math.max(nav.top, b.top));
+    return {
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+      scrollHeight: document.documentElement.scrollHeight,
+      innerHeight: window.innerHeight,
+      ratio: (felt.right - felt.left) / (felt.bottom - felt.top),
+      minBtnHeight: Math.min(...btns.map((b) => b.height)),
+      minBtnWidth: Math.min(...btns.map((b) => b.width)),
+      maxBtnBottom: Math.max(...btns.map((b) => b.bottom)),
+      navOverlap: overlap(dock) + btns.reduce((acc, b) => acc + overlap(b), 0),
+    };
+  });
+  expect(scroll.scrollWidth).toBeLessThanOrEqual(scroll.clientWidth);
+  expect(scroll.scrollHeight, 'scroll vertical declarado').toBeGreaterThan(scroll.innerHeight);
+  expect(scroll.ratio).toBeGreaterThanOrEqual(1.45);
+  expect(scroll.ratio).toBeLessThanOrEqual(2.1);
+  expect(scroll.minBtnHeight).toBeGreaterThanOrEqual(44);
+  expect(scroll.minBtnWidth).toBeGreaterThanOrEqual(44);
+  expect(scroll.maxBtnBottom).toBeLessThanOrEqual(scroll.innerHeight);
+  expect(scroll.navOverlap).toBe(0);
+});
+
+test('R6-C4: cartas de rivales — 6 reversos, 0 al retirarse y destape igual al oráculo de semilla', async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -355,7 +630,7 @@ test('R6-C4: cartas de rivales — 6 reversos con 3 rivales vivos, 0 al retirars
   }
   expect([1, 2, 3].reduce((acc, s) => acc + opening.npc[String(s)].backs, 0)).toBe(6);
 
-  // Rivales retirados (0 cartas) y destape (2 cartas reales con aria-label de su carta).
+  // Rivales retirados (0 cartas) y destape (2 cartas reales comparadas contra makeHand de la semilla).
   await page.emulateMedia({ reducedMotion: 'reduce' });
   let sawFolded = false;
   let sawShowdown = false;
@@ -372,7 +647,10 @@ test('R6-C4: cartas de rivales — 6 reversos con 3 rivales vivos, 0 al retirars
             for (const label of info.labels) {
               expect(label, `aria-label de la carta del asiento ${seat}`).toMatch(CARD_LABEL);
             }
-            expect(info.labels[0], 'las dos cartas del rival son distintas').not.toBe(info.labels[1]);
+            const expected = await oracleHoleLabels(page, Number(seat));
+            expect([...info.labels].sort(), `destape del asiento ${seat} === game.players[seat].hole`).toEqual(
+              [...expected].sort(),
+            );
           }
           for (const seat of snap.foldedNpcs) {
             expect(snap.npc[String(seat)].cards, `asiento ${seat} retirado sin cartas en el destape`).toBe(0);
@@ -403,9 +681,10 @@ test('R6-C4: cartas de rivales — 6 reversos con 3 rivales vivos, 0 al retirars
   }
   expect(sawFolded, 'se observó una mano con un rival retirado').toBe(true);
   expect(sawShowdown, 'se llegó a un destape con cartas rivales destapadas').toBe(true);
+  expect(await dealerContrast(page), 'contraste AA de la D').toBeGreaterThanOrEqual(4.5);
 });
 
-test('R6-C4/C5: cartas de rivales y fichas sin solape con board, retratos, nameplates ni nav en 6 viewports', async ({
+test('R6-C4/C5: cartas rivales, medallón cuadrado y fichas sin solapes en 6 viewports', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -418,9 +697,18 @@ test('R6-C4/C5: cartas de rivales y fichas sin solape con board, retratos, namep
     await page.waitForTimeout(100);
     const m = await readOverlaps(page);
     const label = `${vp.width}×${vp.height}`;
+    expect(m.markCount, `medallones renderizados en ${label}`).toBeGreaterThan(0);
+    expect(m.markDeltaMax, `|w−h| del medallón en ${label}`).toBeLessThanOrEqual(0.5);
+    if (vp.width <= 720) expect(m.markWidthMin, `ancho del medallón en ${label}`).toBeGreaterThanOrEqual(11);
+    expect(m.cardsVsPods, `cartas rivales × pod en ${label}`).toBe(0);
     expect(m.cardsVsAvatar, `cartas rivales × retrato en ${label}`).toBe(0);
     expect(m.cardsVsInfo, `cartas rivales × nameplate en ${label}`).toBe(0);
     expect(m.cardsVsBoard, `cartas rivales × board en ${label}`).toBe(0);
+    expect(m.cardsVsChips, `cartas rivales × fichas en ${label}`).toBe(0);
+    expect(m.cardsVsPot, `cartas rivales × fichas del bote en ${label}`).toBe(0);
+    expect(m.cardsVsMeta, `cartas rivales × table-meta en ${label}`).toBe(0);
+    expect(m.cardsVsNav, `cartas rivales × nav en ${label}`).toBe(0);
+    expect(m.cardsVsNpcCards, `pares de cartas rivales entre sí en ${label}`).toBe(0);
     expect(m.seatChipsVsBoard, `fichas de asiento × board en ${label}`).toBe(0);
     expect(m.seatChipsVsAvatar, `fichas de asiento × retrato en ${label}`).toBe(0);
     expect(m.seatChipsVsInfo, `fichas de asiento × nameplate en ${label}`).toBe(0);
@@ -434,35 +722,98 @@ test('R6-C4/C5: cartas de rivales y fichas sin solape con board, retratos, namep
   }
 });
 
-test('R6-C5: fichas por asiento y en el bote coherentes con el estado', async ({ page }) => {
+test('R6-C5: fichas por asiento y en el bote coherentes con capsFor y el estado', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await expect(page.getByTestId('pantalla-jugar')).toBeVisible();
   await waitHeroOrComplete(page);
 
-  const assertChips = async () => {
+  const assertChips = async (caps: typeof DESKTOP_CAPS) => {
     const snap = await readTable(page);
     for (const seat of [0, 1, 2, 3]) {
+      const el = page.getByTestId(`seat-chips-${seat}`);
+      expect(await el.getAttribute('data-chips'), `data-chips del asiento ${seat}`).toBe(String(
+        Math.min(caps.seat, decompose(snap.seatChips[String(seat)].amount!).length),
+      ));
       const info = snap.seatChips[String(seat)];
       expect(info.amount, `data-amount del asiento ${seat}`).not.toBeNull();
-      const expected = Math.min(SEAT_CHIP_CAP, decompose(info.amount!).length);
+      const expected = Math.min(caps.seat, decompose(info.amount!).length);
       expect(info.count, `discos del asiento ${seat} (apuesta ${info.amount})`).toBe(expected);
     }
-    const potExpected = Math.min(POT_CHIP_CAP, decompose(snap.pot.amount!).length);
+    expect(await page.getByTestId('pot-chips').getAttribute('data-chips')).toBe(
+      String(Math.min(caps.pot, decompose(snap.pot.amount!).length)),
+    );
+    const potExpected = Math.min(caps.pot, decompose(snap.pot.amount!).length);
     expect(snap.pot.count, `discos del bote (${snap.pot.amount})`).toBe(potExpected);
     expect(snap.pot.label, 'rótulo del bote').toMatch(/^Bote\s[\d.]+$/);
     expect(digitsOf(snap.pot.label), 'rótulo y data-amount del bote coinciden').toBe(snap.pot.amount);
     return snap;
   };
 
-  const before = await assertChips();
+  const before = await assertChips(DESKTOP_CAPS);
   expect(before.pot.amount!).toBeGreaterThan(0);
 
   // Tras igualar, las fichas del héroe aparecen y el bote crece de forma coherente.
   await actPassOrFold(page);
   await expect(page.locator('[data-testid="feedback-banner"][data-verdict]')).toBeVisible();
-  const after = await assertChips();
+  const after = await assertChips(DESKTOP_CAPS);
   expect(after.pot.amount!).toBeGreaterThanOrEqual(before.pot.amount!);
+
+  // En ≤720px los topes bajan a 3/4 y `data-amount` sigue exacto.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(100);
+  await assertChips(MOBILE_CAPS);
+});
+
+test('R6-C5b: tipografía mínima de denominación, montos y pastilla, sin desborde de disco', async ({
+  page,
+}) => {
+  for (const vp of [
+    { width: 1280, height: 800 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(vp);
+    await page.goto('/');
+    await expect(page.getByTestId('pantalla-jugar')).toBeVisible();
+    await waitHeroOrComplete(page);
+
+    const m = await page.evaluate(() => {
+      const size = (sel: string) => {
+        const el = document.querySelector(sel);
+        return el ? parseFloat(getComputedStyle(el).fontSize) : null;
+      };
+      const values = Array.from(
+        document.querySelectorAll('.seat-chips .chip .chip__value, .pot-chips .chip .chip__value'),
+      );
+      const containers = Array.from(document.querySelectorAll('.seat-chips, .pot-chips'));
+      // Sonda de estilo: la pastilla puede no estar presente en todos los estados de la mano.
+      const probe = document.createElement('span');
+      probe.className = 'chip-pill';
+      probe.textContent = '70';
+      document.querySelector('.table-meta')!.appendChild(probe);
+      const pillFont = parseFloat(getComputedStyle(probe).fontSize);
+      probe.remove();
+      return {
+        valueCount: values.length,
+        minValueFont: values.length ? Math.min(...values.map((e) => parseFloat(getComputedStyle(e).fontSize))) : 0,
+        overflowingValues: values.filter((e) => e.scrollWidth > e.clientWidth).length,
+        allAriaHidden: containers.length > 0 && containers.every((e) => e.getAttribute('aria-hidden') === 'true'),
+        pillFont,
+        potAmount: size('[data-testid="pot-amount"]'),
+        seatLast: size('.seat__last'),
+        fact: size('.action-dock .fact'),
+      };
+    });
+    const label = `${vp.width}×${vp.height}`;
+    expect(m.valueCount, `denominaciones dibujadas en ${label}`).toBeGreaterThan(0);
+    expect(m.minValueFont, `denominación ≥9px en ${label}`).toBeGreaterThanOrEqual(9);
+    expect(m.overflowingValues, `ningún dígito desborda su disco en ${label}`).toBe(0);
+    expect(m.allAriaHidden, `pilas decorativas aria-hidden en ${label}`).toBe(true);
+    expect(m.pillFont, `pastilla ≥12px en ${label}`).toBeGreaterThanOrEqual(12);
+    expect(m.potAmount, `pot-amount ≥13px en ${label}`).toBeGreaterThanOrEqual(13);
+    expect(m.seatLast, `seat__last ≥12px en ${label}`).toBeGreaterThanOrEqual(12);
+    expect(m.fact, `fact del dock ≥12px en ${label}`).toBeGreaterThanOrEqual(12);
+  }
 });
 
 test('R6-C6: botón D único sobre el tapete, data-dealer coherente y rota con el dealer', async ({ page }) => {
@@ -477,6 +828,7 @@ test('R6-C6: botón D único sobre el tapete, data-dealer coherente y rota con e
   expect(first.dealer!.insideTable, 'el botón vive dentro de .poker-table').toBe(true);
   expect(first.dealer!.text).toBe('D');
   expect(first.dealer!.seat, 'data-dealer coincide con la posición BTN').toBe(first.btnSeat);
+  expect(await dealerContrast(page)).toBeGreaterThanOrEqual(4.5);
 
   // La mano siguiente rota el dealer y el botón lo acompaña.
   expect(await finishHandAndNext(page)).toBe(true);
@@ -487,6 +839,45 @@ test('R6-C6: botón D único sobre el tapete, data-dealer coherente y rota con e
   expect(second.dealer!.seat, 'data-dealer tras rotar').toBe(second.btnSeat);
   expect(second.dealer!.seat, 'el dealer rota de asiento').not.toBe(first.dealer!.seat);
   expect(Number(second.dealer!.seat)).toBe((Number(first.dealer!.seat) + 1) % 4);
+});
+
+test('R6-C6b: botón D sin solape en 4 rotaciones (8 manos móviles) y en 4 viewports escritorio', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  for (const vp of MOBILE) {
+    await page.setViewportSize(vp);
+    await page.goto('/');
+    await expect(page.getByTestId('pantalla-jugar')).toBeVisible();
+    const seen = new Set<number>();
+    for (let hand = 0; hand < 8; hand++) {
+      await waitHeroOrComplete(page);
+      await assertDealerClear(page, `${vp.width}×${vp.height} mano ${hand + 1} inicio`, true);
+      const state = await waitHeroOrComplete(page);
+      if (state === 'hero') {
+        await actPassOrFold(page);
+        await page.waitForTimeout(40);
+        await assertDealerClear(page, `${vp.width}×${vp.height} mano ${hand + 1} post-acción`, true);
+      }
+      const dealer = await page.locator('[data-testid="dealer-button"]').getAttribute('data-dealer');
+      seen.add(Number(dealer));
+      expect(await finishHandAndNext(page), `avance de mano ${hand + 1}`).toBe(true);
+    }
+    expect(seen.size, `4 posiciones de dealer en ${vp.width}×${vp.height}`).toBeGreaterThanOrEqual(4);
+    expect(await dealerContrast(page), 'contraste AA de la D en móvil').toBeGreaterThanOrEqual(4.5);
+  }
+
+  for (const vp of DESKTOP) {
+    await page.setViewportSize(vp);
+    await page.goto('/');
+    await expect(page.getByTestId('pantalla-jugar')).toBeVisible();
+    await waitHeroOrComplete(page);
+    await assertDealerClear(page, `${vp.width}×${vp.height} inicio`, false);
+    await actPassOrFold(page);
+    await page.waitForTimeout(40);
+    await assertDealerClear(page, `${vp.width}×${vp.height} post-acción`, false);
+    expect(await dealerContrast(page), 'contraste AA de la D en escritorio').toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 test('R6-C3: móvil 360×800 y 390×844 post-acción con feedback largo, sin solapes ni desborde', async ({

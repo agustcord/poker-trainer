@@ -290,8 +290,10 @@
 .kicker-surface .card-back__mark {
   display: grid;
   place-items: center;
-  width: 62%;
-  aspect-ratio: 1;
+  /* Cuadrado por construcción en `em` (misma unidad en ambos ejes) → medallón circular real. */
+  width: 1.15em;
+  height: 1.15em;
+  aspect-ratio: auto;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 34%, #25483a 0%, #142420 100%);
   border: 1px solid rgba(242, 179, 92, 0.72);
@@ -592,13 +594,15 @@
 }
 .kicker-surface .chip__value {
   display: block;
+  font-size: 9px;
+  white-space: nowrap;
 }
 .kicker-surface .chip-pill {
   padding: 2px 5px;
   border-radius: 999px;
   background: var(--accent);
   color: #1b1408;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
@@ -608,7 +612,7 @@
 /* ---------------------------------------------------------------- Botón de dealer sobre el tapete */
 .kicker-surface .felt-dealer {
   position: absolute;
-  z-index: 2;
+  z-index: 7;
   display: grid;
   place-items: center;
   width: 22px;
@@ -888,6 +892,13 @@
 }
 
 /* ---------------------------------------------------------------- Breakpoints de mesa */
+/* 1366×768: el padding inferior de `.main` costaba 1px de scroll; con 8px entra sin tocar
+   la altura de la mesa (hero 96 y board 78 intactos) ni el comportamiento de 1280×800. */
+@media (min-width: 1280px) and (max-height: 780px) {
+  .kicker-app .main {
+    padding-bottom: 8px;
+  }
+}
 /* La mesa necesita ~700px de columna para sostener 1,85:1 con board (111) y pod del héroe (148)
    sin solapes; por debajo de 1280px de ventana la grilla pasa a una columna con la mesa topada. */
 @media (max-width: 1279px) {
@@ -947,14 +958,16 @@
   .kicker-surface .seat--top .seat__pod,
   .kicker-surface .seat--left .seat__pod,
   .kicker-surface .seat--right .seat__pod {
-    padding: 4px 6px 4px 4px;
-    gap: 5px;
+    /* Pods NPC compactos: liberan el pasillo central sobre el fieltro para el par de cartas
+       del asiento top sin erosionar la tipografía (>=12px) ni ocultar etiquetas. */
+    padding: 4px 3px 4px 3px;
+    gap: 3px;
     border-radius: 11px;
     max-width: none;
   }
   .kicker-surface .seat__avatar {
-    width: 40px;
-    height: 40px;
+    width: 34px;
+    height: 34px;
   }
   .kicker-surface .seat--hero .seat__pod {
     padding: 4px 8px 4px 5px;
@@ -970,13 +983,13 @@
   }
   .kicker-surface .seat__name {
     font-size: 12px;
-    gap: 3px;
+    gap: 1px;
     line-height: 1.1;
   }
   .kicker-surface .seat__npc,
   .kicker-surface .pos-badge {
     font-size: 12px;
-    padding: 0 3px;
+    padding: 0 2px;
   }
   .kicker-surface .seat__stack,
   .kicker-surface .seat__stack span {
@@ -999,7 +1012,9 @@
   .kicker-surface .seat--top:not(.seat--hero) .seat__cards .card + .card {
     margin-left: -6px;
   }
-  /* R6 móvil: reversos compactos arriba de los pods laterales y a la derecha del pod superior. */
+  /* R6-1b móvil: el par del asiento top baja debajo del pod y se centra sobre el fieltro;
+     el leve desplazamiento a la izquierda lo ubica en el pasillo entre los pods laterales
+     (a 360px el pod derecho es más ancho). Los pares laterales se arriman al óvalo. */
   .kicker-surface .seat:not(.seat--hero) .seat__cards .card + .card {
     margin-left: -6px;
   }
@@ -1019,16 +1034,17 @@
   }
   .kicker-surface .seat--top .seat__cards--npc {
     right: auto;
-    left: calc(100% + 6px);
-    top: 2px;
+    left: 50%;
+    top: calc(100% + 2px);
+    transform: translateX(calc(-50% - 10px));
   }
   .kicker-surface .seat--left .seat__cards--npc {
-    left: 0;
+    left: 10px;
     top: auto;
     bottom: calc(100% + 1px);
   }
   .kicker-surface .seat--right .seat__cards--npc {
-    right: 0;
+    right: 10px;
     top: auto;
     bottom: calc(100% + 1px);
   }
@@ -1041,8 +1057,8 @@
     border-width: 1px;
   }
   .kicker-surface .chip-pill {
-    font-size: 10px;
-    padding: 1px 4px;
+    font-size: 12px;
+    padding: 2px 5px;
   }
   .kicker-surface .seat-chips .chip + .chip {
     margin-top: -12px;
@@ -1079,17 +1095,18 @@
     top: 4px;
   }
   .kicker-surface .felt-dealer--left {
-    left: 35px;
-    top: 54px;
+    left: 6px;
+    top: 168px;
   }
   .kicker-surface .felt-dealer--right {
-    right: 35px;
-    top: 54px;
+    right: 6px;
+    top: 168px;
   }
   .kicker-surface .felt-dealer--hero {
-    left: 13px;
-    bottom: auto;
-    top: 118px;
+    left: auto;
+    right: 14px;
+    bottom: 12px;
+    top: auto;
   }
   .kicker-surface .seat__flag {
     top: -20px;
