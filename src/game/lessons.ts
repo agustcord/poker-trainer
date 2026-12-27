@@ -52,7 +52,7 @@ export const KICKER_LESSONS: readonly Lesson[] = [
     title: 'El precio del bote',
     minutes: 3,
     summary: 'Sabés enseguida si te conviene igualar una apuesta o retirarte sin hacer cuentas largas.',
-    idea: 'Compará tu probabilidad de ganar con la parte del bote final que tenés que poner vos: si es mayor, igualá.',
+    idea: 'Compará tu probabilidad de ganar con la parte del bote final que tenés que poner vos: si iguala o supera, igualá.',
     steps: [
       'Mirá cuántas fichas te piden para igualar y cuántas hay en el bote.',
       'Sumá tu pago al bote actual para saber cuál será el bote final.',
@@ -60,9 +60,9 @@ export const KICKER_LESSONS: readonly Lesson[] = [
       'Compará ese porcentaje con tu probabilidad de ganar para decidir si igualás.',
     ],
     example:
-      'Hay 150 fichas en el bote y te piden 50 para igualar. El bote final sería 200 y ponés 50: necesitás 25% y tu proyecto tiene 35% de chances de ganar, así que igualás.',
+      'Hay 150 fichas en el bote y te piden 50 para igualar: necesitás 25% de un bote final de 200. Tu proyecto —mano incompleta que puede mejorar, acá color— tiene 9 cartas buenas: 9 × 4 = 36%, así que igualás.',
     mistake:
-      'Es fácil igualar porque «ya pusiste mucho», pero esas fichas ya son del bote. Te cuesta plata perseguir manos que no llegan al precio.',
+      'Es fácil igualar porque «ya pusiste mucho»: esas fichas ya son del bote. Una mano débil puede ganar y una buena perder; la regla rinde a la larga. Contar las cartas buenas se ve en «Cartas que te ayudan y cuánto valen».',
     quiz: {
       question:
         'Hay 200 fichas en el bote y te piden 50 para igualar. Tu mano tiene 15% de probabilidad de ganar. ¿Qué hacés acá?',
@@ -76,7 +76,7 @@ export const KICKER_LESSONS: readonly Lesson[] = [
       board: ['Ks', '9s', '2d'],
       pot: 150,
       toCall: 50,
-      winPct: 35,
+      winPct: 36,
       neededPct: 25,
       teachLabel: '25% de precio: igualar conviene',
     },
@@ -88,14 +88,14 @@ export const KICKER_LESSONS: readonly Lesson[] = [
     title: 'El botón manda',
     minutes: 2,
     summary: 'Elegís mejores manos y controlás el bote cuando hablás después que tus rivales.',
-    idea: 'En el botón hablás último después de las tres cartas comunes: mirá qué hacen todos antes de decidir.',
+    idea: 'Las ciegas se ponen antes de repartir; tras las tres cartas comunes el botón habla último: mirá qué hacen todos.',
     steps: [
-      'Buscá la ficha D en la mesa: ese asiento es el botón y actúa último.',
+      'Ubicá la ficha D: es el botón; después hablan la ciega pequeña, la grande y el primer asiento.',
       'Mirá cuántos rivales quedaron y qué hicieron antes de tu turno.',
       'Jugá más manos desde el botón y sé más exigente si actuás primero.',
     ],
     example:
-      'Con A♠ 8♠ en el botón y 100 fichas en el bote, ves que dos rivales pasan tras las tres cartas comunes. Actuás último y tenés información: podés apostar 50 o pasar sin arriesgar.',
+      'Los dos asientos después del botón ponen las ciegas 10 y 20 antes de repartir. Con A♠ 8♠ en el botón ves que dos rivales pasan tras las tres cartas comunes: actuás último con información para apostar 50 o pasar.',
     mistake:
       'Es fácil jugar las mismas manos desde cualquier asiento, pero hablar primero con manos medias te obliga a adivinar y pierde fichas.',
     quiz: {
@@ -121,7 +121,7 @@ export const KICKER_LESSONS: readonly Lesson[] = [
     title: 'Apostar para cobrar',
     minutes: 3,
     summary: 'Cobrás más fichas cuando tu mano es buena y dejás de regalar rondas gratis.',
-    idea: 'Si manos peores que la tuya te pueden igualar, apostá entre la mitad y tres cuartas partes del bote.',
+    idea: 'Apostar por valor es esperar que te paguen manos peores: si eso pasa, apostá entre la mitad y tres cuartos del bote.',
     steps: [
       'Mirá tu mano y pensá qué manos más débiles te igualarían una apuesta.',
       'Apostá entre la mitad y tres cuartos del bote si hay varias manos peores.',
@@ -133,7 +133,7 @@ export const KICKER_LESSONS: readonly Lesson[] = [
       'Es fácil pasar en la última carta por miedo a perder, pero regalás las fichas que manos peores te habrían pagado.',
     quiz: {
       question:
-        'En la última carta común tenés un rey de par alto y hay 120 fichas en el bote. El rival viene igualando con parejas más débiles y nadie apostó. ¿Qué hacés acá?',
+        'En la última carta común tenés par de reyes con la mejor carta de apoyo y hay 120 fichas en el bote. El rival viene igualando con parejas más débiles y nadie apostó. ¿Qué hacés acá?',
       options: ['Apostar 70 por valor', 'Pasar para no arriesgar', 'Apostar 10 muy chico'],
       answer: 0,
       explain:
@@ -154,17 +154,17 @@ export const KICKER_LESSONS: readonly Lesson[] = [
     title: 'Faroles con respaldo',
     minutes: 3,
     summary: 'Elegís bien cuándo apostar con mano débil para no quemar fichas contra quien no se retira.',
-    idea: 'Farolear funciona mejor si tu mano puede mejorar y el bote tiene pocos rivales que ya mostraron fuerza.',
+    idea: 'Farolar es apostar con mano débil para ganar el bote sin que te igualen: funciona mejor si tu mano puede mejorar y quedan pocos rivales.',
     steps: [
-      'Contá cuántas cartas del mazo te dejarían una mano fuerte.',
+      'Contá cuántas cartas del mazo te dan mano fuerte (el método en «Cartas que te ayudan»).',
       'Mirá cuántos rivales siguen: contra menos gente es más fácil que se retiren.',
       'Apostá solo si la historia de tus apuestas es creíble para el rival.',
       'Retirate sin dudar si te suben y tu proyecto no tiene buen precio.',
     ],
     example:
-      'Tenés K♦ J♦ y en la mesa hay Q♣ 10♠ 4♥, con 100 fichas en el bote. Apostás 60: ganás el bote si el rival se retira y aún tenés cerca de 32% de completar escalera si te iguala.',
+      'Tenés K♦ J♦ y en la mesa hay Q♣ 10♠ 4♥, con 100 fichas en el bote. Apostás 60: ganás si el rival se retira y, si te iguala, 8 cartas completan escalera (8 × 4 = 32%).',
     mistake:
-      'Es fácil apostar fuerte con mano débil contra tres rivales, pero alguien suele tener buena mano y te cuesta las fichas de más.',
+      'Es fácil apostar fuerte con mano débil contra tres rivales, pero alguien suele tener buena mano. El farol depende de que el rival se retire: esa probabilidad es la que sostiene la apuesta.',
     quiz: {
       question:
         'Hay 90 fichas en el bote tras las tres cartas comunes y quedan dos rivales que te pagan seguido. Tenés 7♣ 2♦ sin proyecto. ¿Qué hacés acá?',
@@ -225,7 +225,7 @@ export const CURRICULUM_LESSONS: readonly Lesson[] = [
     title: TITLE_COPY.title_lesson_u1_l1,
     minutes: 3,
     summary: 'Elegís qué manos jugar según tu asiento para evitar entrar con desventaja.',
-    idea: 'Cuanto antes actués en el reparto, más fuerte debe ser tu mano inicial para jugarla.',
+    idea: 'Cuanto antes actués, más fuerte debe ser tu mano: parejas y ases mandan; las del mismo palo o números seguidos suman cerca del botón.',
     steps: [
       'Ubicá tu asiento respecto al botón antes de mirar tus dos cartas.',
       'Elegí solo parejas altas y ases fuertes si sos de los primeros en hablar.',
@@ -267,7 +267,7 @@ export const CURRICULUM_LESSONS: readonly Lesson[] = [
       'Descartá la mano si queda fuera de la lista de tu posición.',
     ],
     example:
-      'La ciega grande vale 20 y abrís subiendo a 60. K♠ J♠ entra en la lista desde el botón, pero desde el primer asiento se descarta para no jugar a oscuras contra todos.',
+      'Las ciegas 10 y 20 ya están en el bote antes de repartir. La ciega grande vale 20 y abrís subiendo a 60. K♠ J♠ entra en la lista desde el botón, pero desde el primer asiento se descarta para no jugar a oscuras contra todos.',
     mistake:
       'Es común abrir manos medias desde los primeros asientos por aburrimiento: terminás jugando grande sin posición y perdiendo fichas.',
     quiz: {
@@ -296,7 +296,7 @@ export const CURRICULUM_LESSONS: readonly Lesson[] = [
     idea: 'Contra una subida, igualá solo si tu mano aguanta ver cartas o resubí con manos muy fuertes.',
     steps: [
       'Mirá desde qué asiento abrió el rival y cuánto subió.',
-      'Resubí subiendo de nuevo con parejas de reinas o más altas y ases con rey.',
+      'Resubí con parejas de reinas o más altas y ases con rey: le ganan a lo que suele abrir.',
       'Igualá con manos del mismo palo o parejas medias solo si el precio es razonable.',
       'Retirate con manos medias desconectadas fuera de posición.',
     ],
@@ -327,15 +327,15 @@ export const CURRICULUM_LESSONS: readonly Lesson[] = [
     title: TITLE_COPY.title_lesson_u2_l4,
     minutes: 3,
     summary: 'Decidís con una cuenta rápida si el precio que te cobra el bote justifica igualar.',
-    idea: 'Si tu probabilidad de ganar supera la parte del bote final que ponés vos, igualar gana fichas a la larga.',
+    idea: 'El precio del bote cambia en cada mano: practicá la cuenta —pago sobre bote final— y comparala con tu probabilidad de ganar.',
     steps: [
-      'Anotá mentalmente cuánto tenés que poner para igualar.',
-      'Sumá ese pago al bote que ya está en el centro.',
+      'Anotá cuánto tenés que poner y cuántas fichas hay en el bote, aunque el precio cambie.',
+      'Sumá ese pago al bote actual para saber cuál será el bote final.',
       'Dividí tu pago por esa suma: ese porcentaje es el precio del bote.',
       'Igualá si tu probabilidad de ganar lo supera; si no, retirate.',
     ],
     example:
-      'Hay 180 fichas en el bote (ya incluida la apuesta rival) y te piden 60: el bote final sería 240 y ponés 60, o sea 25%. Tu mano tiene 12% de probabilidad de ganar y te retirás.',
+      'Hay 180 fichas en el bote (ya incluida la apuesta rival) y te piden 60: el bote final sería 240 y ponés 60, o sea 25%. Contra las manos con las que este rival apuesta, tu mano gana apenas el 12%: te retirás.',
     mistake:
       'Es común dividir tu pago solo por el bote previo y olvidarte de tu aporte: ese error achica el precio real y te hace igualar de más.',
     quiz: {
@@ -366,7 +366,7 @@ export const CURRICULUM_LESSONS: readonly Lesson[] = [
     idea: 'Contá tus cartas buenas sin repetir: multiplicalas por 4 si faltan dos cartas comunes y por 2 si falta una.',
     steps: [
       'Contá cuántas cartas que no salieron te dan la mejor mano.',
-      'Restá las que también completan una mano mayor al rival.',
+      'Contá solo las cartas que te dan la mejor mano; si también le sirven al rival, no cuentan.',
       'Multiplicá por 4 tras las tres primeras cartas comunes, o por 2 tras la cuarta.',
       'Compará ese porcentaje con el precio del bote antes de igualar.',
     ],
@@ -401,10 +401,10 @@ export const CURRICULUM_LESSONS: readonly Lesson[] = [
     summary: 'Decidís cuándo vale la pena poner todas tus fichas y cuándo cuidar tu pila con mano media.',
     idea: 'Si tus fichas restantes son pocas veces el bote y tenés buena mano, comprometete; si son muchas, no arriesgues todo.',
     steps: [
-      'Dividí tus fichas restantes por las fichas que hay en el bote.',
-      'Comprometé tus fichas con un resultado menor a 2 y una mano fuerte.',
-      'Controlá el bote pasando cuando el resultado supera 10 con mano media.',
-      'Pensá qué manos mejores te igualan antes de poner todas tus fichas.',
+      'Dividí tus fichas restantes por las fichas del bote: esa razón mide tu compromiso.',
+      'Apostá todas tus fichas si la razón da menos de 2 y tu mano es fuerte.',
+      'Controlá el bote pasando cuando la razón supera 10 y tu mano es media.',
+      'Pensá qué manos mejores te igualan: entre 2 y 10, comprometete solo con mano fuerte.',
     ],
     example:
       'Hay 100 en el bote y te quedan 150 fichas: tenés apenas 1,5 veces el bote detrás. Con un par de ases apostás lo que falta por valor y te comprometés con la mano.',
@@ -433,17 +433,17 @@ export const CURRICULUM_LESSONS: readonly Lesson[] = [
     title: TITLE_COPY.title_lesson_u3_l7,
     minutes: 3,
     summary: 'Adaptás tu tamaño de apuesta a las cartas comunes para no regalar mejoras baratas.',
-    idea: 'En mesas muy conectadas apostá más fuerte para cobrar a los proyectos; en mesas simples alcanza con poco.',
+    idea: 'En una mesa mojada —muchos proyectos posibles— apostá más fuerte; en una mesa seca, que casi no mejora, alcanza poco.',
     steps: [
       'Mirá si las tres cartas comunes tienen palos repetidos o cartas seguidas.',
-      'Clasificá la mesa como simple si casi no hay proyectos posibles.',
-      'Apostá cerca de la mitad en mesa seca y cerca de tres cuartos en mesa conectada.',
-      'Revisá si esas cartas favorecen más al rango rival que al tuyo.',
+      'Clasificá la mesa: seca si casi no hay proyectos, mojada si hay muchos.',
+      'Apostá cerca de la mitad en mesa seca y cerca de tres cuartos en mesa mojada.',
+      'Revisá el rango —manos que el rival puede jugar— y a quién favorecen estas cartas.',
     ],
     example:
-      'Tenés K♠ K♦ y la mesa muestra 9♥ 7♥ 6♣ (dos corazones y cartas seguidas), con 100 en el bote. Apostás 75 en lugar de 30 para que los proyectos no mejoren barato.',
+      'Tenés K♠ K♦ y la mesa muestra 9♥ 7♥ 6♣ (dos corazones y cartas seguidas), con 100 en el bote. Apostás 75 en lugar de 30 para que los proyectos no mejoren barato. Favorece a quien ya juega muchos corazones y números seguidos.',
     mistake:
-      'Es cómodo apostar siempre lo mismo en toda mesa, pero apostar poco en mesas conectadas deja que te superen por muy poco precio.',
+      'Es cómodo apostar siempre lo mismo en toda mesa, pero apostar poco en mesas mojadas deja que te superen por muy poco precio.',
     quiz: {
       question:
         'La mesa muestra A♦ 7♣ 2♠, tres cartas de palos distintos y separadas. Tenés un par de reyes y hay 100 fichas en el bote, sin apuestas previas. ¿Qué hacés acá?',
@@ -457,7 +457,7 @@ export const CURRICULUM_LESSONS: readonly Lesson[] = [
       board: ['9h', '7h', '6c'],
       pot: 100,
       toCall: 0,
-      teachLabel: 'Mesa conectada: apostá más fuerte',
+      teachLabel: 'Mesa mojada: apostá más fuerte',
     },
   },
   {
@@ -472,19 +472,19 @@ export const CURRICULUM_LESSONS: readonly Lesson[] = [
       'Recordá qué manos abre tu asiento y cuáles favorecen esa subida.',
       'Apostá por valor con un tamaño acorde a la mesa si conectaste fuerte.',
       'Apostá chico en mesa seca a tu favor aunque no hayas conectado.',
-      'Frená el farol si la mesa está muy conectada o hay varios rivales.',
+      'Frená el farol si la mesa está mojada o hay varios rivales.',
     ],
     example:
       'Abriste desde el botón y salen A♦ 8♠ 3♠, con 80 en el bote y un solo rival. Con Q♠ J♠ no tenés par, pero el as favorece tu apertura: apostás 25 de farol.',
     mistake:
-      'Es fácil seguir apostando por inercia tras abrir en todas las mesas, pero en mesas conectadas te igualan y perdés el doble.',
+      'Es fácil seguir apostando por inercia tras abrir en todas las mesas, pero en mesas mojadas te igualan y perdés el doble.',
     quiz: {
       question:
         'Abriste antes de las cartas comunes y salieron 9♥ 8♥ 7♦, con dos rivales que te pagan seguido. Tenés K♠ 4♣ sin par ni proyecto y hay 140 en el bote. ¿Qué hacés acá?',
       options: ['Apostar 75 de farol', 'Pasar sin apostar más', 'Apostar 140 del bote'],
       answer: 1,
       explain:
-        'En una mesa conectada contra dos rivales tu K♠ 4♣ no mejora fácil ni asusta. Pasar evita regalar fichas con una mano débil.',
+        'En una mesa mojada contra dos rivales tu K♠ 4♣ no mejora fácil ni asusta. Pasar evita regalar fichas con una mano débil.',
     },
     exampleSetup: {
       hole: ['Qs', 'Js'],
@@ -504,12 +504,12 @@ export const CURRICULUM_LESSONS: readonly Lesson[] = [
     idea: 'Frente a una apuesta rival, igualá solo si tu probabilidad de ganar supera el precio del bote.',
     steps: [
       'Calculá el precio del bote: tu pago dividido por el bote final.',
-      'Estimá tu probabilidad de ganar con tu mano hecha o tus cartas buenas.',
+      'Estimá tu probabilidad: con mano hecha depende de las manos que el rival pueda tener.',
       'Igualá si superás ese precio y retirate si te quedás corto.',
       'Mirá qué tan fuerte juega este rival antes de seguir pagando.',
     ],
     example:
-      'El bote junta 150 fichas con la apuesta rival incluida y te piden 50: el bote final sería 200 (25%). Tu proyecto tiene 36% de probabilidad de ganar, así que igualás.',
+      'El bote junta 150 fichas con la apuesta rival incluida y te piden 50: el bote final sería 200 (25%). Con 9 corazones que completan tu color: 9 × 4 = 36%, así que igualás.',
     mistake:
       'Es común igualar una apuesta media «para no dejarse pasar por encima», pero con mano débil y mal precio cada igualada pierde fichas.',
     quiz: {
@@ -545,9 +545,9 @@ export const CURRICULUM_LESSONS: readonly Lesson[] = [
       'Apostá por valor solo si manos más débiles todavía te pueden igualar.',
     ],
     example:
-      'En la última carta común hay 150 fichas en el bote y te piden 50 para igualar: necesitás 25% (bote final 200). Tu mano gana el 35% de las veces, así que igualás.',
+      'En la última carta común hay 150 fichas en el bote y te piden 50 para igualar: necesitás 25% (bote final 200). Tu par de reyes gana el 35% de las veces contra las manos que el rival pueda tener: así que igualás.',
     mistake:
-      'Es fácil igualar en la última carta «porque falta una sola», pero los proyectos fallidos ya no pueden mejorar: solo cuenta tu mano hecha.',
+      'Es fácil igualar en la última carta «porque falta una sola», pero el que tenía proyecto ya no puede mejorar: solo cuenta tu mano.',
     quiz: {
       question:
         'Llegaste a la cuarta carta común con un proyecto abierto de escalera (8 cartas buenas) y el bote actual junta 200 fichas. Te piden 100 para igualar. ¿Qué hacés acá?',
@@ -610,7 +610,7 @@ export const CURRICULUM_LESSONS: readonly Lesson[] = [
     idea: 'Contra un rival que juega muy pocas manos, retirate ante su fuerza y presioná chico cuando muestra duda.',
     steps: [
       'Confirmá que el rival juega pocas manos y se retira seguido.',
-      'Apostá chico para llevarte el bote si pasa en una mesa simple.',
+      'Apostá chico para llevarte el bote si pasa en una mesa seca.',
       'Tomá como mano muy fuerte cualquier apuesta grande o resubida suya.',
       'Pagale esas apuestas solo con manos que superen ese nivel.',
     ],

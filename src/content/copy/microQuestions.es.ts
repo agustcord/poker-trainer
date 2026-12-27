@@ -25,7 +25,7 @@ export const MICRO_QUESTION_COPY: Record<string, MicroQuestionCopy> = {
     options: {
       valor: 'Valor',
       pot_odds: 'Pot odds',
-      fold_equity: 'Fold equity',
+      fold_equity: 'Retiro del rival',
     },
     correctNote: 'Ese es el factor que decide la acción acá; lo vas a ver en el motivo del feedback.',
     wrongNote: 'Mirá el motivo del feedback: ahí se nombra el factor que decide esta jugada.',
