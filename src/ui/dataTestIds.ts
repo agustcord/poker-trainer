@@ -80,9 +80,12 @@ export const TESTID = {
   heroStack: 'hero-stack',
   quizOption: 'quiz-option',
   lessonTab: 'lesson-tab',
-  // Curso de matemáticas dentro de Aprender (modo Lecciones | Curso)
+  // Aprender: Lecciones | Curso inicial | Curso de matemáticas
   modoLecciones: 'modo-lecciones',
+  modoCursoInicial: 'modo-curso-inicial',
   modoCurso: 'modo-curso',
+  introCourseScreen: 'curso-inicial',
+  introLesson: 'intro-lesson',
   cursoScreen: 'curso-matematicas',
   courseModule: 'course-module',
   desafiosScreen: 'desafios-screen',

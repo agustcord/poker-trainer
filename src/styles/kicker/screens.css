@@ -630,6 +630,15 @@
   border-color: var(--accent);
   background: rgba(242, 179, 92, 0.09);
 }
+/* Lección del curso inicial planificada pero todavía sin escribir: «Próximamente» */
+.kicker-surface .lesson-tab:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.kicker-surface .lesson-tab:disabled:hover {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.02);
+}
 .kicker-surface .lesson-num {
   width: 28px;
   height: 28px;
@@ -700,9 +709,10 @@
   text-align: left;
 }
 
-/* Modo de Aprender: Lecciones | Curso de matemáticas */
+/* Modo de Aprender: Lecciones | Curso inicial | Curso de matemáticas */
 .kicker-surface .learn-modes {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
   margin: 2px 0 18px;

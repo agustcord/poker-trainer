@@ -506,3 +506,41 @@ test('modo 0: el curso de matemáticas abre 8 módulos sin jerga y conserva las 
   await expect(page.getByTestId('pantalla-aprender')).toBeVisible();
   expect(await visibleJargonHits(page)).toEqual([]);
 });
+
+// Curso inicial (Lecciones | Curso inicial | Curso de matemáticas): el capítulo 1
+// con la lección 1.1 escrita —idea, secciones, error típico y ejercicios plegables—
+// y las lecciones planificadas deshabilitadas como «Próximamente», todo sin jerga
+// visible ni siquiera con el desarrollo revelado, y las 17 lecciones intactas.
+test('modo 0: el curso inicial abre el capítulo 1 sin jerga y conserva las 17 lecciones', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByTestId('tab-aprender').click();
+  await expect(page.getByTestId('pantalla-aprender')).toBeVisible();
+  await expect(page.getByTestId('lesson-tab')).toHaveCount(17);
+
+  await page.getByTestId('modo-curso-inicial').click();
+  await expect(page.getByTestId('curso-inicial')).toBeVisible();
+  await expect(page.getByTestId('intro-lesson')).toHaveCount(8);
+  await expect(page.getByTestId('intro-ejercicio-1')).toBeVisible();
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // La lección 1.1 se abre sola y su primer ejercicio revela el desarrollo.
+  await expect(
+    page.getByTestId('curso-inicial').locator('.reader-title'),
+  ).toHaveText('Qué es el póquer y cómo se gana una mano');
+  const exercise = page.getByTestId('intro-ejercicio-1');
+  await exercise.locator('summary').click();
+  await expect(exercise.locator('.course-answer')).toBeVisible();
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // Lecciones todavía sin escribir: deshabilitadas con «Próximamente».
+  await expect(page.locator('[data-lesson-id="c01l02"]')).toBeDisabled();
+  await expect(page.locator('[data-lesson-id="c01l01"]')).toBeEnabled();
+
+  // Volver a Lecciones: siguen siendo 17 pestañas.
+  await page.getByTestId('modo-lecciones').click();
+  await expect(page.getByTestId('lesson-tab')).toHaveCount(17);
+  expect(await visibleJargonHits(page)).toEqual([]);
+});

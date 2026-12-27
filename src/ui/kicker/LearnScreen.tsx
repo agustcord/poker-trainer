@@ -9,6 +9,7 @@ import { LESSONS, type Lesson } from '../../game/lessons';
 import type { LessonProgressRecord } from '../../storage/types';
 import { TESTID } from '../dataTestIds';
 import { Icon } from './Icon';
+import { IntroCourseView } from './IntroCourseView';
 import { KickerCard } from './KickerCard';
 import { MathCourseView } from './MathCourseView';
 import { displayTitle } from './model';
@@ -65,11 +66,13 @@ export function LearnScreen({
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const listRef = useRef<HTMLDivElement | null>(null);
   const readerRef = useRef<HTMLElement | null>(null);
-  // Modo de la pantalla: las 17 lecciones o el curso de matemáticas (8 módulos).
-  // La grilla de lecciones se oculta con `hidden` sin desmontarse: al volver se
-  // conserva la lección activa y el scroll de la lista.
-  const [mode, setMode] = useState<'lessons' | 'course'>('lessons');
+  // Modo de la pantalla: las 17 lecciones, el curso inicial (capítulo 1, lecciones
+  // de 10–15 min) o el curso de matemáticas (8 módulos). La grilla de lecciones se
+  // oculta con `hidden` sin desmontarse: al volver se conserva la lección activa
+  // y el scroll de la lista.
+  const [mode, setMode] = useState<'lessons' | 'intro' | 'course'>('lessons');
   const [activeModuleId, setActiveModuleId] = useState('');
+  const [activeIntroId, setActiveIntroId] = useState('');
 
   const setup = lesson.exampleSetup;
   const holeCards = setup ? setup.hole.map((code) => codeToCard(code)) : [];
@@ -151,6 +154,15 @@ export function LearnScreen({
         </button>
         <button
           type="button"
+          data-testid={TESTID.modoCursoInicial}
+          className={`learn-mode ${mode === 'intro' ? 'is-active' : ''}`}
+          aria-pressed={mode === 'intro'}
+          onClick={() => setMode('intro')}
+        >
+          Curso inicial
+        </button>
+        <button
+          type="button"
           data-testid={TESTID.modoCurso}
           className={`learn-mode ${mode === 'course' ? 'is-active' : ''}`}
           aria-pressed={mode === 'course'}
@@ -160,6 +172,10 @@ export function LearnScreen({
         </button>
       </div>
 
+      {mode === 'intro' && (
+        <IntroCourseView activeId={activeIntroId} onSelectLesson={setActiveIntroId} />
+      )}
+
       {mode === 'course' && (
         <MathCourseView
           activeId={activeModuleId}
@@ -168,7 +184,7 @@ export function LearnScreen({
         />
       )}
 
-      <div className="learn-grid" hidden={mode === 'course'}>
+      <div className="learn-grid" hidden={mode !== 'lessons'}>
         <div className="lesson-list-wrap">
           <div className="lesson-list" role="group" aria-label="Lista de lecciones" ref={listRef}>
             {lessons.map((l, i) => {
