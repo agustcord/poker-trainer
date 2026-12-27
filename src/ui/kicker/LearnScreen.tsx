@@ -2,7 +2,7 @@
 // idea clave → En la mesa (ejemplo con cartas y números) → paso a paso → error típico → mini-reto.
 // Sin tarjetas anidadas dentro de tarjetas: las secciones se separan con espacio y divisores.
 
-import { useRef, type ReactNode, type Ref } from 'react';
+import { useRef, useState, type ReactNode, type Ref } from 'react';
 import { codeToCard } from '../../game/deck';
 import { fmt } from '../../game/format';
 import { LESSONS, type Lesson } from '../../game/lessons';
@@ -10,6 +10,7 @@ import type { LessonProgressRecord } from '../../storage/types';
 import { TESTID } from '../dataTestIds';
 import { Icon } from './Icon';
 import { KickerCard } from './KickerCard';
+import { MathCourseView } from './MathCourseView';
 import { displayTitle } from './model';
 
 function scrollBehavior(): ScrollBehavior {
@@ -64,6 +65,11 @@ export function LearnScreen({
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const listRef = useRef<HTMLDivElement | null>(null);
   const readerRef = useRef<HTMLElement | null>(null);
+  // Modo de la pantalla: las 17 lecciones o el curso de matemáticas (8 módulos).
+  // La grilla de lecciones se oculta con `hidden` sin desmontarse: al volver se
+  // conserva la lección activa y el scroll de la lista.
+  const [mode, setMode] = useState<'lessons' | 'course'>('lessons');
+  const [activeModuleId, setActiveModuleId] = useState('');
 
   const setup = lesson.exampleSetup;
   const holeCards = setup ? setup.hole.map((code) => codeToCard(code)) : [];
@@ -102,6 +108,15 @@ export function LearnScreen({
     btn?.focus({ preventScroll: true });
   };
 
+  const handleGoLesson = (lessonId: string) => {
+    setMode('lessons');
+    onSelect(lessonId);
+    // El lector estaba oculto en modo Curso: esperamos al render para acercarlo al viewport.
+    window.requestAnimationFrame(() => {
+      readerRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+    });
+  };
+
   return (
     <section
       id="aprender"
@@ -124,7 +139,36 @@ export function LearnScreen({
         </div>
       </div>
 
-      <div className="learn-grid">
+      <div className="learn-modes" role="group" aria-label="Modo de la pantalla Aprender">
+        <button
+          type="button"
+          data-testid={TESTID.modoLecciones}
+          className={`learn-mode ${mode === 'lessons' ? 'is-active' : ''}`}
+          aria-pressed={mode === 'lessons'}
+          onClick={() => setMode('lessons')}
+        >
+          Lecciones
+        </button>
+        <button
+          type="button"
+          data-testid={TESTID.modoCurso}
+          className={`learn-mode ${mode === 'course' ? 'is-active' : ''}`}
+          aria-pressed={mode === 'course'}
+          onClick={() => setMode('course')}
+        >
+          Curso de matemáticas
+        </button>
+      </div>
+
+      {mode === 'course' && (
+        <MathCourseView
+          activeId={activeModuleId}
+          onSelectModule={setActiveModuleId}
+          onGoLesson={handleGoLesson}
+        />
+      )}
+
+      <div className="learn-grid" hidden={mode === 'course'}>
         <div className="lesson-list-wrap">
           <div className="lesson-list" role="group" aria-label="Lista de lecciones" ref={listRef}>
             {lessons.map((l, i) => {

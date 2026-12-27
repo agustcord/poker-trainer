@@ -700,6 +700,114 @@
   text-align: left;
 }
 
+/* Modo de Aprender: Lecciones | Curso de matemáticas */
+.kicker-surface .learn-modes {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 2px 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.kicker-surface .learn-mode {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.kicker-surface .learn-mode:hover {
+  color: var(--paper);
+}
+.kicker-surface .learn-mode.is-active {
+  background: rgba(242, 179, 92, 0.14);
+  color: var(--paper);
+  box-shadow: inset 0 0 0 1px rgba(242, 179, 92, 0.5);
+}
+/* En modo Curso la grilla de lecciones queda oculta sin desmontarse */
+.kicker-surface .learn-grid[hidden] {
+  display: none;
+}
+
+/* Curso de matemáticas: teoría, fórmula clave y ejercicios plegables en el lector papel */
+.kicker-surface .course-theory p {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #22302a;
+  max-width: 64ch;
+  margin-bottom: 10px;
+}
+.kicker-surface .course-theory p:last-child {
+  margin-bottom: 0;
+}
+.kicker-surface .course-hint {
+  font-size: 13.5px;
+  color: #4a5a53;
+  margin-bottom: 10px;
+}
+.kicker-surface .course-exercises {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.kicker-surface .course-exercise {
+  border: 1px solid rgba(29, 40, 36, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.45);
+}
+.kicker-surface .course-exercise > summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-height: 48px;
+  padding: 12px 14px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.kicker-surface .course-exercise > summary::-webkit-details-marker {
+  display: none;
+}
+.kicker-surface .course-exercise > summary::after {
+  content: '+';
+  margin-left: auto;
+  padding-left: 10px;
+  font-weight: 800;
+  color: #8a4f0a;
+}
+.kicker-surface .course-exercise[open] > summary::after {
+  content: '–';
+}
+.kicker-surface .course-exercise[open] > summary {
+  border-bottom: 1px solid rgba(29, 40, 36, 0.15);
+}
+.kicker-surface .course-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 14px;
+}
+.kicker-surface .course-answer p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: #22302a;
+}
+.kicker-surface .course-answer__final {
+  font-weight: 800;
+  color: var(--ink);
+}
+.kicker-surface .course-reader .btn-ghost:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 /* Lector papel: secciones separadas por divisores y espacio (sin tarjetas anidadas) */
 .kicker-surface .lesson-reader {
   position: relative;

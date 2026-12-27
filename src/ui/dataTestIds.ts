@@ -80,6 +80,11 @@ export const TESTID = {
   heroStack: 'hero-stack',
   quizOption: 'quiz-option',
   lessonTab: 'lesson-tab',
+  // Curso de matemáticas dentro de Aprender (modo Lecciones | Curso)
+  modoLecciones: 'modo-lecciones',
+  modoCurso: 'modo-curso',
+  cursoScreen: 'curso-matematicas',
+  courseModule: 'course-module',
   desafiosScreen: 'desafios-screen',
   // R6 — materialidad de la mesa (fichas dibujadas y botón de dealer sobre el tapete)
   potChips: 'pot-chips',

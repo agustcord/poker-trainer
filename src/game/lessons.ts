@@ -60,9 +60,9 @@ export const KICKER_LESSONS: readonly Lesson[] = [
       'Compará ese porcentaje con tu probabilidad de ganar para decidir si igualás.',
     ],
     example:
-      'Hay 150 fichas en el bote y te piden 50 para igualar: necesitás 25% de un bote final de 200. Tu proyecto —mano incompleta que puede mejorar, acá color— tiene 9 cartas buenas: 9 × 4 = 36%, así que igualás.',
+      'Hay 150 fichas en el bote y te piden 50 para igualar: necesitás 25% de un bote final de 200. Con A♠ 5♠ sobre K♠ 9♠ 2♦ ya se ven 4 picas: 13 − 4 = 9 picas te completan el color. Con dos cartas por salir, 9 × 4 = 36%, así que igualás.',
     mistake:
-      'Es fácil igualar porque «ya pusiste mucho»: esas fichas ya son del bote. Una mano débil puede ganar y una buena perder; la regla rinde a la larga. Contar las cartas buenas se ve en «Cartas que te ayudan y cuánto valen».',
+      'Es fácil igualar porque «ya pusiste mucho»: esas fichas ya son del bote. Una mano débil puede ganar y una buena perder; la regla rinde a la larga. El ×4 con dos cartas por salir —y ×2 con una— se ve en «Cartas que te ayudan y cuánto valen».',
     quiz: {
       question:
         'Hay 200 fichas en el bote y te piden 50 para igualar. Tu mano tiene 15% de probabilidad de ganar. ¿Qué hacés acá?',

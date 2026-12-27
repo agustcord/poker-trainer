@@ -473,3 +473,36 @@ test('modo 0: las 17 lecciones y las etiquetas visibles no muestran jerga, y el 
     )
     .toMatchObject({ visible: true });
 });
+
+// Curso de matemáticas (modo Lecciones | Curso dentro de Aprender): 8 módulos con
+// ejercicios plegables, sin jerga visible ni siquiera con el desarrollo revelado, y
+// las 17 lecciones de siempre intactas al volver.
+test('modo 0: el curso de matemáticas abre 8 módulos sin jerga y conserva las 17 lecciones', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByTestId('tab-aprender').click();
+  await expect(page.getByTestId('pantalla-aprender')).toBeVisible();
+  await expect(page.getByTestId('lesson-tab')).toHaveCount(17);
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  await page.getByTestId('modo-curso').click();
+  await expect(page.getByTestId('curso-matematicas')).toBeVisible();
+  await expect(page.getByTestId('course-module')).toHaveCount(8);
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // Módulo 3 (la regla de las cartas buenas) y su primer ejercicio abierto:
+  // el desarrollo revelado también tiene que ser llano.
+  await page.getByTestId('course-module').nth(2).click();
+  const exercise = page.getByTestId('course-ejercicio-1');
+  await exercise.locator('summary').click();
+  await expect(exercise.locator('.course-answer')).toBeVisible();
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // Volver a Lecciones: siguen siendo 17 pestañas.
+  await page.getByTestId('modo-lecciones').click();
+  await expect(page.getByTestId('lesson-tab')).toHaveCount(17);
+  await expect(page.getByTestId('pantalla-aprender')).toBeVisible();
+  expect(await visibleJargonHits(page)).toEqual([]);
+});
