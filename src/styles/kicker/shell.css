@@ -218,8 +218,11 @@
 .kicker-app .main {
   min-width: 0;
   width: 100%;
+  /* R6 — márgenes en el contenido (el sidebar de 184px no se toca): tope de 1480px y padding
+     lateral fluido para que el óvalo nunca quede pegado al menú ni al borde de la ventana. */
+  max-width: 1480px;
   margin: 0 auto;
-  padding: 0 16px 12px;
+  padding: 0 clamp(16px, 2vw, 32px) 12px;
 }
 .kicker-app .topline {
   height: 44px;

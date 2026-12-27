@@ -81,6 +81,9 @@ export const TESTID = {
   quizOption: 'quiz-option',
   lessonTab: 'lesson-tab',
   desafiosScreen: 'desafios-screen',
+  // R6 — materialidad de la mesa (fichas dibujadas y botón de dealer sobre el tapete)
+  potChips: 'pot-chips',
+  dealerButton: 'dealer-button',
 } as const;
 
 export const lessonNodeTestId = (lessonId: string): string => `lesson-node-${lessonId}`;
@@ -88,6 +91,11 @@ export const microQuestionOptionTestId = (optionId: string): string => `micro-qu
 export const skillGroupTestId = (group: string): string => `skill-group-${group}`;
 export const skillProfileTestId = (profile: string): string => `skill-profile-${profile}`;
 export const metricTestId = (key: MetricKey): string => `metric-${key}`;
+
+/** R6 — cartas de un asiento rival: `npc-cards-1|2|3`. */
+export const npcCards = (seat: number): string => `npc-cards-${seat}`;
+/** R6 — pila de fichas apostadas por un asiento: `seat-chips-0..3`. */
+export const seatChips = (seat: number): string => `seat-chips-${seat}`;
 
 /** `data-testid` estable de cada botón de la mano (mapeo exacto de §3.6). */
 export const BUTTON_TESTID: Record<ButtonId, string> = {
