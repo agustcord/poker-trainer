@@ -683,3 +683,51 @@ Lista de los 53 archivos y sha256 individual:
   queen of hearts.svg aac78b3ebfbe8d655cd1ccbb72b4d4cc46129d533c0b61f234bffbfa6d30651b
   queen of spades.svg f9343e12f6769a2beadfbefc67e3ac488c5f3b285bf6851ec2c5191ae7691a83
 
+================================================================
+Efectos de sonido (R7-2b)
+================================================================
+
+Todos los efectos bajo CC0 1.0 Universal (sin atribución obligatoria).
+Conversión local en preparación: OGG Vorbis -> WAV PCM 16-bit, 44100 Hz, 1 canal;
+los WAV PCM de origen se normalizaron al mismo esquema sin re-muestreo ni cambio de ganancia.
+Ningún .ogg entra a public/sounds/ ni se decodifica en runtime.
+
+1) Kenney — Casino Audio 1.1 — CC0 1.0
+URL: https://kenney.nl/assets/casino-audio
+ZIP: https://opengameart.org/sites/default/files/kenney_casino-audio.zip (876839 B)
+Archivo usado: Audio/chips-collide-1.ogg -> public/sounds/chips.wav
+Texto literal de licencia incluido en public/sounds/LICENSE.txt (License.txt, 487 B)
+
+2) OpenGameArt — Card Game sounds (Cockatrice, HaelDB) — CC0 1.0
+URL: https://opengameart.org/content/card-game-sounds
+ZIP: https://opengameart.org/sites/default/files/Cardsounds.zip (238226 B)
+Archivos usados: cockatrice/draw.wav -> deal.wav; cockatrice/Passturn.wav -> check.wav;
+  cockatrice/stagechangeoldnotification.wav -> fold.wav; cockatrice/error.wav -> error.wav
+
+3) Kenney — Interface Sounds 1.0 — CC0 1.0
+URL: https://kenney.nl/assets/interface-sounds
+Descarga: enlace firmado de https://kenney.nl/download-link/6173736574732f696e746572666163652d736f756e6473
+Archivos usados: Audio/confirmation_001.ogg -> win.wav; Audio/click_001.ogg -> click.wav
+Texto literal de licencia incluido en public/sounds/LICENSE.txt (License.txt, 574 B)
+
+4) OpenGameArt — Playing Card Sounds (Brian MacIntosh / BMacZero) — CC0 1.0
+URL: https://opengameart.org/content/playing-card-sounds
+Archivo usado: https://opengameart.org/sites/default/files/contact1.wav -> turn.wav
+
+Excluido: Mixkit (prohíbe redistribuir «with source files»).
+Brecha documentada: sin efecto «win»/«pot» de casino nominado bajo CC0 verificado;
+el slot win usa confirmation_001 (Kenney Interface Sounds), alternativa cockatrice/cuckoo.wav.
+Juicio auditivo de los 8 slots (R7-C9): verificación reservada al Capitán.
+
+Formato verificado de los 8 WAV finales: PCM 16-bit, 44100 Hz, 1 canal, 180968 B total.
+sha256 de los 8 WAV finales:
+  deal.wav  16584 B  853c612590e9832f99ed063e843cf4167ceb703699cba3b2ec2d3ad4ef431755
+  check.wav  51642 B  80638f744eff4fcde5ebf3cefa08fc84b2a173566224bae340178a8d3169f22f
+  chips.wav  22644 B  0fee0212baaa9a5ca9824a3a5f60bef936165223f74e18f0a74d72f95d6c8663
+  fold.wav  25572 B  4f5f655b8c3755c43e22092c7f11e095db6e5b161db36ec5b1879665da724937
+  win.wav  25642 B  f45eade352edcb266b8d76f9145d32c1bbcd6dbea341cbb1b27cc59267a302bf
+  error.wav  23028 B  55da7a090a5b33891b5b60c21052c5ffad2cd0a6315464902e966aaca34a9f5a
+  turn.wav  7212 B  6b5c7632849848604d4321e37af0a93369eda54d2190b433454151a3e9b81e86
+  click.wav  8644 B  1fec3e5137f200902c882ac527527e1da85fc916d40d3e7f74387370092805b1
+
+Trazabilidad completa y mapeo slot->origen: public/sounds/LICENSE.txt.
