@@ -449,7 +449,96 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
         num: 5,
         title: 'Las cuatro rondas de apuestas',
         minutes: 12,
-        written: false,
+        written: true,
+        idea: 'Cada etapa de cartas se intercala con una ronda donde todos deciden por turno: pasar, igualar, subir o retirarse; quien no se retira sigue en la mano.',
+        sections: [
+          {
+            heading: 'Una ronda detrás de cada carta',
+            body: [
+              'El camino de la mano que viste en la lección anterior se intercala con rondas de decisiones: después de cada etapa de cartas, todos los que siguen en la mano eligen qué hacer con sus fichas. Son cuatro rondas, una por cada etapa.',
+              'La etapa mira las cartas y la ronda mira las fichas: son el mismo momento visto desde dos lugares. Mientras las cartas avanzan, las fichas se mueven del bolsillo de cada jugador hacia el bote.',
+            ],
+          },
+          {
+            heading: 'Las cuatro rondas en orden',
+            body: [
+              'Primera ronda: todavía no hay cartas en el medio; cada uno decide con sus dos cartas propias en la mano.',
+              'Segunda ronda: llega después de las tres cartas comunes, cuando todos ya vieron la primera tanda de cartas compartidas.',
+              'Tercera ronda: después de la cuarta carta común. Cuarta ronda: después de la quinta, con el medio completo.',
+              'Después de la cuarta ronda no hay más decisiones: si quedan dos o más jugadores, viene el descubrimiento y se comparan las manos.',
+            ],
+          },
+          {
+            heading: 'Las cuatro decisiones',
+            body: [
+              'Pasar: no poner fichas y seguir en la mano. Solo está disponible cuando nadie apuesta en esa ronda; es la forma de avanzar sin arriesgar nada más.',
+              'Igualar: poner la misma cantidad que puso el último que apostó. Es la decisión que mantiene la ronda viva y te deja en la mano.',
+              'Subir: poner más que el último que apostó. Obliga a los demás a decidir de nuevo, ahora frente a una cantidad mayor.',
+              'Retirarse: salir de la mano. Ya no volvés a jugar en ella y perdés las fichas que habías puesto antes; el bote queda para los que siguen.',
+            ],
+          },
+          {
+            heading: 'Quién empieza a decidir',
+            body: [
+              'Nadie decide todo junto: hay un orden fijo para hablar. Siempre hay un primer decisor y los demás le siguen en esa secuencia, una decisión tras otra.',
+              'Ese orden no es siempre el mismo: cambia según la etapa, y la regla que lo define la vas a ver completo en el capítulo 2. Por ahora alcanzá con saber que existe y que nadie salta su turno.',
+            ],
+          },
+          {
+            heading: 'La ronda termina cuando todos se ponen de acuerdo',
+            body: [
+              'La ronda no termina con la primera decisión: sigue hasta que todos los que quedaron en la mano hagan lo mismo —pasar cuando nadie apuesta, o igualar cuando hay apuesta— o se retiren. Recién ahí se reparte la siguiente etapa de cartas.',
+              'Por eso una mano puede terminar en cualquier ronda: si todos menos uno se retiran, el último gana el bote sin mostrar sus cartas, igual que viste al principio del curso.',
+              'Ejemplo: en la segunda ronda Ana subió, Bruno igualó y Carla se retiró. Como ya no quedan decisiones pendientes, la ronda cierra y viene la cuarta carta común con Ana y Bruno en la mano.',
+            ],
+          },
+        ],
+        mistake:
+          'Confundir pasar con retirarse: pasar te deja en la mano sin poner fichas nuevas, retirarte te saca de la mano para siempre. Y creer que la ronda termina apenas alguien apuesta: sigue hasta que todos igualen o se retiren.',
+        exercises: [
+          {
+            q: 'Poné en orden las cuatro rondas: después de la cuarta carta común · con solo las cartas propias · después de la quinta carta común · después de las tres cartas comunes.',
+            a: [
+              'Cada ronda viene después de su etapa de cartas: la primera, antes de que haya cartas en el medio.',
+              'Después viene la de las tres comunes, después la de la cuarta y al final la de la quinta.',
+              'Respuesta: con solo las cartas propias → después de las tres cartas comunes → después de la cuarta carta común → después de la quinta carta común.',
+            ],
+          },
+          {
+            q: 'Mano narrada: todos recibieron dos cartas, se pusieron tres en el medio, Ana subió, Bruno igualó y Carla se retiró. ¿En qué ronda estamos y quiénes siguen en la mano?',
+            a: [
+              'Las tres cartas comunes ya están en el medio, así que estamos en la segunda ronda.',
+              'Carla se retiró y perdió su lugar; Ana y Bruno igualaron sus decisiones, así que la ronda queda cerrada.',
+              'Respuesta: segunda ronda; siguen en la mano Ana y Bruno.',
+            ],
+          },
+          {
+            q: 'En una ronda, vos apostaste y los demás igualaron todos. ¿Sigue la ronda o termina?',
+            a: [
+              'Todos igualaron la misma cantidad: no queda nadie pendiente de decidir.',
+              'La ronda se cierra cuando todos hacen lo mismo o se retiran; acá todos igualaron.',
+              'Respuesta: termina la ronda y sigue la mano con la siguiente etapa de cartas.',
+            ],
+          },
+          {
+            q: '¿Cuál de estas cuatro decisiones te deja en la mano sin poner fichas nuevas: igualar, pasar, subir o retirarse?',
+            a: [
+              'Igualar y subir ponen fichas en el bote; retirarse te saca de la mano.',
+              'Pasar avanza sin agregar fichas, pero solo está disponible cuando nadie apuesta.',
+              'Respuesta: pasar.',
+            ],
+          },
+          {
+            q: 'Ana subió en la segunda ronda y te toca decidir a vos. ¿Podés pasar? ¿Qué opciones te quedan?',
+            a: [
+              'Pasar solo está disponible cuando nadie apuesta en la ronda; Ana apostó, así que esa puerta está cerrada.',
+              'Te quedan tres caminos: igualar la cantidad de Ana, subir más que ella, o retirarte de la mano.',
+              'Respuesta: no podés pasar; te quedan igualar, subir o retirarse.',
+            ],
+          },
+        ],
+        bridge:
+          'Para seguir: en la lección «El precio del bote» vas a aprender a decidir cuánto pagar en cada ronda.',
       },
       {
         id: 'c01l06',
