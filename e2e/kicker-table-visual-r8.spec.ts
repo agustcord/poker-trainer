@@ -14,7 +14,7 @@
 //        assets congelados (public/cards y src/game sin cambios frente a a26d28b).
 // R8-C10) peritaje del coach: `src/game/*` sin cambios y descargos presentes.
 // R8-C11) cartas de rival reveladas más grandes, monto atribuible con --seat-color y avatares NPC.
-// R8-C12) temporizador del héroe (30 s, pausa, interruptor persistido, auto pasar/retirarse) y
+// R8-C12) temporizador del héroe (12 s, pausa, interruptor persistido, auto pasar/retirarse) y
 //         ritmo NPC de 1000 ms (30 ms con prefers-reduced-motion).
 // R8-C14) gobernanza: rutas congeladas sin cambios, 0 !important y 0 Math.random nuevos.
 
@@ -1232,7 +1232,7 @@ test.describe('R8 — mesa real (geometría, estética, tamaños y temporizador)
     await expect(page.getByTestId('coach-card')).toContainText(COACH_ASSUMPTION_TEXT);
   });
 
-  test('R8-C12: temporizador del héroe (30 s, pausa, interruptor persistido) y ritmo NPC 1000 ms', async ({ page }) => {
+  test('R8-C12: temporizador del héroe (12 s, pausa, interruptor persistido) y ritmo NPC 1000 ms', async ({ page }) => {
     test.setTimeout(300_000);
     await page.clock.install();
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -1244,11 +1244,14 @@ test.describe('R8 — mesa real (geometría, estética, tamaños y temporizador)
         const seat0 = document.querySelector('.seat[data-seat="0"]');
         const active = document.querySelector('.seat.is-active');
         const pass = document.querySelector('[data-testid="pasar-igualar"]');
+        const banner = document.querySelector('[data-testid="feedback-banner"]');
         return {
           timer: t ? { text: t.textContent?.trim() ?? '', role: t.getAttribute('role'), live: t.getAttribute('aria-live'), font: parseFloat(getComputedStyle(t.querySelector('.hero-timer__num') ?? t).fontSize), color: getComputedStyle(t.querySelector('.hero-timer__num') ?? t).color, bg: getComputedStyle(t).backgroundColor } : null,
           actor: active?.getAttribute('data-seat') ?? null,
           heroLast: seat0?.querySelector('.seat__last')?.textContent?.trim() ?? '',
           heroFolded: seat0?.classList.contains('is-folded') ?? false,
+          bannerText: banner?.textContent?.trim() ?? '',
+          bannerVerdict: banner?.getAttribute('data-verdict') ?? null,
           passLabel: pass?.textContent?.trim() ?? '',
           phase: document.querySelector('.poker-table')?.getAttribute('data-phase'),
         };
@@ -1281,18 +1284,18 @@ test.describe('R8 — mesa real (geometría, estética, tamaños y temporizador)
     const npcAfter = await lasts();
     expect(npcAfter, 'NPC actúa a los 1000 ms').not.toEqual(npcStart);
 
-    // 2) Temporizador: aparece solo en turno del héroe, arranca en 30 s, role/aria y contraste.
+    // 2) Temporizador: aparece solo en turno del héroe, arranca en 12 s, role/aria y contraste.
     let s = await waitHero();
     expect(s.timer!.role).toBe('timer');
     expect(s.timer!.live).toBe('off');
     expect(s.timer!.font).toBeGreaterThanOrEqual(12);
-    expect(s.timer!.text).toMatch(/^30\s*s$/);
+    expect(s.timer!.text).toMatch(/^12\s*s$/);
     expect(contrast(s.timer!.color, s.timer!.bg), 'AA del temporizador').toBeGreaterThanOrEqual(4.5);
     expect(await page.locator('.dock-actions .btn [data-testid="hero-timer"], [data-testid="siguiente-mano"] [data-testid="hero-timer"]').count()).toBe(0);
 
-    // 3) Pausa con la ayuda desplegada: 40 s virtuales no agotan el turno.
+    // 3) Pausa con la ayuda desplegada: 20 s virtuales no agotan el turno.
     await page.evaluate(() => document.querySelector('[data-testid="coach-details"]')!.setAttribute('open', ''));
-    await page.clock.runFor(40_000);
+    await page.clock.runFor(20_000);
     s = await state();
     expect(s.timer, 'pausa con ayuda abierta').not.toBeNull();
     expect(s.actor, 'sigue siendo turno del héroe con la ayuda abierta').toBe('0');
@@ -1300,7 +1303,7 @@ test.describe('R8 — mesa real (geometría, estética, tamaños y temporizador)
 
     // 4) Pausa con foco en el slider de subida.
     await page.locator('#raise-slider').focus();
-    await page.clock.runFor(40_000);
+    await page.clock.runFor(20_000);
     s = await state();
     expect(s.timer, 'pausa con foco en #raise-slider').not.toBeNull();
     expect(s.actor, 'sigue siendo turno del héroe con foco en el slider').toBe('0');
@@ -1311,7 +1314,7 @@ test.describe('R8 — mesa real (geometría, estética, tamaños y temporizador)
       Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
       document.dispatchEvent(new Event('visibilitychange'));
     });
-    await page.clock.runFor(40_000);
+    await page.clock.runFor(20_000);
     s = await state();
     expect(s.timer, 'pausa con document.hidden').not.toBeNull();
     expect(s.actor, 'sigue siendo turno del héroe con la pestaña oculta').toBe('0');
@@ -1320,25 +1323,28 @@ test.describe('R8 — mesa real (geometría, estética, tamaños y temporizador)
       document.dispatchEvent(new Event('visibilitychange'));
     });
 
-    // 6) Al agotarse 30 s despacha la acción conservadora (retirarse si toCall>0; nunca subir).
+    // 6) Al agotarse 12 s despacha la acción conservadora (retirarse si toCall>0; nunca subir).
+    // Traza durable: session.decisions → [data-testid="feedback-banner"] ("Hiciste: ..."), que
+    // dealNextStreet NO borra, a diferencia del slot efímero `.seat__last`.
     const before = await state();
-    await page.clock.runFor(31_000);
-    // Dar tiempo virtual al scheduler de React para commitear la auto-acción (<3 s: antes de que
-    // los NPC terminen una calle y se reinicie `.seat__last`).
+    const expectedTake = before.passLabel.includes('Igualar') ? 'Hiciste: Me retiré' : 'Hiciste: Pasé';
+    await page.clock.runFor(13_000);
+    // Dar tiempo virtual al scheduler de React para commitear la auto-acción.
     await page.clock.runFor(500);
 
-    // Bajo carga de 8 workers el commit de React puede llegar después del runFor virtual.
+    // Bajo carga de 8 workers el commit de React puede llegar después del runFor virtual;
+    // el aserto durable espera por evento (sin depender de la captura en un instante).
     await expect
-      .poll(async () => (await state()).heroLast, { timeout: 5000, intervals: [50, 100] })
-      .not.toBe('En mano');
+      .poll(async () => (await state()).bannerText, { timeout: 5000, intervals: [50, 100] })
+      .toContain(expectedTake);
     const after = await state();
-    expect(['Se retira', 'Pasa'], `acción conservadora al agotarse (${after.heroLast})`).toContain(after.heroLast);
-    expect(after.heroLast, 'nunca sube al agotarse el tiempo').not.toMatch(/Sube|Apuesta|All-in/);
+    expect(after.bannerText, `acción conservadora al agotarse (${after.bannerText})`).toContain(expectedTake);
+    expect(after.bannerText, 'nunca sube al agotarse el tiempo').not.toMatch(/Subí a|Aposté|All-in/);
+    expect(after.bannerVerdict, 'veredicto del coach en la traza durable').toBeTruthy();
     if (before.passLabel.includes('Igualar')) {
-      expect(after.heroLast, 'con toCall>0 se retira').toBe('Se retira');
       expect(after.heroFolded, 'el héroe queda retirado').toBe(true);
     } else {
-      expect(after.heroLast, 'con toCall=0 pasa').toBe('Pasa');
+      expect(after.heroFolded, 'con toCall=0 no se retira').toBe(false);
     }
 
     // 7) Interruptor persistido: al desactivarlo no hay auto-acción y se guarda en kv_meta.

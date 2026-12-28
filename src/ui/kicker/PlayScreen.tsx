@@ -1,6 +1,6 @@
 // Pantalla Jugar: cabecera compacta de 1 línea, mesa ancha con cartas grandes, banner de feedback
 // inmediato entre mesa y dock, y CoachCard post-acción a la derecha (sin sugerencias pre-acción).
-// R8: temporizador del héroe (30 s, UI/sesión de interfaz, nunca lógica de juego): despacha la
+// R8/R9: temporizador del héroe (12 s, UI/sesión de interfaz, nunca lógica de juego): despacha la
 // misma PlayerAction conservadora (pasar si no hay apuesta; retirarse si la hay; nunca subir),
 // se pausa con la pestaña oculta, con la ayuda desplegada o con el foco en el slider de subida,
 // y se desactiva con el interruptor persistido `kickerTimerOn`.
@@ -15,7 +15,7 @@ import { CoachCard } from './CoachCard';
 import { FeedbackBanner } from './FeedbackBanner';
 import { PokerTable } from './PokerTable';
 
-export const HERO_TIMER_SECONDS = 30;
+export const HERO_TIMER_SECONDS = 12;
 
 /** Pausa del temporizador: pestaña oculta, ayuda/modal abierta o foco en el slider de subida. */
 function isTimerPaused(): boolean {
@@ -36,7 +36,7 @@ export interface HeroTimerProps {
   onAction: (action: PlayerAction) => void;
 }
 
-/** Cuenta atrás de 30 s del turno del héroe; reloj derivado de `nowMs` (sin azar). */
+/** Cuenta atrás de 12 s del turno del héroe; reloj derivado de `nowMs` (sin azar). */
 export function HeroTimer({ game, heroTurn, timerOn, nowMs, onAction }: HeroTimerProps) {
   const [remaining, setRemaining] = useState(HERO_TIMER_SECONDS);
   const deadlineRef = useRef<number | null>(null);

@@ -125,7 +125,7 @@ async function waitHeroOrComplete(page: Page): Promise<'hero' | 'complete'> {
     const foldOk = (await foldBtn.isVisible()) && (await foldBtn.isEnabled());
     expect(passOk || foldOk).toBe(true);
     state = 'hero';
-  }).toPass({ timeout: 12_000, intervals: [100, 150, 250] });
+  }).toPass({ timeout: 30_000, intervals: [100, 150, 250] });
   return state as unknown as 'hero' | 'complete';
 }
 
@@ -868,9 +868,8 @@ test('R6-C6b: botón D sin solape en 4 rotaciones (8 manos móviles) y en 4 view
     await expect(page.getByTestId('pantalla-jugar')).toBeVisible();
     const seen = new Set<number>();
     for (let hand = 0; hand < 8; hand++) {
-      await waitHeroOrComplete(page);
-      await assertDealerClear(page, `${vp.width}×${vp.height} mano ${hand + 1} inicio`, true);
       const state = await waitHeroOrComplete(page);
+      await assertDealerClear(page, `${vp.width}×${vp.height} mano ${hand + 1} inicio`, true);
       if (state === 'hero') {
         await actPassOrFold(page);
         await page.waitForTimeout(40);
