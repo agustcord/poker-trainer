@@ -1410,9 +1410,12 @@ test.describe('R8 — mesa real (geometría, estética, tamaños y temporizador)
       const src = readFileSync(path.join(REPO, file), 'utf8');
       expect(src.includes('Math.random'), `0 Math.random en ${file}`).toBe(false);
     }
-    // El commit R8-1 (sobre 0f6c4a6, tras los commits de lecciones del otro agente) no toca el
-    // WIP ajeno ni los sonidos/baraja. Se mide desde el padre de R8-1 para no atribuir a R8-1
-    // los archivos modificados por `427f4df..0f6c4a6` (e2e/kicker-experience.spec.ts, etc.).
+    // R8-1 (d6c7289, sobre 0f6c4a6, tras los commits de lecciones del otro agente) no toca el
+    // WIP ajeno ni los sonidos/baraja; R8-S (879818e) SÍ cambia public/sounds/* (8 WAV CC0 y
+    // LICENSE.txt) y la sección «Efectos de sonido (R7-2b)» de THIRD_PARTY_NOTICES.txt, según
+    // lo autorizado por plan §8.6/§8.9 — por eso 'public/sounds/' no figura en forbidden.
+    // Se mide desde el padre de R8-1 para no atribuir a R8 los archivos modificados por
+    // `427f4df..0f6c4a6` (e2e/kicker-experience.spec.ts, etc.).
     const R8_1_PARENT = '0f6c4a6';
     const changed = [
       ...git(['diff', '--name-only', R8_1_PARENT, 'HEAD']).split(/\r?\n/),
@@ -1423,13 +1426,14 @@ test.describe('R8 — mesa real (geometría, estética, tamaños y temporizador)
       'e2e/kicker-experience.spec.ts',
       'src/content/course/introCourse.ts',
       'SUGERENCIAS-LECCIONES.md',
-      'public/sounds/',
       'public/cards/',
       'src/game/',
       'src/storage/',
       'playwright.config.ts',
+      'src/ui/kicker/sounds.ts',
+      'scripts/check-offline-assets.mjs',
     ]) {
-      expect(changed.filter((f) => f === forbidden || f.startsWith(forbidden)), `commit R8-1 sin tocar ${forbidden}`).toEqual([]);
+      expect(changed.filter((f) => f === forbidden || f.startsWith(forbidden)), `R8-1/R8-S sin tocar ${forbidden}`).toEqual([]);
     }
   });
 });
