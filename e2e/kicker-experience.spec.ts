@@ -548,10 +548,21 @@ test('modo 0: el curso inicial abre el capítulo 1 sin jerga y conserva las 17 l
   await expect(exercise12.locator('.course-answer')).toBeVisible();
   expect(await visibleJargonHits(page)).toEqual([]);
 
+  // Y a la 1.3, también escrita.
+  await page.getByRole('button', { name: /Siguiente lección/ }).click();
+  await expect(
+    page.getByTestId('curso-inicial').locator('.reader-title'),
+  ).toHaveText('Empates, kickers y la mejor de cinco');
+  const exercise13 = page.getByTestId('intro-ejercicio-1');
+  await exercise13.locator('summary').click();
+  await expect(exercise13.locator('.course-answer')).toBeVisible();
+  expect(await visibleJargonHits(page)).toEqual([]);
+
   // Lecciones todavía sin escribir: deshabilitadas con «Próximamente».
-  await expect(page.locator('[data-lesson-id="c01l03"]')).toBeDisabled();
+  await expect(page.locator('[data-lesson-id="c01l04"]')).toBeDisabled();
   await expect(page.locator('[data-lesson-id="c01l01"]')).toBeEnabled();
   await expect(page.locator('[data-lesson-id="c01l02"]')).toBeEnabled();
+  await expect(page.locator('[data-lesson-id="c01l03"]')).toBeEnabled();
 
   // Volver a Lecciones: siguen siendo 17 pestañas.
   await page.getByTestId('modo-lecciones').click();
