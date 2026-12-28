@@ -527,17 +527,31 @@ test('modo 0: el curso inicial abre el capítulo 1 sin jerga y conserva las 17 l
   expect(await visibleJargonHits(page)).toEqual([]);
 
   // La lección 1.1 se abre sola y su primer ejercicio revela el desarrollo.
-  await expect(
-    page.getByTestId('curso-inicial').locator('.reader-title'),
-  ).toHaveText('Qué es el póquer y cómo se gana una mano');
+  await expect(page.getByTestId('curso-inicial').locator('.reader-title')).toHaveText(
+    'Qué es el póker y cómo se gana una mano',
+  );
   const exercise = page.getByTestId('intro-ejercicio-1');
   await exercise.locator('summary').click();
   await expect(exercise.locator('.course-answer')).toBeVisible();
   expect(await visibleJargonHits(page)).toEqual([]);
 
+  // Navegación: «Siguiente lección» lleva a la 1.2, ya escrita, sin jerga.
+  await page
+    .getByRole('button', { name: /Siguiente lección/ })
+    .click();
+  await expect(
+    page.getByTestId('curso-inicial').locator('.reader-title'),
+  ).toHaveText('Las diez manos: el orden de quién gana');
+  await expect(page.getByTestId('intro-ejercicio-1')).toBeVisible();
+  const exercise12 = page.getByTestId('intro-ejercicio-1');
+  await exercise12.locator('summary').click();
+  await expect(exercise12.locator('.course-answer')).toBeVisible();
+  expect(await visibleJargonHits(page)).toEqual([]);
+
   // Lecciones todavía sin escribir: deshabilitadas con «Próximamente».
-  await expect(page.locator('[data-lesson-id="c01l02"]')).toBeDisabled();
+  await expect(page.locator('[data-lesson-id="c01l03"]')).toBeDisabled();
   await expect(page.locator('[data-lesson-id="c01l01"]')).toBeEnabled();
+  await expect(page.locator('[data-lesson-id="c01l02"]')).toBeEnabled();
 
   // Volver a Lecciones: siguen siendo 17 pestañas.
   await page.getByTestId('modo-lecciones').click();

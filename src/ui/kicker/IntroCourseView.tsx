@@ -107,7 +107,9 @@ export function IntroCourseView({ activeId, onSelectLesson }: IntroCourseViewPro
           <section className="lesson-section" aria-label="Ejercicios">
             <h3 className="lesson-section-title">Ejercicios</h3>
             <p className="course-hint">Tocá cada ejercicio para ver el desarrollo.</p>
-            <div className="course-exercises">
+            {/* key por lección: al pasar a la siguiente, los <details> se recrean
+                cerrados en vez de heredar el estado abierto de la lección anterior. */}
+            <div className="course-exercises" key={lesson.id}>
               {(lesson.exercises ?? []).map((ex, i) => (
                 <details key={i} className="course-exercise" data-testid={`intro-ejercicio-${i + 1}`}>
                   <summary className="course-exercise__q">
