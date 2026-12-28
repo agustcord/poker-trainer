@@ -1271,7 +1271,10 @@ test.describe('R8 — mesa real (geometría, estética, tamaños y temporizador)
 
     // 1) Ritmo NPC: 1000 ms sin reduced-motion, medido con el reloj congelado en un turno NPC nuevo.
     const heroState = await waitHero();
-    await page.clock.pauseAt(await page.evaluate(() => Date.now()));
+    const freezeAt = await page.evaluate(() => Date.now());
+    await page.clock.setFixedTime(freezeAt);
+    await page.clock.pauseAt(freezeAt);
+    await page.clock.setSystemTime(freezeAt);
     const lasts = () => page.evaluate(() => Array.from(document.querySelectorAll('.seat__last')).map((e) => e.textContent?.trim()));
     if (heroState.passLabel.includes('Igualar')) await page.getByTestId('pasar-igualar').click();
     else await page.getByTestId('dock-fold').click();
