@@ -546,7 +546,94 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
         num: 6,
         title: 'Fichas, ciegas, apuestas y el bote',
         minutes: 13,
-        written: false,
+        written: true,
+        idea: 'Las fichas son la plata de la mesa: hay que ponerlas para jugar —las ciegas arrancan el bote— y nadie puede meter más de lo que tiene enfrente.',
+        sections: [
+          {
+            heading: 'Fichas: la plata de la mesa',
+            body: [
+              'Las fichas representan plata real. Las llevas del bolsillo al sentarte y, desde ahí, solo se juega con lo que hay enfrente sobre la mesa: la plata del bolsillo no entra en las manos.',
+              'Por eso cada mano tiene un techo natural: nadie puede apostar más fichas de las que tiene delante. Si se le acaban, su participación en esa mano terminó ahí.',
+            ],
+          },
+          {
+            heading: 'Por qué hay ciegas',
+            body: [
+              'Si nadie pusiera fichas antes de recibir cartas, nadie jugaría: todos esperarían cartas buenas gratis y la mano se caería siempre. Para evitarlo, dos jugadores ponen una cantidad mínima antes del reparto: son las ciegas.',
+              'La primera es chica y la segunda es grande, el doble de la chica. Las pone en orden dos jugadores distintos, y ese orden rota entre los jugadores mano a mano; el capítulo 2 lo ve en detalle.',
+              'Ese dinero ya arranca en el medio: el bote nace con las ciegas, así que siempre hay algo por qué jugar desde el primer segundo de la mano.',
+            ],
+          },
+          {
+            heading: 'El bote',
+            body: [
+              'El bote es el montón de fichas que se junta en el medio: las ciegas, las apuestas de cada ronda y todo lo que los jugadores fueron agregando mientras la mano avanzaba.',
+              'Lo gana el de la mejor mano en el descubrimiento, o el último en quedarse si todos los demás se retiraron. Nadie más puede llevárselo: hasta que la mano termina, el bote es territorio en disputa.',
+            ],
+          },
+          {
+            heading: 'Apuesta, subir e igualar, en fichas',
+            body: [
+              'Apostar es poner fichas para seguir jugando y tener la chance de ganar lo que hay en el medio. Igualar es poner exactamente la misma cantidad que puso el último que apostó; subir es poner más.',
+              'Ejemplo: el bote tiene 800 fichas y Ana apuesta 300. Para igualar, ponés 300 y seguís en la mano con la misma cantidad que ella en juego. Si subís a 600, ahora es Ana quien decide si iguala tu subida o se retira.',
+              'En cada ronda la cuenta es simple: quién puso cuánto y cuánto te cuesta seguir. Los números finos de cuánto conviene apostar los vas a ver después; acá alcanza con seguir el movimiento de las fichas.',
+            ],
+          },
+          {
+            heading: 'Todo apuesta: el tope de cada uno',
+            body: [
+              'Si querés apostar todo lo que tenés, se llama todo apuesta: ponés la totalidad de tus fichas y no te queda nada más para poner en el resto de la mano.',
+              'El bote desigual se resuelve por partes. Ejemplo: Ana tiene 2.000 fichas y hace todo apuesta; vos tenés 600 e igualás con tus 600. Los dos compiten por la parte igualada: 800 de cada uno. Los 1.400 que Ana puso de más —porque nadie alcanzaba a igualarlos— le vuelven a ella.',
+              'Nadie pierde plata porque otro tenga más: la parte que todos pudieron igualar se juega entre todos; lo demás se devuelve a quien puso de más. Así el juego sigue siendo parejo aunque los montos no lo sean.',
+            ],
+          },
+        ],
+        mistake:
+          'Creer que podés meter más fichas de las que tenés enfrente, o que la plata del bolsillo entra en la mano. Y confundir igualar con subir: igualar imita la cantidad puesta, subir la aumenta y obliga a los demás a decidir de nuevo.',
+        exercises: [
+          {
+            q: '¿Por qué las ciegas se ponen antes de recibir las cartas y no después?',
+            a: [
+              'Si fuera después o opcional, todos esperarían cartas buenas sin poner nada y no habría juego.',
+              'Las ciegas garantizan que siempre haya fichas en el medio desde el inicio de la mano.',
+              'Respuesta: para que siempre haya fichas en juego y nadie pueda esperar gratis cartas buenas.',
+            ],
+          },
+          {
+            q: 'Tenés 1.500 fichas enfrente. ¿Cuánto es lo máximo que podés poner en una apuesta?',
+            a: [
+              'La regla de la mesa: solo entra lo que está sobre la mesa, no lo del bolsillo.',
+              'Al llegar a ese tope no te queda más: sería todo apuesta.',
+              'Respuesta: 1.500 fichas, tu total. Si las pones todas, es todo apuesta.',
+            ],
+          },
+          {
+            q: 'El bote tiene 800 fichas y Ana apuesta 300. ¿Cuánto ponés para igualarla y seguir en la mano?',
+            a: [
+              'Igualar significa poner la misma cantidad que puso el último que apostó.',
+              'El bote de 800 no cambia tu decisión: es lo que ya está en juego, no lo que te cuesta seguir.',
+              'Respuesta: 300 fichas.',
+            ],
+          },
+          {
+            q: 'Ana hace todo apuesta con 2.000 fichas y vos igualás con tus 600. ¿Cuánto se devuelve a Ana y por cuánto compiten los dos?',
+            a: [
+              'La parte igualada es la que los dos pudieron cubrir: 600 de Ana contra tus 600.',
+              'De Ana, 600 entran a esa parte y los 1.400 restantes no son igualados por nadie.',
+              'Respuesta: se devuelven 1.400 fichas a Ana y los dos compiten por un bote de 1.200.',
+            ],
+          },
+          {
+            q: 'Mano: las ciegas pusieron 100 y 200, Ana igualó 200, vos igualaste 200 y Carla se retiró sin poner nada más. ¿Cuánto hay en el bote y quién puede llevárselo?',
+            a: [
+              'Sumá todo lo que quedó en el medio: 100 de la ciega chica, 200 de la grande, 200 de Ana y 200 tuyos.',
+              'Carla se retiró, así que ya no compite: el bote queda entre Ana y vos.',
+              'Respuesta:700 fichas en el bote; lo gana Ana o vos, según el descubrimiento —o uno solo si el otro se retira—.',
+            ],
+          },
+        ],
+        bridge:
+          'Para seguir: en la lección «Cuánto apostar» vas a aprender a decidir el tamaño de cada apuesta.',
       },
       {
         id: 'c01l07',
