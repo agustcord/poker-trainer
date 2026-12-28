@@ -107,11 +107,6 @@ export function FeedbackBanner({
     >
       <div className="feedback-banner__neutral-main">
         <div className="feedback-banner__status-title">{turnLead}</div>
-        {!complete && (
-          <p className="feedback-banner__status-context">
-            {ctx.potLabel} · {ctx.toCallLabel}
-          </p>
-        )}
         <p className="feedback-banner__status-note">El coach analiza tu jugada cuando la hacés.</p>
       </div>
       {heroTurn && !complete && (

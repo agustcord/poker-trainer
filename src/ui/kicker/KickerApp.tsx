@@ -134,6 +134,7 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
   });
   const [hintKey, setHintKey] = useState<string | null>(null);
   const [soundOn, setSoundOn] = useState(true);
+  const [timerOn, setTimerOn] = useState(true);
   const [selectedHandId, setSelectedHandId] = useState<string | null>(null);
 
   const [route, setRoute] = useState<KickerRoute>(() =>
@@ -350,11 +351,32 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
     if (next) playSoundAfterResume('click');
   }, [soundOn]);
 
+  // --- Temporizador del héroe: preferencia persistida en kv_meta (`kickerTimerOn`, por defecto activo) ---
+  useEffect(() => {
+    let cancelled = false;
+    storage
+      .getMeta('kickerTimerOn')
+      .then((val) => {
+        if (cancelled) return;
+        setTimerOn(typeof val === 'boolean' ? val : true);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [storage]);
+
+  const handleToggleTimer = useCallback(() => {
+    const next = !timerOn;
+    setTimerOn(next);
+    void storageRef.current.setMeta('kickerTimerOn', next).catch(() => undefined);
+  }, [timerOn]);
+
   // --- Turnos NPC animados uno a uno con setTimeout limpio y sonido por acción ---
   useEffect(() => {
     if (!booted || !session || !game) return;
     if (game.phase !== 'betting' || game.actor === HERO || game.actor === null) return;
-    const delayMs = prefersReducedMotion() ? 30 : 460;
+    const delayMs = prefersReducedMotion() ? 30 : 1000;
     const timer = window.setTimeout(() => {
       const cur = sessionRef.current;
       if (cur && cur.game.phase === 'betting' && cur.game.actor !== HERO && cur.game.actor !== null) {
@@ -643,6 +665,18 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
           <div className="topline__actions">
             <button
               type="button"
+              className="timer-toggle"
+              data-testid="timer-toggle"
+              aria-pressed={timerOn}
+              aria-label={timerOn ? 'Desactivar temporizador de turno' : 'Activar temporizador de turno'}
+              title={timerOn ? 'Desactivar temporizador de turno' : 'Activar temporizador de turno'}
+              onClick={handleToggleTimer}
+            >
+              <Icon name="clock" size={18} />
+              <span>Temporizador</span>
+            </button>
+            <button
+              type="button"
               className="sound-toggle"
               data-testid="sound-toggle"
               aria-pressed={soundOn}
@@ -687,6 +721,8 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
                   advice={advice}
                   lastDecision={lastDecision}
                   showHint={showHint}
+                  timerOn={timerOn}
+                  nowMs={clock}
                   onAskHint={handleAskHint}
                   onAction={handleHeroAction}
                   onNextHand={handleNextHand}

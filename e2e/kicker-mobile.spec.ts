@@ -50,7 +50,7 @@ for (const vp of VIEWPORTS) {
     await expect(page.getByTestId('pantalla-jugar')).toBeVisible();
 
     await assertNoHorizontalOverflow(page);
-    await assertFontFloor(page, ['.seat__npc', '.pos-badge', '.seat__last']);
+    await assertFontFloor(page, ['.pos-badge', '.seat__last']);
 
     // Todo texto visible directo de la superficie mide al menos 12px.
     const tooSmall = await page.evaluate(() => {

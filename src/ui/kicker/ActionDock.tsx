@@ -1,7 +1,7 @@
 // Dock de acciones de Kicker: compacto en 2 filas, sin recomendación pre-acción oculta en el slider.
 // Retirarse / Pasar-Igualar / Subir-Apostar con botones >= 54px y cierre con «Siguiente mano».
 
-import { useEffect, useState, type Ref } from 'react';
+import { useEffect, useState, type ReactNode, type Ref } from 'react';
 import { legalActions, totalCommitted } from '../../game/betting';
 import { fmt, round5, signed } from '../../game/format';
 import { HERO, type GameState, type PlayerAction } from '../../game/types';
@@ -17,6 +17,8 @@ export interface ActionDockProps {
   onNextHand: () => void;
   onReview: () => void;
   titleRef?: Ref<HTMLHeadingElement>;
+  /** Temporizador del héroe (R8): vive en la fila de tamaño, junto al dock, sin ser un botón. */
+  timer?: ReactNode;
 }
 
 export function ActionDock({
@@ -27,6 +29,7 @@ export function ActionDock({
   onNextHand,
   onReview,
   titleRef,
+  timer,
 }: ActionDockProps): JSX.Element {
   const p = g.players[HERO];
   const complete = g.phase === 'complete';
@@ -139,6 +142,7 @@ export function ActionDock({
             <output className="sizing__value" htmlFor="raise-slider">
               {canRaise ? fmt(raiseTo) : '—'}
             </output>
+            {timer}
           </div>
           <input
             id="raise-slider"

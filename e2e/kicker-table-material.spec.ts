@@ -861,7 +861,7 @@ test('R6-C6: botón D único sobre el tapete, data-dealer coherente y rota con e
 test('R6-C6b: botón D sin solape en 4 rotaciones (8 manos móviles) y en 4 viewports escritorio', async ({
   page,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   for (const vp of MOBILE) {
     await page.setViewportSize(vp);
     await page.goto('/');

@@ -643,7 +643,19 @@ test('R7-C1: rivales legibles y tamaño coherente en escritorio y móvil', async
   }
 });
 
-test('R7-C2: 4 pods sobre el perímetro elíptico con eje centrado y 0 solapes', async ({ page }) => {
+// R8-1: el árbitro R7-C2 se recalibra a la geometría opción A (4 asientos en θ ≈ 6 / 8:30 / 12 /
+// 3:30 sobre el óvalo) SIN rebajar umbrales: g_s ∈ [-4,+8] px, dispersión <=8px, 0 solapes y todo
+// dentro de mesa/viewport. g_s se mide en la dirección radial θ sobre la esquina de apoyo del pod.
+const R8_ANGLES: Record<'hero' | 'left' | 'top' | 'right', number> = {
+  hero: 90,
+  left: 165,
+  top: -90,
+  right: 15,
+};
+
+test('R7-C2 (recalibrado R8): 4 pods sobre el perímetro elíptico en θ ≈ 6 / 8:30 / 12 / 3:30', async ({
+  page,
+}) => {
   for (const vp of DESKTOP) {
     await page.setViewportSize(vp);
     await page.goto('/');
@@ -654,25 +666,23 @@ test('R7-C2: 4 pods sobre el perímetro elíptico con eje centrado y 0 solapes',
     const C = { x: (g.felt.left + g.felt.right) / 2, y: (g.felt.top + g.felt.bottom) / 2 };
     const a = g.felt.width / 2;
     const b = g.felt.height / 2;
-    const P = { N: C.y - b, W: C.x - a, E: C.x + a };
 
     const npc = g.pods.filter((p) => p.pos !== 'hero');
     expect(npc.map((p) => p.pos).sort(), `3 pods NPC en ${label}`).toEqual(['left', 'right', 'top']);
-    const signed = npc.map((p) => {
-      const r = p.rect;
-      return p.pos === 'top' ? P.N - r.top : p.pos === 'left' ? P.W - r.left : r.right - P.E;
+    const signed = g.pods.map((p) => {
+      const th = (R8_ANGLES[p.pos] * Math.PI) / 180;
+      const P = { x: C.x + a * Math.cos(th), y: C.y + b * Math.sin(th) };
+      const dx = Math.cos(th);
+      const dy = Math.sin(th);
+      const sx = dx >= 0 ? p.rect.right : p.rect.left;
+      const sy = dy >= 0 ? p.rect.bottom : p.rect.top;
+      return (sx - P.x) * dx + (sy - P.y) * dy;
     });
-    for (let i = 0; i < npc.length; i++) {
-      expect(signed[i], `g_${npc[i].pos} ∈ [-4,+8]: ${label}`).toBeGreaterThanOrEqual(-4);
-      expect(signed[i], `g_${npc[i].pos} ∈ [-4,+8]: ${label}`).toBeLessThanOrEqual(8);
-    }
+    g.pods.forEach((p, i) => {
+      expect(signed[i], `g_${p.pos} ∈ [-4,+8]: ${label}`).toBeGreaterThanOrEqual(-4);
+      expect(signed[i], `g_${p.pos} ∈ [-4,+8]: ${label}`).toBeLessThanOrEqual(8);
+    });
     expect(Math.max(...signed) - Math.min(...signed), `dispersión de g_s <=8px: ${label}`).toBeLessThanOrEqual(8);
-    const left = npc.find((p) => p.pos === 'left')!;
-    const right = npc.find((p) => p.pos === 'right')!;
-    const top = npc.find((p) => p.pos === 'top')!;
-    expect(Math.abs(left.rect.cy - C.y), `centro vertical W a ±6px de C.y: ${label}`).toBeLessThanOrEqual(6);
-    expect(Math.abs(right.rect.cy - C.y), `centro vertical E a ±6px de C.y: ${label}`).toBeLessThanOrEqual(6);
-    expect(Math.abs(top.rect.cx - C.x), `centro horizontal N a ±6px de C.x: ${label}`).toBeLessThanOrEqual(6);
 
     for (let i = 0; i < g.pods.length; i++) {
       for (let j = i + 1; j < g.pods.length; j++) {
@@ -869,7 +879,7 @@ test('R7-C5: regresión R6 — pantalla única, contraste AA, móvil post-acció
 test('R7-C5 / R6-C4: 6 reversos en mano, 0 al retirarse y 2 destapadas iguales al oráculo', async ({
   page,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await expect(page.getByTestId('pantalla-jugar')).toBeVisible();
