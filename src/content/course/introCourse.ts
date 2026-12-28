@@ -628,7 +628,7 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
             a: [
               'Sumá todo lo que quedó en el medio: 100 de la ciega chica, 200 de la grande, 200 de Ana y 200 tuyos.',
               'Carla se retiró, así que ya no compite: el bote queda entre Ana y vos.',
-              'Respuesta:700 fichas en el bote; lo gana Ana o vos, según el descubrimiento —o uno solo si el otro se retira—.',
+              'Respuesta: 700 fichas en el bote; lo gana Ana o vos, según el descubrimiento —o uno solo si el otro se retira—.',
             ],
           },
         ],
@@ -641,7 +641,104 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
         num: 7,
         title: 'Una mano completa, de principio a fin',
         minutes: 12,
-        written: false,
+        written: true,
+        idea: 'Una mano de cuatro jugadores narrada paso a paso, con fichas reales en cada ronda: el lector aplica todo lo anterior y encuentra el error escondido en la narración.',
+        sections: [
+          {
+            heading: 'La mesa y los cuatro jugadores',
+            body: [
+              'Cuatro jugadores alrededor de la mesa: Ana, Bruno, Carla y Diego. Ana pone la ciega chica de 100 fichas y Bruno la ciega grande de 200; con eso el bote arranca en 300 antes de que nadie reciba cartas.',
+              'El reparto les da a cada uno dos cartas propias: Ana recibe A♠ J♦, Bruno K♣ Q♣, Carla 9♥ 9♠ y Diego 7♦ 3♣. Nadie ve las cartas de los demás; hasta acá, solo vos sabés lo que tenés.',
+              'La mano que sigue se narra ronda por ronda. Mirá cada decisión con la mirada de las lecciones anteriores: las cartas, las etapas, las fichas y el bote.',
+            ],
+          },
+          {
+            heading: 'Primera ronda: con solo las cartas propias',
+            body: [
+              'Todavía no hay cartas en el medio. Carla apuesta 300; Diego, con 7♦ 3♣, se retira de inmediato. Ana iguala hasta 300 y Bruno también: los tres quedan con la misma cantidad en juego.',
+              'El bote queda en 900 fichas: 300 de Carla más 300 de Ana más 300 de Bruno. Diego no puso nada en esta ronda porque salió antes de igualar.',
+              'Ojo con lo que cada uno cree que tiene: con solo las cartas propias, Carla tiene par de nueves y los demás ni siquiera eso. Pero nadie lo sabe todavía, ni siquiera Carla: las cartas del medio están por venir.',
+            ],
+          },
+          {
+            heading: 'Segunda ronda: las tres cartas comunes',
+            body: [
+              'Llegan las tres cartas comunes: Q♦ 8♣ 4♠. Ana pasa; Bruno apuesta 400; Carla iguala 400; Ana, que pasó antes, ahora se retira. Quedan Bruno y Carla.',
+              'El bote pasa a 1.700 fichas: los 900 de antes más 400 de Bruno y 400 de Carla.',
+              'Mirá las manos nuevas: la dama de la mesa se une a la Q♣ de Bruno y le forma par de damas con rey de apoyo. Las nueves de Carla siguen siendo par de nueves. Ana, con A♠ J♦, se quedó con carta alta y por eso se retiró.',
+            ],
+          },
+          {
+            heading: 'Tercera y cuarta ronda',
+            body: [
+              'Cuarta carta común: 2♣. No cambia nada para nadie. Bruno apuesta 700 y Carla iguala 700; el bote sube a 3.100 fichas.',
+              'Quinta carta común: J♥. La mano de Ana habría mejorado —su jota forma par— pero Ana ya no está: se retiró en la segunda ronda. Bruno apuesta 1.000 y Carla iguala 1.000. El bote queda en 5.100 fichas.',
+              'El medio está completo y no quedan decisiones: con Bruno y Carla en la mano, toca el descubrimiento.',
+            ],
+          },
+          {
+            heading: 'El descubrimiento, con un error escondido',
+            body: [
+              'Bruno muestra K♣ Q♣: con la Q♦ de la mesa arma par de damas, con el rey como carta de apoyo. Carla muestra 9♥ 9♠: par de nueves. Las dos manos son de la misma categoría —pareja— pero las damas son más altas que las nueves.',
+              'Gana Bruno y se lleva el bote de 5.100 fichas. Hasta acá, todo lo que viste en las lecciones anteriores, aplicado en una mano real.',
+              'Pero el narrador de esta mano escribió algo equivocado: «Carla gana, porque sus dos nueves forman par y Bruno solo tiene una dama». Encontrá el error: la Q♣ de Bruno también forma par —se une a la Q♦ de la mesa— y un par de damas le gana a un par de nueves. No gana quien tiene más cartas iguales, gana la categoría más alta.',
+            ],
+          },
+          {
+            heading: 'La variante: ganar sin mostrar',
+            body: [
+              'Ahora la misma mano con un final distinto: en la tercera ronda, tras la apuesta de 700 de Bruno, Carla se retira en vez de igualar.',
+              'La mano termina ahí: Bruno gana el bote sin mostrar sus cartas, igual que viste en la primera lección. Da lo mismo cuáles tenía, porque no quedó nadie con quien comparar.',
+              'Una misma mano puede terminar de dos formas: con cartas sobre la mesa o con todos retirados. Los dos caminos pagan igual: el bote es del último que queda en pie.',
+            ],
+          },
+        ],
+        mistake:
+          'Creer que gana quien tiene más cartas iguales en la mano, o leer la narración sin verificarla: el error del narrador era dar por ganadora a Carla con par de nueves contra un par de damas que Bruno armaba con la mesa. Comparar siempre las cinco mejores de cada uno, categoría por categoría.',
+        exercises: [
+          {
+            q: 'En el descubrimiento de la mano narrada, ¿quién gana y con qué mano de cinco?',
+            a: [
+              'Bruno: par de damas —la Q♣ suya con la Q♦ de la mesa— con rey de apoyo. Carla: par de nueves.',
+              'Ambas son categoría pareja; en la comparación, las damas son más altas que las nueves.',
+              'Respuesta: gana Bruno con par de damas, y se lleva el bote de 5.100 fichas.',
+            ],
+          },
+          {
+            q: 'El narrador escribió: «Carla gana, porque sus dos nueves forman par y Bruno solo tiene una dama». ¿Cuál es el error?',
+            a: [
+              'La Q♣ de Bruno también forma par: se une a la Q♦ que está en el medio, así que Bruno tiene par, no una dama suelta.',
+              'Además, un par de damas está más arriba que un par de nueves en el orden de las diez manos.',
+              'Respuesta: el error es doble: Bruno también tiene par y, encima, su par es más alto; gana Bruno.',
+            ],
+          },
+          {
+            q: '¿Cuánto hay en el bote al final de la segunda ronda, cuando Ana se retira?',
+            a: [
+              'Al cierre de la primera ronda el bote tenía 900 fichas.',
+              'En la segunda, Bruno y Carla pusieron 400 cada uno y Ana no agregó nada al retirarse.',
+              'Respuesta: 1.700 fichas (900 + 400 + 400).',
+            ],
+          },
+          {
+            q: 'En la tercera ronda Bruno apuesta 700. ¿Qué opciones le quedan a Carla y qué pasa con el bote si iguala?',
+            a: [
+              'Carla no puede pasar: hay una apuesta en la ronda. Le quedan igualar 700 o retirarse de la mano.',
+              'Si iguala, el bote suma 700 de Bruno y 700 suyos sobre los 1.700 que ya había.',
+              'Respuesta: le quedan igualar o retirarse; si iguala, el bote queda en 3.100 fichas.',
+            ],
+          },
+          {
+            q: 'En la variante, Carla se retira en la tercera ronda. ¿Quién gana, cuánto y hay descubrimiento?',
+            a: [
+              'Sin descubrimiento: no queda nadie con quien comparar cartas.',
+              'Bruno es el último en quedarse, así que gana todo lo acumulado hasta ese momento sin mostrar sus cartas.',
+              'Respuesta: gana Bruno el bote sin mostrar, y no hay descubrimiento.',
+            ],
+          },
+        ],
+        bridge:
+          'Para seguir: en «Repaso y examen del capítulo» cerrás el capítulo con una autoevaluación y un examen corto.',
       },
       {
         id: 'c01l08',

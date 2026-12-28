@@ -588,14 +588,25 @@ test('modo 0: el curso inicial abre el capítulo 1 sin jerga y conserva las 17 l
   await expect(exercise16.locator('.course-answer')).toBeVisible();
   expect(await visibleJargonHits(page)).toEqual([]);
 
+  // Y a la 1.7, la mano narrada completa.
+  await page.getByRole('button', { name: /Siguiente lección/ }).click();
+  await expect(
+    page.getByTestId('curso-inicial').locator('.reader-title'),
+  ).toHaveText('Una mano completa, de principio a fin');
+  const exercise17 = page.getByTestId('intro-ejercicio-1');
+  await exercise17.locator('summary').click();
+  await expect(exercise17.locator('.course-answer')).toBeVisible();
+  expect(await visibleJargonHits(page)).toEqual([]);
+
   // Lecciones todavía sin escribir: deshabilitadas con «Próximamente».
-  await expect(page.locator('[data-lesson-id="c01l07"]')).toBeDisabled();
+  await expect(page.locator('[data-lesson-id="c01l08"]')).toBeDisabled();
   await expect(page.locator('[data-lesson-id="c01l01"]')).toBeEnabled();
   await expect(page.locator('[data-lesson-id="c01l02"]')).toBeEnabled();
   await expect(page.locator('[data-lesson-id="c01l03"]')).toBeEnabled();
   await expect(page.locator('[data-lesson-id="c01l04"]')).toBeEnabled();
   await expect(page.locator('[data-lesson-id="c01l05"]')).toBeEnabled();
   await expect(page.locator('[data-lesson-id="c01l06"]')).toBeEnabled();
+  await expect(page.locator('[data-lesson-id="c01l07"]')).toBeEnabled();
 
   // Volver a Lecciones: siguen siendo 17 pestañas.
   await page.getByTestId('modo-lecciones').click();
