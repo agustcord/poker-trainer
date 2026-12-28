@@ -598,15 +598,20 @@ test('modo 0: el curso inicial abre el capítulo 1 sin jerga y conserva las 17 l
   await expect(exercise17.locator('.course-answer')).toBeVisible();
   expect(await visibleJargonHits(page)).toEqual([]);
 
-  // Lecciones todavía sin escribir: deshabilitadas con «Próximamente».
-  await expect(page.locator('[data-lesson-id="c01l08"]')).toBeDisabled();
-  await expect(page.locator('[data-lesson-id="c01l01"]')).toBeEnabled();
-  await expect(page.locator('[data-lesson-id="c01l02"]')).toBeEnabled();
-  await expect(page.locator('[data-lesson-id="c01l03"]')).toBeEnabled();
-  await expect(page.locator('[data-lesson-id="c01l04"]')).toBeEnabled();
-  await expect(page.locator('[data-lesson-id="c01l05"]')).toBeEnabled();
-  await expect(page.locator('[data-lesson-id="c01l06"]')).toBeEnabled();
-  await expect(page.locator('[data-lesson-id="c01l07"]')).toBeEnabled();
+  // Y a la 1.8, el examen de cierre del capítulo.
+  await page.getByRole('button', { name: /Siguiente lección/ }).click();
+  await expect(
+    page.getByTestId('curso-inicial').locator('.reader-title'),
+  ).toHaveText('Repaso y examen del capítulo');
+  const exercise18 = page.getByTestId('intro-ejercicio-1');
+  await exercise18.locator('summary').click();
+  await expect(exercise18.locator('.course-answer')).toBeVisible();
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // El capítulo 1 queda completo: las ocho lecciones habilitadas.
+  for (const n of ['01', '02', '03', '04', '05', '06', '07', '08']) {
+    await expect(page.locator(`[data-lesson-id="c01l${n}"]`)).toBeEnabled();
+  }
 
   // Volver a Lecciones: siguen siendo 17 pestañas.
   await page.getByTestId('modo-lecciones').click();

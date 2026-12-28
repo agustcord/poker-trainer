@@ -746,7 +746,117 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
         num: 8,
         title: 'Repaso y examen del capítulo',
         minutes: 6,
-        written: false,
+        written: true,
+        idea: 'Si respondés estas nueve preguntas, el capítulo está aprendido; si dudás en alguna, volvé a esa lección antes de seguir.',
+        sections: [
+          {
+            heading: 'Checklist: qué deberías poder hacer',
+            body: [
+              'Lección 1.1: explicás las dos formas de ganar una mano —la mejor mano en el descubrimiento o el último en quedarse si todos los demás se retiran— y sabés de dónde sale el bote. Lección 1.2: nombrás las diez manos en orden, de la escalera real a la carta alta.',
+              'Lección 1.3: de siete cartas armás la mejor mano de cinco, sabés qué carta de apoyo desempata y cuándo un empate divide el bote. Lección 1.4: contás las cinco etapas en orden y sabés que las cartas del medio son de todos.',
+              'Lección 1.5: nombrás las cuatro rondas y las cuatro decisiones —pasar, igualar, subir, retirarse—. Lección 1.6: explicás por qué existen las ciegas, cuánto puede llevarse el ganador y por qué nadie puede meter más fichas de las que tiene enfrente.',
+              'Lección 1.7: seguís una mano completa ronda por ronda y encontrás el error escondido en la narración. Si alguna de estas frases te suena ajena, esa es la lección a la que hay que volver antes de rendir.',
+            ],
+          },
+          {
+            heading: 'Cómo rendir el examen',
+            body: [
+              'Son nueve preguntas con la respuesta plegable. Respondé antes de abrir cada respuesta: el valor del examen está en intentarlo primero, no en leer la solución.',
+              'Si acertás sin dudar, esa pregunta está aprendida. Si dudás o te equivocás, marcála y volvé a la lección correspondiente; no hace falta repetir el capítulo entero, solo esa parte.',
+              'El examen no tiene prisa ni nota: es un diagnóstico para saber dónde seguir. Podés rendirlo hoy y volver a rendirlo cuando termines el curso entero, para comparar.',
+            ],
+          },
+          {
+            heading: 'Lo que cubre el examen',
+            body: [
+              'Las nueve preguntas recorren el capítulo entero: el orden de las diez manos, la carta de apoyo y los empates, las cinco etapas, las cuatro rondas, las ciegas, el bote, el tope de las fichas y una mano completa narrada.',
+              'Ninguna pregunta sale de lo que se explicó en las lecciones anteriores. Si alguna te toma por sorpresa, esa es una señal de que falta práctica en esa lección, no de que falte memoria.',
+            ],
+          },
+          {
+            heading: 'Después del capítulo',
+            body: [
+              'Cuando respondas las nueve sin mirar, el capítulo 1 está cerrado: ya sabés qué es el póker, cómo se gana una mano y cómo se juega una entera, de principio a fin.',
+              'En el capítulo 2 aprendés quién decide primero en cada ronda: el orden de apuestas, las posiciones alrededor de la mesa y por qué importa ser el último en hablar.',
+            ],
+          },
+        ],
+        mistake:
+          'Rendir el examen leyendo las respuestas de una: solo mide lo que sabés si respondés antes de abrir la plegada. Y pasar de capítulo con una pregunta sin responder: cada duda señala la lección exacta a la que hay que volver.',
+        exercises: [
+          {
+            q: 'Ordená de más a menos fuerte: par, escalera de color, trío, color.',
+            a: [
+              'En el orden de las diez manos, la escalera de color está arriba de todo este grupo y el par, abajo.',
+              'Entre color y trío va primero el trío: a la escalera de color solo la supera la escalera real.',
+              'Respuesta: escalera de color → trío → color → par.',
+            ],
+          },
+          {
+            q: 'Vos tenés A♠ J♦ y tu rival A♥ K♣; en la mesa hay A♦ 9♣ 5♥ 2♠ 8♦. ¿Quién gana? Y si las cinco mejores de los dos quedaran idénticas, ¿qué pasaría?',
+            a: [
+              'Los dos tienen par de ases con la carta de la mesa; manda la carta de apoyo: tu rival tiene un rey y vos una jota.',
+              'Si las cinco mejores fueran idénticas, no habría ganador de ninguna de las dos.',
+              'Respuesta: gana tu rival con el rey de apoyo; si las cinco quedaran idénticas, el bote se divide.',
+            ],
+          },
+          {
+            q: 'Nombrá las cinco etapas de una mano, en orden.',
+            a: [
+              'Empieza el reparto con dos cartas propias para cada uno; después las cartas del medio aparecen de a tres, de una y de una.',
+              'Cuando el medio queda completo con cinco cartas, viene el descubrimiento, donde se comparan las manos.',
+              'Respuesta: reparto → tres cartas comunes → cuarta carta común → quinta carta común → descubrimiento.',
+            ],
+          },
+          {
+            q: '¿Cuáles son las cuatro decisiones de una ronda y cuál te deja en la mano sin poner fichas nuevas?',
+            a: [
+              'Las cuatro son pasar, igualar, subir y retirarse; cada una responde a un momento distinto de la ronda.',
+              'Pasar avanza sin fichas nuevas, pero solo está disponible cuando nadie apuesta en esa ronda.',
+              'Respuesta: pasar, igualar, subir y retirarse; la que no pone fichas nuevas es pasar.',
+            ],
+          },
+          {
+            q: '¿Para qué existen las ciegas y cuánto ponen la ciega chica y la grande?',
+            a: [
+              'Sin ciegas nadie pondría fichas antes de ver cartas y la mano no arrancaría nunca: todos esperarían gratis.',
+              'La chica pone una cantidad mínima y la grande el doble de esa, y ese turno rota entre los jugadores.',
+              'Respuesta: existen para que siempre haya fichas en el bote desde el inicio; la grande pone el doble que la chica.',
+            ],
+          },
+          {
+            q: 'Las ciegas pusieron 50 y 100. Ana apuesta 100, vos igualás 100 y Carla se retira sin agregar nada. ¿Cuánto hay en el bote?',
+            a: [
+              'Sumá todo lo que quedó en el medio: 50 de la ciega chica, 100 de la grande, 100 de Ana y 100 tuyos.',
+              'Carla no agregó fichas al retirarse, así que no entra en la suma.',
+              'Respuesta: 350 fichas.',
+            ],
+          },
+          {
+            q: '¿Qué pasa cuando alguien hace todo apuesta con más fichas de las que los demás pueden igualar?',
+            a: [
+              'La parte que todos pudieron cubrir se juega entre quienes la igualaron, con la misma cantidad de cada uno.',
+              'Lo que el jugador puso de más —porque nadie alcanzaba a igualarlo— le vuelve a él.',
+              'Respuesta: el bote se divide en partes: la igualada se compite y el resto se devuelve a quien puso de más.',
+            ],
+          },
+          {
+            q: '¿Cuáles son las dos formas de ganar una mano? Dá un ejemplo de cada una.',
+            a: [
+              'Una es con la mejor mano de cinco en el descubrimiento; la otra es cuando todos los demás se retiran.',
+              'Ejemplo de la segunda: en cualquier ronda todos se retiran menos uno, y ese gana el bote sin mostrar sus cartas.',
+              'Respuesta: ganar con la mejor mano en el descubrimiento, o ganar porque todos los demás se retiraron.',
+            ],
+          },
+          {
+            q: 'En la mano de la lección anterior, el narrador escribió: «Carla gana con par de nueves porque Bruno solo tiene una dama». ¿Es correcto?',
+            a: [
+              'No: la Q♣ de Bruno se une a la Q♦ de la mesa y le forma par de damas; no tiene una dama suelta.',
+              'Además, un par de damas le gana a un par de nueves en el orden de las diez manos.',
+              'Respuesta: no es correcto; gana Bruno con par de damas.',
+            ],
+          },
+        ],
       },
     ],
   },

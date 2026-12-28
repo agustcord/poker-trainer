@@ -86,7 +86,10 @@ describe('content/course/introCourse — estructura', () => {
       expect(lesson.mistake?.trim() ?? '', `${lesson.id} mistake`).not.toBe('');
 
       expect(lesson.exercises!.length, `${lesson.id} exercises`).toBeGreaterThanOrEqual(3);
-      expect(lesson.exercises!.length, `${lesson.id} exercises`).toBeLessThanOrEqual(5);
+      // Excepción del examen: la lección 8 de cada capítulo es el examen de cierre
+      // y el plan (CAP01-ESTRUCTURA.md) le asigna 8–10 preguntas plegables.
+      const maxExercises = lesson.num === 8 ? 10 : 5;
+      expect(lesson.exercises!.length, `${lesson.id} exercises`).toBeLessThanOrEqual(maxExercises);
       for (const exercise of lesson.exercises!) {
         expect(exercise.q.trim().length, `${lesson.id} q`).toBeGreaterThan(0);
         expect(exercise.a.length, `${lesson.id} a`).toBeGreaterThanOrEqual(2);
