@@ -356,7 +356,92 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
         num: 4,
         title: 'Del reparto al descubrimiento',
         minutes: 12,
-        written: false,
+        written: true,
+        idea: 'Toda mano sigue el mismo camino: dos cartas para cada uno, tres cartas comunes, una más, una última y el descubrimiento; y puede terminar antes si todos se retiran.',
+        sections: [
+          {
+            heading: 'El camino de toda mano',
+            body: [
+              'Toda mano recorre el mismo camino, siempre en el mismo orden. No importa cuántos jugadores haya ni cuánto se apueste: las etapas son siempre las mismas cinco, de principio a fin.',
+              'El orden es fijo porque reparte la información de a poco: primero tenés tus dos cartas, después aparecen cartas que todos comparten, y recién al final se ve lo que cada uno tenía. Ir de menos a más información es lo que hace que cada decisión importe.',
+            ],
+          },
+          {
+            heading: 'Paso a paso: las cinco etapas',
+            body: [
+              'Etapa uno, el reparto: cada jugador recibe dos cartas propias, boca abajo. Nadie ve las de los demás y todavía no hay cartas en el medio.',
+              'Etapa dos, las tres cartas comunes: se colocan tres cartas en el medio, visibles para todos. Es la primera vez que tus cartas se mezclan con cartas que son de todos por igual.',
+              'Etapa tres, la cuarta carta común. Etapa cuatro, la quinta carta común: con ella el medio queda completo, con cinco cartas. A partir de ahí no aparecen más cartas.',
+              'Etapa cinco, el descubrimiento: los que quedaron en la mano muestran sus cartas y se comparan las cinco mejores de cada uno, como viste en la lección anterior.',
+            ],
+          },
+          {
+            heading: 'Las cartas del medio son de todos',
+            body: [
+              'Las cinco cartas del medio no pertenecen a nadie: las usa cualquiera que siga en la mano. Si tu carta es buena pero el medio te da una mano mejor a todos, todos juegan esa.',
+              'Por eso cada uno arma su mano con siete cartas a la vista: sus dos propias y las cinco comunes. Las comunes no juegan "contra" las tuyas: son material compartido para armar las cinco mejores.',
+            ],
+          },
+          {
+            heading: 'El descubrimiento: quién compara qué',
+            body: [
+              'Cuando la quinta carta común está en el medio, la etapa de las cartas terminó. Los jugadores que no se retiraron muestran sus dos cartas y cada uno arma su mejor mano de cinco con las siete que tiene a la vista.',
+              'Ahí se aplica lo de las lecciones anteriores: primero se mira la categoría de cada uno y después la carta de apoyo; si las cinco mejores quedan idénticas, el bote se divide.',
+              'Quien ya se retiró no compara nada: perdió la mano antes, sin importar las cartas que tenía.',
+            ],
+          },
+          {
+            heading: 'La mano puede terminar antes',
+            body: [
+              'No todas las manos llegan al descubrimiento. Si en cualquier etapa todos los jugadores menos uno se retiran, la mano termina ahí mismo.',
+              'El ganador se lleva el bote sin mostrar sus cartas, igual que en la primera lección: da igual cuáles tenía, porque no quedó nadie con quien comparar.',
+              'Ese final anticipado es tan normal como el descubrimiento: buena parte de las manos termina antes, porque alguien convence a todos los demás de retirarse.',
+            ],
+          },
+          {
+            heading: 'Lo que viene',
+            body: [
+              'En cada etapa de este camino, antes de que aparezca la siguiente carta, hay una ronda donde todos deciden por turno si siguen en la mano o se retiran, y cuántas fichas agregan al bote.',
+              'Esas cuatro rondas son la próxima lección: la etapa y la ronda son el mismo momento visto desde dos lugares, una mirada a las cartas y otra a las fichas.',
+            ],
+          },
+        ],
+        mistake:
+          'Creer que la mano siempre llega al descubrimiento: si todos se retiran antes, la mano termina ahí y el ganador no muestra nada. Y confundir a quién pertenecen las cartas del medio: son de todos por igual, no del que apostó más.',
+        exercises: [
+          {
+            q: 'Poné en orden las etapas que salieron mezcladas: descubrimiento · quinta carta común · reparto · tres cartas comunes · cuarta carta común.',
+            a: [
+              'El camino siempre empieza igual: primero cada jugador recibe sus dos cartas propias.',
+              'Después las cartas del medio aparecen de a tres, de una y de una; recién al final se muestran las cartas.',
+              'Respuesta: reparto → tres cartas comunes → cuarta carta común → quinta carta común → descubrimiento.',
+            ],
+          },
+          {
+            q: 'Contá cartas: justo después del reparto, ¿cuántas cartas propias tenés y cuántas hay en el medio? Cuando el medio está completo, ¿cuántas cartas tenés a la vista en total?',
+            a: [
+              'Al repartir: dos cartas propias y nada en el medio todavía.',
+              'Al completarse el medio: cinco cartas comunes; sumando tus dos propias, siete a la vista.',
+              'Respuesta: después del reparto, dos propias y cero en el medio; al final, siete cartas a la vista (cinco comunes y dos propias).',
+            ],
+          },
+          {
+            q: 'En una mano narrada: cada uno recibió dos cartas; después se pusieron tres en el medio; después, una más. ¿En qué etapa está la mano y qué falta para el descubrimiento?',
+            a: [
+              'Ya pasaron dos etapas del medio: primero las tres cartas comunes y después la cuarta.',
+              'Falta la quinta carta común para que el medio quede completo; recién después viene el descubrimiento.',
+              'Respuesta: está después de la cuarta carta común: falta una carta en el medio y después se juega el descubrimiento.',
+            ],
+          },
+          {
+            q: '¿Puede terminar una mano sin que haya descubrimiento? Explicá cómo, con un ejemplo.',
+            a: [
+              'Si en una etapa todos menos uno se retiran, no queda nadie para comparar cartas.',
+              'Ejemplo: se pusieron las tres cartas comunes, dos jugadores se retiran y el tercero queda solo: gana el bote ahí, sin mostrar.',
+              'Respuesta: sí. La mano termina antes del descubrimiento y el último en quedarse gana sin mostrar sus cartas.',
+            ],
+          },
+        ],
       },
       {
         id: 'c01l05',
