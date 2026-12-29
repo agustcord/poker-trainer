@@ -12,6 +12,8 @@
 //  9. contrato de scoring: `data-grade` mostrado === `grade` persistido en 30 combinaciones
 // 10. curso inicial: marcado manual de leída persistido en `lesson_progress` y retomada
 //     en la primera lección escrita no leída al reabrir
+// 11. curso de matemáticas: marcado manual de leída persistido en `lesson_progress` y
+//     retomada en el primer módulo no leído al reabrir
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
@@ -389,6 +391,50 @@ describe('App Kicker — Aprender y Desafíos', () => {
     expect(screen.getByTestId(TESTID.introCourseScreen).textContent).toContain(
       'El asiento que manda: el botón',
     );
+  }, 20000);
+
+  it('curso de matemáticas: marcar leída persiste en lesson_progress y retoma en el primer módulo no leído', async () => {
+    const user = userEvent.setup({ delay: null });
+    const storage = createMemoryStorage();
+    const first = renderApp(storage);
+    await screen.findByTestId(TESTID.pantallaJugar);
+
+    await user.click(screen.getByTestId(TESTID.tabAprender));
+    await screen.findByTestId(TESTID.pantallaAprender);
+    await user.click(await screen.findByTestId(TESTID.modoCurso));
+    await screen.findByTestId(TESTID.cursoScreen);
+
+    // Sin marcar: contador en cero, primer módulo abierto y botón sin pulsar.
+    expect(screen.getByTestId(TESTID.mathReadCount).textContent).toContain('0 de 8 leídas');
+    const tabs = screen.getAllByTestId(TESTID.courseModule);
+    expect(tabs).toHaveLength(8);
+    expect(tabs[0].getAttribute('aria-pressed')).toBe('true');
+    expect(tabs[0].className).not.toContain('is-done');
+    expect(screen.getByTestId(TESTID.mathToggleRead).getAttribute('aria-pressed')).toBe('false');
+
+    // Marcar el módulo 1 como leído: cambia en pantalla y se guarda en lesson_progress.
+    await user.click(screen.getByTestId(TESTID.mathToggleRead));
+    await waitFor(async () => {
+      const rec = await storage.getLessonProgress('m01');
+      expect(rec?.read).toBe(true);
+    });
+    expect(screen.getByTestId(TESTID.mathReadCount).textContent).toContain('1 de 8 leídas');
+    expect(screen.getAllByTestId(TESTID.courseModule)[0].className).toContain('is-done');
+    expect(screen.getByTestId(TESTID.mathToggleRead).getAttribute('aria-pressed')).toBe('true');
+
+    // Reapertura: el marcado persiste y se retoma en el primer módulo no leído.
+    first.unmount();
+    window.history.replaceState(null, '', '/');
+    renderApp(storage);
+    await screen.findByTestId(TESTID.pantallaJugar);
+    await user.click(screen.getByTestId(TESTID.tabAprender));
+    await screen.findByTestId(TESTID.pantallaAprender);
+    await user.click(await screen.findByTestId(TESTID.modoCurso));
+    await screen.findByTestId(TESTID.cursoScreen);
+    expect(screen.getByTestId(TESTID.mathReadCount).textContent).toContain('1 de 8 leídas');
+    const afterTabs = screen.getAllByTestId(TESTID.courseModule);
+    expect(afterTabs[0].className).toContain('is-done');
+    expect(afterTabs[1].getAttribute('aria-pressed')).toBe('true');
   }, 20000);
 
   it('Desafíos se alcanza sólo desde Aprender y monta spot sellado con TableExercise + FeedbackPanel', async () => {

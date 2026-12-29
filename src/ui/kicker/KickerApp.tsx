@@ -530,9 +530,10 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
     void storageRef.current.putLessonProgress(record).catch(() => undefined);
   }, []);
 
-  // Marcado manual «leída» de una lección del curso inicial: alterna el flag `read`
-  // sin tocar el quiz ni XP (el contador de Progreso filtra por `quizCorrect`).
-  const handleToggleIntroRead = useCallback((lessonId: string) => {
+  // Marcado manual «leída» de una lección del curso inicial o de un módulo de
+  // matemáticas: alterna el flag `read` sin tocar el quiz ni XP (el contador de
+  // Progreso filtra por `quizCorrect`).
+  const handleToggleRead = useCallback((lessonId: string) => {
     const prev = progressMap[lessonId];
     const read = !prev?.read;
     const record: LessonProgressRecord = {
@@ -786,7 +787,7 @@ export function KickerApp({ storageOverride, initialNowMs }: KickerAppProps = {}
                     showToast('Practicá la idea en manos reales de tu sesión.');
                   }}
                   onGoDesafios={() => navigate('desafios')}
-                  onToggleIntroRead={handleToggleIntroRead}
+                  onToggleRead={handleToggleRead}
                   headingRef={headingRefFor('aprender')}
                 />
               )}

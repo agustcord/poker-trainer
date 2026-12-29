@@ -603,8 +603,10 @@
   flex-direction: column;
   min-width: 0;
 }
-/* Contador de seguimiento del curso inicial: «N de M leídas» sobre la lista. */
-.kicker-surface .intro-progress {
+/* Contador de seguimiento de los cursos: «N de M leídas» sobre la lista (capítulo del
+   Curso inicial o lista entera de módulos de matemáticas). */
+.kicker-surface .intro-progress,
+.kicker-surface .course-progress {
   display: flex;
   align-items: center;
   gap: 8px;

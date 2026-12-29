@@ -32,8 +32,9 @@ export interface LearnScreenProps {
   onRetry: (lessonId: string) => void;
   onPractice: (lessonId: string) => void;
   onGoDesafios: () => void;
-  /** Alterna leída / no leída de una lección del curso inicial (flag `read`). */
-  onToggleIntroRead: (lessonId: string) => void;
+  /** Alterna leída / no leída de una lección del curso inicial o de un módulo de
+   *  matemáticas (flag `read` de `lesson_progress`, sin XP). */
+  onToggleRead: (lessonId: string) => void;
   headingRef?: Ref<HTMLHeadingElement>;
 }
 
@@ -47,7 +48,7 @@ export function LearnScreen({
   onRetry,
   onPractice,
   onGoDesafios,
-  onToggleIntroRead,
+  onToggleRead,
   headingRef,
 }: LearnScreenProps) {
   const lesson = lessons.find((l) => l.id === activeId) || lessons[0];
@@ -180,7 +181,7 @@ export function LearnScreen({
           activeId={activeIntroId}
           onSelectLesson={setActiveIntroId}
           progressMap={progressMap}
-          onToggleRead={onToggleIntroRead}
+          onToggleRead={onToggleRead}
         />
       )}
 
@@ -189,6 +190,8 @@ export function LearnScreen({
           activeId={activeModuleId}
           onSelectModule={setActiveModuleId}
           onGoLesson={handleGoLesson}
+          progressMap={progressMap}
+          onToggleRead={onToggleRead}
         />
       )}
 

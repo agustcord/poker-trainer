@@ -91,6 +91,8 @@ export const TESTID = {
   introChapter: 'intro-chapter',
   cursoScreen: 'curso-matematicas',
   courseModule: 'course-module',
+  mathToggleRead: 'math-toggle-read',
+  mathReadCount: 'math-read-count',
   desafiosScreen: 'desafios-screen',
   // R6 — materialidad de la mesa (fichas dibujadas y botón de dealer sobre el tapete)
   potChips: 'pot-chips',

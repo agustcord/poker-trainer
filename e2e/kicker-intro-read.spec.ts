@@ -1,8 +1,9 @@
-// Curso inicial — seguimiento de lectura del capítulo escrito: el contador «N de M leídas»
-// y el estado por pestaña (check + «Leída»), el marcado manual con «Marcar como leída»,
-// su persistencia en `lesson_progress` tras recargar, la retomada en la primera lección
-// escrita no leída y el selector de capítulos (llegada a la 2.1 y a la 2.2, y
-// navegación que cruza capítulos). Vive en un archivo propio porque R8-C14 congela
+// Seguimiento de lectura de los cursos de Aprender: el contador «N de M leídas», el
+// estado por pestaña (check + «Leída»), el marcado manual con «Marcar como leída», su
+// persistencia en `lesson_progress` tras recargar y la retomada en la primera unidad
+// no leída — del Curso inicial (capítulo escrito, con selector de capítulos y
+// navegación que cruza capítulos: llegada a la 2.1 y a la 2.2) y del Curso de
+// matemáticas (8 módulos). Vive en un archivo propio porque R8-C14 congela
 // `e2e/kicker-experience.spec.ts` como WIP ajeno (ver kicker-table-visual-r8.spec.ts).
 
 import { expect, test, type Page } from '@playwright/test';
@@ -148,5 +149,37 @@ test('el selector de capítulos llega a la 2.1 y el marcado del capítulo 2 pers
     'El asiento que manda: el botón',
   );
   await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 2 leídas');
+  expect(await visibleJargonHits(page)).toEqual([]);
+});
+
+test('el curso de matemáticas marca módulos leídos y persiste al recargar', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('tab-aprender').click();
+  await page.getByTestId('modo-curso').click();
+  await expect(page.getByTestId('curso-matematicas')).toBeVisible();
+
+  // Contador en cero, ningún módulo marcado y el botón sin pulsar.
+  await expect(page.getByTestId('math-read-count')).toHaveText('0 de 8 leídas');
+  await expect(page.getByTestId('course-module').first()).not.toHaveClass(/is-done/);
+  await expect(page.getByTestId('math-toggle-read')).toHaveAttribute('aria-pressed', 'false');
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // Marcar el módulo 1: contador, pestaña y botón cambian.
+  await page.getByTestId('math-toggle-read').click();
+  await expect(page.getByTestId('math-read-count')).toHaveText('1 de 8 leídas');
+  await expect(page.getByTestId('course-module').first()).toHaveClass(/is-done/);
+  await expect(page.getByTestId('math-toggle-read')).toHaveAttribute('aria-pressed', 'true');
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // Persiste al recargar: la retomada abre el primer módulo todavía no leído (el 2).
+  await page.reload();
+  await page.getByTestId('tab-aprender').click();
+  await page.getByTestId('modo-curso').click();
+  await expect(page.getByTestId('curso-matematicas')).toBeVisible();
+  await expect(page.getByTestId('math-read-count')).toHaveText('1 de 8 leídas');
+  await expect(page.getByTestId('course-module').first()).toHaveClass(/is-done/);
+  await expect(page.getByTestId('curso-matematicas').locator('.reader-title')).toHaveText(
+    'Contar cartas buenas: de dónde sale el 9',
+  );
   expect(await visibleJargonHits(page)).toEqual([]);
 });
