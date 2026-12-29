@@ -1427,9 +1427,9 @@ test.describe('R8 — mesa real (geometría, estética, tamaños y temporizador)
     // `427f4df..0f6c4a6` (e2e/kicker-experience.spec.ts, etc.).
     // Convención de línea base (Capitán, 2026-12-28): el baseline salta al último commit de
     // contenido del Curso Inicial cada vez que avanza, porque `src/content/course/introCourse.ts`
-    // es el archivo que ese curso escribe. Queda en fc0771d (2.7 «Una mano completa desde
-    // el botón»); el guard cubre todo cambio posterior a ese commit.
-    const R8_1_PARENT = 'fc0771d';
+    // es el archivo que ese curso escribe. Queda en 902262a (2.8 «Repaso y examen del
+    // capítulo», capítulo 2 completo); el guard cubre todo cambio posterior a ese commit.
+    const R8_1_PARENT = '902262a';
     const changed = [
       ...git(['diff', '--name-only', R8_1_PARENT, 'HEAD']).split(/\r?\n/),
       ...git(['diff', '--name-only']).split(/\r?\n/),
