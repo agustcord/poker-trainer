@@ -360,7 +360,7 @@ describe('App Kicker — Aprender y Desafíos', () => {
     // El chip del capítulo 2 abre la 2.1 con la lista y el contador de su capítulo.
     await user.click(chapters[1]);
     await waitFor(() => {
-      expect(screen.getByTestId(TESTID.introReadCount).textContent).toContain('0 de 5 leídas');
+      expect(screen.getByTestId(TESTID.introReadCount).textContent).toContain('0 de 6 leídas');
     });
     const tabs2 = screen.getAllByTestId(TESTID.introLesson);
     expect(tabs2).toHaveLength(8);
@@ -386,7 +386,7 @@ describe('App Kicker — Aprender y Desafíos', () => {
     // «Siguiente lección» vuelve a entrar al capítulo 2 en la 2.1.
     await user.click(screen.getByRole('button', { name: /Siguiente lección/ }));
     await waitFor(() => {
-      expect(screen.getByTestId(TESTID.introReadCount).textContent).toContain('0 de 5 leídas');
+      expect(screen.getByTestId(TESTID.introReadCount).textContent).toContain('0 de 6 leídas');
     });
     expect(screen.getByTestId(TESTID.introCourseScreen).textContent).toContain(
       'El asiento que manda: el botón',

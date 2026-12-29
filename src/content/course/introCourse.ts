@@ -1278,7 +1278,88 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
         num: 6,
         title: 'Por qué importa la posición',
         minutes: 13,
-        written: false,
+        written: true,
+        idea: 'Actuar último es una ventaja: ves qué hicieron los demás antes de decidir, y por eso cada asiento pide una mano más exigente cuanto antes habla.',
+        sections: [
+          {
+            heading: 'La ventaja de decidir mirando',
+            body: [
+              'Dos jugadores pueden recibir la misma mano y aun así no estar en igualdad: quien decide después, mira primero. En la mesa de seis, Diego en el primer asiento y Ana en el botón reciben las mismas dos cartas.',
+              'En la primera ronda Diego habla antes que nadie: no sabe si los demás van a pasar, apostar o igualar, así que elige con lo que tiene en la mano y nada más. Ana habla al final de la fila: ya vio qué hizo cada uno antes de tocar fichas.',
+              'Las cartas son idénticas en los dos asientos; lo que cambia es lo que sabés cuando las usás. El que llega tarde a la decisión entra con datos y elige con menos dudas; el que llega temprano se juega la decisión a ciegas.',
+            ],
+          },
+          {
+            heading: 'Cuánto más exigente es cada asiento',
+            body: [
+              'De ahí sale la regla de exigencia: cuanto antes hablás, más fuerte debe ser tu mano; cuanto después, podés entrar con menos. No está escrita en las cartas: es una consecuencia de cuánta información llega a tus manos.',
+              'Esa lista ya la viste en la lección «Manos y posición»: desde ciertos asientos solo se entra con las manos más fuertes y desde otros el abanico se abre. Acá está el porqué: no se trata de premiar un asiento, se trata de decidir con o sin datos.',
+              'Ejemplo: la misma mano que justifica apostar desde el botón —Ana ya vio las decisiones de los demás— puede ser demasiado arriesgada desde el primer asiento, donde Diego no sabe todavía qué va a pasar detrás de él.',
+            ],
+          },
+          {
+            heading: 'Fuera de posición',
+            body: [
+              'Hay una zona incómoda en la mesa: la de quien decide antes de ver a los demás. Se dice que está fuera de posición, y incomoda porque obliga a adivinar: no sabés si detrás de vos alguien apuesta, iguala o se retira.',
+              'Ejemplo: Diego, en el primer asiento, apuesta sin saber que Ana, en el botón, tiene intención de subir. Si pudiera esperar —que es justo lo que su asiento no le da—, vería la subida antes de poner sus fichas.',
+              'Estar fuera de posición no prohíbe jugar: obliga a decidir con menos datos. Por eso, cuanto más temprano es tu asiento, más prudente tiene que ser la mano con la que entrás.',
+            ],
+          },
+          {
+            heading: 'Un nombre para todo: posición relativa',
+            body: [
+              'Las piezas del capítulo dicen lo mismo desde lugares distintos: el botón marca quién cierra, el orden de apuestas dice quién habla antes o después, y los asientos —primer asiento, medio, corte, ciegos— miden a cuántos pasos estás de ese cierre.',
+              'Ese concepto tiene nombre: posición relativa. No es dónde está tu silla, es cuántos rivales hablan antes que vos y cuánta decisión viste antes de actuar. Con esa idea leés la mesa entera, no solo tu asiento.',
+              'Ejemplo: con Ana en el botón, Federico en el corte tiene mejor posición que Diego en el primer asiento: a Federico le faltan menos decisiones por mirar antes de hablar.',
+            ],
+          },
+        ],
+        mistake:
+          'Creer que la posición es solo la ubicación de la silla y que con una mano fuerte da igual desde dónde entrás. La posición mide cuánta información tenés antes de decidir: desde el botón la misma mano se juega con ventaja; desde el primer asiento, obliga a adivinar.',
+        exercises: [
+          {
+            q: 'Diego recibe en el primer asiento la misma mano que Ana en el botón. Los dos quieren entrar a la mano. ¿Desde cuál conviene hacerlo y por qué?',
+            a: [
+              'Diego habla primero en la fila: no sabe si los demás van a pasar, apostar o igualar, así que decide solo con sus cartas.',
+              'Ana habla al final: ya miró las decisiones de todos y recién entonces toca fichas.',
+              'Respuesta: conviene desde el botón, porque Ana entra con las decisiones de los demás ya sobre la mesa.',
+            ],
+          },
+          {
+            q: 'Mano narrada: en la primera ronda todos pasaron hasta el corte, que apostó. ¿Desde qué asiento conviene entrar a esta mano y cuál es tu ventaja si estás en el botón?',
+            a: [
+              'Entrar antes de esa apuesta habría significado decidir a ciegas: nadie sabía que el corte iba a apostar.',
+              'Desde el botón ya viste las pasadas anteriores y la apuesta del corte: entrás con el dato completo.',
+              'Respuesta: conviene desde el botón, donde se entra mirando las decisiones en lugar de adivinarlas.',
+            ],
+          },
+          {
+            q: 'Explicá con tus palabras por qué el botón es el asiento que manda.',
+            a: [
+              'En cada ronda con cartas en el medio es el último en hablar: mira todas las decisiones antes de elegir.',
+              'En la primera ronda solo le hablan después las ciegos; a todos los demás les va antes que a él.',
+              'Respuesta: el botón manda porque decide con más información: casi toda la ronda habló antes que él.',
+            ],
+          },
+          {
+            q: 'Diego, en el primer asiento, apuesta sin saber que Ana, en el botón, va a subir. ¿Cómo se llama esa zona de la mesa y qué la hace incómoda?',
+            a: [
+              'Quien decide antes de ver a los demás está en la zona incómoda de la mesa: la de fuera de posición.',
+              'La incomodidad es que obliga a adivinar: si Ana sube después, la apuesta de Diego queda expuesta.',
+              'Respuesta: es estar fuera de posición, y es incómoda porque obliga a decidir sin haber visto a los demás.',
+            ],
+          },
+          {
+            q: 'El botón, el orden de apuestas y los asientos con sus nombres: ¿qué idea única une las tres piezas del capítulo?',
+            a: [
+              'Las tres describen cuántos rivales hablan antes que vos y cuánta decisión llega a ver antes de actuar.',
+              'No es la silla donde estás sentado: es la distancia a ese cierre de la ronda.',
+              'Respuesta: la posición relativa, cuánta información tenés antes de decidir.',
+            ],
+          },
+        ],
+        bridge:
+          'Para seguir: en la lección «Apertura por posición» vas a usar esta ventaja para decidir con qué manos entrás desde cada asiento.',
       },
       {
         id: 'c02l07',
