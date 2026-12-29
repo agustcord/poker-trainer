@@ -4,9 +4,9 @@
 // Las lecciones planificadas pero todavía sin escribir aparecen deshabilitadas como
 // «Próximamente». Cada lección escrita se puede marcar como leída a mano: el estado
 // queda en `lesson_progress` (flag `read`), se muestra en la pestaña y en el contador
-// «N de M leídas», y al reabrir sin selección se retoma en la primera no leída.
-// Reutiliza la grilla y el lector papel de las lecciones para que se sienta la misma
-// pantalla, igual que el curso de matemáticas.
+// del capítulo «N de M leídas», y al reabrir sin selección se retoma en la primera no
+// leída del curso entero. Reutiliza la grilla y el lector papel de las lecciones para
+// que se sienta la misma pantalla, igual que el curso de matemáticas.
 
 import { useState } from 'react';
 import {
@@ -36,7 +36,6 @@ export function IntroCourseView({
   onToggleRead,
 }: IntroCourseViewProps) {
   const written = INTRO_LESSONS.filter((l) => l.written);
-  const readCount = written.filter((l) => progressMap[l.id]?.read).length;
   // Retomada: sin selección se abre la primera lección escrita que todavía no se
   // marcó como leída; si ya están todas, la primera del curso. Se resuelve una sola
   // vez al montar: marcar la lección activa como leída no debe saltar sola a la
@@ -50,6 +49,11 @@ export function IntroCourseView({
     resume;
   const isRead = Boolean(progressMap[lesson.id]?.read);
   const chapter = INTRO_CHAPTERS.find((c) => c.num === lesson.chapter) ?? INTRO_CHAPTERS[0];
+  // El contador describe la lista que tiene arriba (las lecciones del capítulo que se
+  // muestra), no el curso entero: así no cambia de denominador a medida que se escriben
+  // capítulos nuevos.
+  const chapterWritten = chapter.lessons.filter((l) => l.written);
+  const chapterRead = chapterWritten.filter((l) => progressMap[l.id]?.read).length;
   const idx = chapter.lessons.findIndex((l) => l.id === lesson.id);
   const prev = idx > 0 && chapter.lessons[idx - 1].written ? chapter.lessons[idx - 1] : undefined;
   const next =
@@ -62,7 +66,7 @@ export function IntroCourseView({
       <div className="lesson-list-wrap">
         <div className="intro-progress" data-testid={TESTID.introReadCount}>
           <span className="pill pill-good">
-            {readCount} de {written.length} leídas
+            {chapterRead} de {chapterWritten.length} leídas
           </span>
         </div>
         <div className="lesson-list" role="group" aria-label="Lista de lecciones del curso inicial">
