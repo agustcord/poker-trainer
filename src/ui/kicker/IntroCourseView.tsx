@@ -2,26 +2,53 @@
 // disponible con sus lecciones —cada una de 10 a 15 min—, idea clave, desarrollo por
 // secciones, error típico y ejercicios plegables cuyo desarrollo se revela al tocar.
 // Las lecciones planificadas pero todavía sin escribir aparecen deshabilitadas como
-// «Próximamente». Reutiliza la grilla y el lector papel de las lecciones para que se
-// sienta la misma pantalla, igual que el curso de matemáticas.
+// «Próximamente». Cada lección escrita se puede marcar como leída a mano: el estado
+// queda en `lesson_progress` (flag `read`), se muestra en la pestaña y en el contador
+// «N de M leídas», y al reabrir sin selección se retoma en la primera no leída.
+// Reutiliza la grilla y el lector papel de las lecciones para que se sienta la misma
+// pantalla, igual que el curso de matemáticas.
 
+import { useState } from 'react';
 import {
   INTRO_CHAPTERS,
   INTRO_LESSONS,
   firstWrittenIntroLesson,
+  getIntroLesson,
 } from '../../content/course/introCourse';
+import type { LessonProgressRecord } from '../../storage/types';
 import { TESTID } from '../dataTestIds';
 import { Icon } from './Icon';
 
 export interface IntroCourseViewProps {
-  /** Id de la lección activa; vacío o no escrito = primera lección escrita. */
+  /** Id de la lección activa; vacío o no escrito = primera lección escrita sin leer. */
   activeId: string;
   onSelectLesson: (lessonId: string) => void;
+  /** Progreso por lección; el flag `read` marca la lección como leída. */
+  progressMap: Readonly<Record<string, LessonProgressRecord>>;
+  /** Alterna el marcado manual leída / no leída de la lección activa. */
+  onToggleRead: (lessonId: string) => void;
 }
 
-export function IntroCourseView({ activeId, onSelectLesson }: IntroCourseViewProps) {
+export function IntroCourseView({
+  activeId,
+  onSelectLesson,
+  progressMap,
+  onToggleRead,
+}: IntroCourseViewProps) {
+  const written = INTRO_LESSONS.filter((l) => l.written);
+  const readCount = written.filter((l) => progressMap[l.id]?.read).length;
+  // Retomada: sin selección se abre la primera lección escrita que todavía no se
+  // marcó como leída; si ya están todas, la primera del curso. Se resuelve una sola
+  // vez al montar: marcar la lección activa como leída no debe saltar sola a la
+  // siguiente (para avanzar está «Siguiente lección»). El contenido entra recién
+  // después del arranque, así que el progreso ya está cargado en este punto.
+  const resume = written.find((l) => !progressMap[l.id]?.read) ?? firstWrittenIntroLesson();
+  const [resumeId] = useState(() => resume.id);
   const lesson =
-    INTRO_LESSONS.find((l) => l.id === activeId && l.written) ?? firstWrittenIntroLesson();
+    INTRO_LESSONS.find((l) => l.id === activeId && l.written) ??
+    getIntroLesson(resumeId) ??
+    resume;
+  const isRead = Boolean(progressMap[lesson.id]?.read);
   const chapter = INTRO_CHAPTERS.find((c) => c.num === lesson.chapter) ?? INTRO_CHAPTERS[0];
   const idx = chapter.lessons.findIndex((l) => l.id === lesson.id);
   const prev = idx > 0 && chapter.lessons[idx - 1].written ? chapter.lessons[idx - 1] : undefined;
@@ -33,22 +60,28 @@ export function IntroCourseView({ activeId, onSelectLesson }: IntroCourseViewPro
   return (
     <div className="learn-grid course-grid" data-testid={TESTID.introCourseScreen}>
       <div className="lesson-list-wrap">
+        <div className="intro-progress" data-testid={TESTID.introReadCount}>
+          <span className="pill pill-good">
+            {readCount} de {written.length} leídas
+          </span>
+        </div>
         <div className="lesson-list" role="group" aria-label="Lista de lecciones del curso inicial">
           {chapter.lessons.map((l) => {
             const active = l.id === lesson.id;
+            const lRead = Boolean(progressMap[l.id]?.read);
             return (
               <button
                 key={l.id}
                 type="button"
                 data-testid={TESTID.introLesson}
                 data-lesson-id={l.id}
-                className={`lesson-tab ${active ? 'is-active' : ''}`}
+                className={`lesson-tab ${active ? 'is-active' : ''} ${lRead ? 'is-done' : ''}`}
                 aria-pressed={active}
                 disabled={!l.written}
                 onClick={() => l.written && onSelectLesson(l.id)}
               >
                 <span className="lesson-num" aria-hidden="true">
-                  {l.num}
+                  {lRead ? <Icon name="check" size={15} /> : l.num}
                 </span>
                 <span>
                   <span className="lesson-tab__title">{l.title}</span>
@@ -56,6 +89,14 @@ export function IntroCourseView({ activeId, onSelectLesson }: IntroCourseViewPro
                     <span>Capítulo {l.chapter}</span>
                     <span className="dot" aria-hidden="true" />
                     <span>{l.written ? `${l.minutes} min` : 'Próximamente'}</span>
+                    {l.written && (
+                      <>
+                        <span className="dot" aria-hidden="true" />
+                        <span className={`lesson-tab__status ${lRead ? 'is-done' : 'is-todo'}`}>
+                          {lRead ? 'Leída' : 'Pendiente'}
+                        </span>
+                      </>
+                    )}
                   </span>
                 </span>
               </button>
@@ -141,6 +182,16 @@ export function IntroCourseView({ activeId, onSelectLesson }: IntroCourseViewPro
         )}
 
         <div className="reader-actions">
+          <button
+            type="button"
+            data-testid={TESTID.introToggleRead}
+            className={`btn ${isRead ? 'btn-ghost' : 'btn-paper'}`}
+            aria-pressed={isRead}
+            onClick={() => onToggleRead(lesson.id)}
+          >
+            <Icon name="check" size={15} />
+            {isRead ? 'Marcar como no leída' : 'Marcar como leída'}
+          </button>
           <button
             type="button"
             className="btn btn-ghost"

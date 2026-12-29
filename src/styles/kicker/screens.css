@@ -603,6 +603,14 @@
   flex-direction: column;
   min-width: 0;
 }
+/* Contador de seguimiento del curso inicial: «N de M leídas» sobre la lista. */
+.kicker-surface .intro-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
 .kicker-surface .lesson-list {
   display: flex;
   flex-direction: column;

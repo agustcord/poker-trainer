@@ -1,0 +1,74 @@
+// Curso inicial — seguimiento de lectura del capítulo escrito: el contador «N de M leídas»
+// y el estado por pestaña (check + «Leída»), el marcado manual con «Marcar como leída»,
+// su persistencia en `lesson_progress` tras recargar y la retomada en la primera lección
+// escrita no leída. Vive en un archivo propio porque R8-C14 congela
+// `e2e/kicker-experience.spec.ts` como WIP ajeno (ver kicker-table-visual-r8.spec.ts).
+
+import { expect, test, type Page } from '@playwright/test';
+
+// Copia del barrido de jerga de `kicker-experience.spec.ts` (mismo patrón, congelado allá).
+const PLAIN_MODE_JARGON =
+  /\b(SPR|3-bet|pot odds|outs|equity|c-bet|postflop|calling station|nit|flop|turn|river|board|showdown|stack|all-in|pre-flop)\b/i;
+
+async function visibleJargonHits(page: Page): Promise<string[]> {
+  return page.evaluate((pattern) => {
+    const re = new RegExp(pattern, 'i');
+    const hits: string[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      const el = node.parentElement;
+      if (!el) continue;
+      // Descargos plegados y lectores de pantalla no son texto visible.
+      if (el.closest('details:not([open]), .sr-only, script, style')) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+      const text = (node.textContent ?? '').trim();
+      if (text && re.test(text)) hits.push(text);
+    }
+    return hits;
+  }, PLAIN_MODE_JARGON.source);
+}
+
+test('marcar leídas en el curso inicial persiste y retoma donde quedaste', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('tab-aprender').click();
+  await page.getByTestId('modo-curso-inicial').click();
+  await expect(page.getByTestId('curso-inicial')).toBeVisible();
+
+  // Estado inicial: nada leído, la 1.1 abierta y el botón sin pulsar.
+  await expect(page.getByTestId('intro-read-count')).toHaveText('0 de 8 leídas');
+  await expect(page.getByTestId('intro-lesson').first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('intro-toggle-read')).toHaveAttribute('aria-pressed', 'false');
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // Marcar como leída: cambia el contador, la pestaña y el botón.
+  await page.getByTestId('intro-toggle-read').click();
+  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 8 leídas');
+  await expect(page.getByTestId('intro-lesson').first()).toHaveClass(/is-done/);
+  await expect(page.getByTestId('intro-toggle-read')).toHaveAttribute('aria-pressed', 'true');
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // Persiste al recargar y se retoma en la primera no leída (la 1.2): el lector no
+  // se queda ni salta solo.
+  await page.reload();
+  await page.getByTestId('tab-aprender').click();
+  await page.getByTestId('modo-curso-inicial').click();
+  await expect(page.getByTestId('curso-inicial')).toBeVisible();
+  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 8 leídas');
+  await expect(page.getByTestId('intro-lesson').first()).toHaveClass(/is-done/);
+  await expect(page.getByTestId('intro-lesson').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('curso-inicial').locator('.reader-title')).toHaveText(
+    'Las diez manos: el orden de quién gana',
+  );
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // El toggle deshace: marcar y deshacer la 1.2 deja el contador como al recargar.
+  await page.getByTestId('intro-toggle-read').click();
+  await expect(page.getByTestId('intro-read-count')).toHaveText('2 de 8 leídas');
+  await expect(page.getByTestId('intro-lesson').nth(1)).toHaveClass(/is-done/);
+  await page.getByTestId('intro-toggle-read').click();
+  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 8 leídas');
+  await expect(page.getByTestId('intro-lesson').nth(1)).not.toHaveClass(/is-done/);
+  expect(await visibleJargonHits(page)).toEqual([]);
+});

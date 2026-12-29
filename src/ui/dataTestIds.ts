@@ -86,6 +86,8 @@ export const TESTID = {
   modoCurso: 'modo-curso',
   introCourseScreen: 'curso-inicial',
   introLesson: 'intro-lesson',
+  introToggleRead: 'intro-toggle-read',
+  introReadCount: 'intro-read-count',
   cursoScreen: 'curso-matematicas',
   courseModule: 'course-module',
   desafiosScreen: 'desafios-screen',
