@@ -1121,7 +1121,79 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
         num: 4,
         title: 'Ciegas que rotan y sus opciones',
         minutes: 11,
-        written: false,
+        written: true,
+        idea: 'Las ciegos no siempre las ponen los mismos: rotan con el botón, la chica completa lo que falta y la grande puede actuar cuando nadie subió.',
+        sections: [
+          {
+            heading: 'Las ciegos rota con el botón',
+            body: [
+              'En la lección «Fichas, ciegas, apuestas y el bote» viste que la ciega chica pone una cantidad y la grande el doble, antes del reparto. Quién las pone no es siempre el mismo: las pone los dos asientos que siguen al botón.',
+              'Primero está la ciega chica —el asiento inmediatamente después del botón, en sentido de aguja del reloj— y después la ciega grande. Como el botón pasa de asiento en cada mano, las ciegos también cambian cada mano: lo que hoy te toca a vos, mañana le toca al de al lado.',
+              'Por eso nadie paga la ciega para siempre. Ejemplo con la mesa de siempre: con el botón en Ana, Bruno es ciega chica y Carla ciega grande; en la mano siguiente la ficha pasa a Bruno, así que Carla es la chica y Diego la grande.',
+            ],
+          },
+          {
+            heading: 'Cuánto pone cada una',
+            body: [
+              'La ciega chica pone la mitad de la grande. Con ciegos de 100 y 200, la chica aporta 100 y la grande 200: son las dos cantidades con las que arranca el bote de cada mano.',
+              'La chica arranca corta. Cuando le toca decidir en la primera ronda puede completar la diferencia —poner otros 100 para igualar las 200 de la grande—, subir o retirarse. Completar es igualar desde una apuesta inicial más chica.',
+              'Si el jugador de la chica se sienta recién en la mesa y la ciega le toca en una mano que ya arrancó —llega después—, la pone completa: los 200 enteros, no la mitad.',
+            ],
+          },
+          {
+            heading: 'La opción de la grande',
+            body: [
+              'La ciega grande ya puso sus 200 antes del reparto, y esa puesta no es una apuesta de la ronda: es su contribución inicial. Por eso, cuando todos igualan o pasan sin subir, ella sigue pudiendo pasar, porque no hay ninguna apuesta que responder.',
+              'En esa situación solo tiene dos caminos: pasar —no agrega nada y mira las tres cartas comunes gratis— o subir, obligando a los demás a pagar más. Es el único caso en el que hay igualaciones en la mesa y aun así se puede pasar: las igualaciones fueron contra su ciega, no contra una apuesta.',
+              'Ejemplo: todos igualaron los 200 de Carla, la grande. A Bruno le toca: Carla puede pasar o subir; si sube, vuelven a decidir todos los que estaban en la mano.',
+            ],
+          },
+          {
+            heading: 'El bote arranca con estas piezas',
+            body: [
+              'Con estas piezas ya está completo el arranque de cada mano: el botón marca el punto cero, la chica pone la mitad justo después de él, la grande el doble después de la chica, y con esas dos puestas el bote nace, como viste en la lección de fichas y bote.',
+              'Ejemplo de arranque: botón en Ana y ciegos de 100 y 200. El bote tiene 300 fichas antes de repartir una carta, y la primera ronda empieza hablando el primer asiento, tal como muestra el orden de apuestas.',
+            ],
+          },
+        ],
+        mistake:
+          'Creer que la ciega grande apuesta en la ronda o que la chica pone lo mismo que la grande. La puesta de la grande es anterior al reparto, por eso puede pasar cuando todos igualan sin subir; y la chica pone la mitad y completa la diferencia cuando le toca decidir.',
+        exercises: [
+          {
+            q: 'La ficha del botón está en Ana. En la mano siguiente, ¿quién es ciega chica y quién ciega grande en la mesa de seis?',
+            a: [
+              'El botón pasa al siguiente asiento en sentido de aguja del reloj: en la mano siguiente está en Bruno.',
+              'Las ciegos son los dos asientos que siguen al botón: Carla primero y Diego después.',
+              'Respuesta: ciega chica Carla y ciega grande Diego.',
+            ],
+          },
+          {
+            q: 'Las ciegos son 100 y 200. ¿Cuánto pone la ciega chica en el reparto y cuánto agrega cuando le toca decidir para igualar a la grande?',
+            a: [
+              'La chica pone la mitad de la grande: en el reparto, 100.',
+              'Para igualar las 200 de la grande le faltan 100: completa la diferencia y queda con 200 en juego.',
+              'Respuesta: pone 100 en el reparto y agrega 100 más cuando le toca, completando hasta 200.',
+            ],
+          },
+          {
+            q: 'Todos igualaron sin subir hasta llegar a la ciega grande. ¿Qué puede hacer la grande y por qué pasar sigue disponible para ella?',
+            a: [
+              'Las igualaciones de los demás fueron contra su ciega: nadie hizo una apuesta en la ronda, así que no hay nada que responder.',
+              'La grande ya puso sus 200 antes del reparto y su puesta no la obliga a agregar más.',
+              'Respuesta: puede pasar o subir; pasar está disponible porque en la ronda no hubo apuestas, solo la ciega.',
+            ],
+          },
+          {
+            q: 'En la mano siguiente la ficha del botón pasó a Bruno. ¿Cuánto hay en el bote antes de repartir las cartas y quiénes lo pusieron?',
+            a: [
+              'El bote nace con las ciegos, como viste en la lección de fichas y bote.',
+              'Con el botón en Bruno, la chica es Carla con 100 y la grande es Diego con 200.',
+              'Respuesta: 300 fichas, que pusieron Carla con 100 y Diego con 200.',
+            ],
+          },
+        ],
+        bridge:
+          'Para seguir: en la lección «Precio del bote» del capítulo 4 vas a usar estas cantidades para decidir cuánto pagar cuando alguien apuesta.',
       },
       {
         id: 'c02l05',
