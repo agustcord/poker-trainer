@@ -860,6 +860,151 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
       },
     ],
   },
+  {
+    id: 'c02',
+    num: 2,
+    title: 'Mesa, ciegas, botón y acciones',
+    summary: 'En qué asiento estás, en qué orden se habla en cada ronda y qué decisiones existen.',
+    lessons: [
+      {
+        id: 'c02l01',
+        chapter: 2,
+        num: 1,
+        title: 'El asiento que manda: el botón',
+        minutes: 10,
+        written: true,
+        idea: 'Una ficha marca el botón: rota cada mano y quien la tiene actúa último tras las tres cartas comunes — ver antes de decidir es la ventaja.',
+        sections: [
+          {
+            heading: 'Qué es el botón',
+            body: [
+              'En la mesa hay una ficha redonda con la letra D que descansa frente a un asiento. Ese disco es el botón: no es un premio ni un título, es una marca que dice en qué asiento estás jugando esa mano.',
+              'La ficha identifica a un jugador durante toda la mano: quien la tiene enfrente es «el del botón». De ese asiento se calcula todo lo demás de la mesa, desde dónde van las ciegos hasta quién cierra cada ronda.',
+              'Nadie es dueño del botón. En cada mano nueva la ficha pasa al asiento siguiente, así que cada uno ocupa ese lugar solo unas manos por noche. Por eso el botón se llama el asiento que manda: manda distinto en cada mano.',
+            ],
+          },
+          {
+            heading: 'La ficha rota en cada mano',
+            body: [
+              'La rotación sigue siempre el mismo sentido: el de las agujas del reloj. En una mesa de seis asientos, si en la mano 1 la ficha está frente a Ana, en la mano 2 estará frente a Bruno —el siguiente en ese sentido— y en la mano 3 frente a Carla.',
+              'Los jugadores no se mueven de silla: el que viaja es la ficha. Por eso, a lo largo de una noche, cada uno termina sentado en el botón más o menos la misma cantidad de veces. Nadie se queda con la ventaja para siempre.',
+              'Fijarse dónde está la ficha es lo primero que conviene hacer al sentarse a una mesa nueva. Con esa sola mirada ya sabés quién manda en la mano que está por repartirse.',
+            ],
+          },
+          {
+            heading: 'Las ciegos arrancan desde el botón',
+            body: [
+              'Ya sabés de la lección «Fichas, ciegas, apuestas y el bote» qué son las ciegos: las dos fichas que ponen dos jugadores antes del reparto para que siempre haya algo que ganar. Acá las ubicás en el mapa: son los dos asientos que siguen al botón en sentido de aguja del reloj.',
+              'Ejemplo con la misma mesa: la ficha está frente a Ana. Entonces Bruno pone la ciega chica y Carla la ciega grande. Si la ficha rota, las ciegos rotan con ella: nunca son siempre las mismas dos personas.',
+              'Ese es otro motivo por el que el botón manda: las ciegos se calculan desde su asiento. Cuando la ficha se mueve, se mueve también quién paga cada mano.',
+            ],
+          },
+          {
+            heading: 'Actuar último: la ventaja del botón',
+            body: [
+              'En cada ronda que se juega con cartas comunes en la mesa —las tres de una vez, después la cuarta y al final la quinta—, el botón es el último en hablar. Es la única posición desde la que decidís viendo antes qué hicieron todos los demás: mirás y recién entonces elegís.',
+              'Ejemplo: con tres cartas comunes en la mesa, Bruno decide sin saber qué harán Carla ni Ana; Carla decide viendo a Bruno; Ana, que está en el botón, ve a los dos y recién ahí elige. Quien cierra la ronda tiene la última palabra y la información más completa.',
+              'La ventaja no son las cartas: es llegar al momento de decidir con más datos que los demás. Una mano común bien usada desde el botón rinde más que la misma mano jugada en un asiento donde tenés que elegir antes de ver qué hacen los otros.',
+            ],
+          },
+        ],
+        mistake:
+          'Confundir el botón con el jugador que reparte las cartas, o con el más experimentado de la mesa, y quedarse mirando a la persona en vez de la ficha. El botón es una marca que rota cada mano: lo que importa es el asiento que ocupa en esta mano, no quién lo tiene.',
+        exercises: [
+          {
+            q: 'Mesa de seis asientos. En sentido de aguja del reloj el orden es Ana → Bruno → Carla → Diego → Elena → Federico, y la ficha D está frente a Carla. ¿Quién tiene el botón y quiénes ponen las ciegos?',
+            a: [
+              'El botón es el asiento frente al que descansa la ficha: con la D enfrente, el botón es Carla.',
+              'Las ciegos son los dos asientos que siguen a la ficha en el mismo sentido: Diego pone la ciega chica y Elena la ciega grande.',
+              'Respuesta: el botón es Carla; ciega chica Diego y ciega grande Elena.',
+            ],
+          },
+          {
+            q: 'En la mano 1 la ficha está frente a Ana (orden en sentido de aguja del reloj: Ana → Bruno → Carla → Diego → Elena → Federico). ¿Dónde estará el botón en la mano 2 y en la mano 3?',
+            a: [
+              'Cada mano nueva mueve la ficha un asiento, siempre en el mismo sentido de las agujas del reloj.',
+              'Mano 2: la ficha pasa de Ana a Bruno. Mano 3: de Bruno a Carla.',
+              'Respuesta: en la mano 2 el botón es Bruno y en la mano 3 es Carla.',
+            ],
+          },
+          {
+            q: 'Mano 1: la ficha está frente a Diego, que es el último en hablar en cada ronda con cartas comunes. En la mano 2, ¿quién gana esa ventaja de cerrar las rondas y quién la pierde?',
+            a: [
+              'La ventaja de actuar último la tiene el asiento de la ficha, y la ficha avanza un asiento en sentido de aguja del reloj.',
+              'En la mano 2 la ficha está frente a Elena: ella pasa a ser la última en hablar y Diego deja de serlo.',
+              'Respuesta: gana la ventaja Elena y la pierde Diego.',
+            ],
+          },
+          {
+            q: 'Con tres cartas comunes en la mesa, todos los demás deciden antes que Ana, que está en el botón. ¿Qué gana Ana con eso y qué le habría pasado en cualquier otro asiento?',
+            a: [
+              'Ana decide mirando lo que ya hicieron los demás: entra a la ronda con toda la información y cierra ella.',
+              'En cualquier otro asiento habría tenido que elegir antes de ver alguna de esas decisiones, adivinando.',
+              'Respuesta: gana decidir con información completa; en otro asiento habría decidido sin ver a los demás.',
+            ],
+          },
+        ],
+        bridge:
+          'Para seguir: en la lección «El botón manda» vas a aplicar esta idea en la mesa, decidiendo desde el botón con las tres cartas comunes ya repartidas.',
+      },
+      {
+        id: 'c02l02',
+        chapter: 2,
+        num: 2,
+        title: 'Quién habla primero: el orden de apuestas',
+        minutes: 12,
+        written: false,
+      },
+      {
+        id: 'c02l03',
+        chapter: 2,
+        num: 3,
+        title: 'Las cinco decisiones de una ronda',
+        minutes: 12,
+        written: false,
+      },
+      {
+        id: 'c02l04',
+        chapter: 2,
+        num: 4,
+        title: 'Ciegas que rotan y sus opciones',
+        minutes: 11,
+        written: false,
+      },
+      {
+        id: 'c02l05',
+        chapter: 2,
+        num: 5,
+        title: 'Seis o nueve asientos: las posiciones',
+        minutes: 12,
+        written: false,
+      },
+      {
+        id: 'c02l06',
+        chapter: 2,
+        num: 6,
+        title: 'Por qué importa la posición',
+        minutes: 13,
+        written: false,
+      },
+      {
+        id: 'c02l07',
+        chapter: 2,
+        num: 7,
+        title: 'Una mano completa desde el botón',
+        minutes: 13,
+        written: false,
+      },
+      {
+        id: 'c02l08',
+        chapter: 2,
+        num: 8,
+        title: 'Repaso y examen del capítulo',
+        minutes: 6,
+        written: false,
+      },
+    ],
+  },
 ];
 
 /** Lecciones del curso en orden de lectura, aplanadas. */

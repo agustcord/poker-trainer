@@ -1,10 +1,11 @@
-// Curso inicial dentro de la pantalla Aprender (modo «Curso inicial»): el capítulo
-// disponible con sus lecciones —cada una de 10 a 15 min—, idea clave, desarrollo por
-// secciones, error típico y ejercicios plegables cuyo desarrollo se revela al tocar.
-// Las lecciones planificadas pero todavía sin escribir aparecen deshabilitadas como
-// «Próximamente». Cada lección escrita se puede marcar como leída a mano: el estado
-// queda en `lesson_progress` (flag `read`), se muestra en la pestaña y en el contador
-// del capítulo «N de M leídas», y al reabrir sin selección se retoma en la primera no
+// Curso inicial dentro de la pantalla Aprender (modo «Curso inicial»): los capítulos
+// del curso —se eligen con chips sobre la lista— y, para el capítulo activo, sus
+// lecciones —cada una de 10 a 15 min—, idea clave, desarrollo por secciones, error
+// típico y ejercicios plegables cuyo desarrollo se revela al tocar. Las lecciones
+// planificadas pero todavía sin escribir aparecen deshabilitadas como «Próximamente».
+// Cada lección escrita se puede marcar como leída a mano: el estado queda en
+// `lesson_progress` (flag `read`), se muestra en la pestaña y en el contador del
+// capítulo «N de M leídas», y al reabrir sin selección se retoma en la primera no
 // leída del curso entero. Reutiliza la grilla y el lector papel de las lecciones para
 // que se sienta la misma pantalla, igual que el curso de matemáticas.
 
@@ -54,16 +55,45 @@ export function IntroCourseView({
   // capítulos nuevos.
   const chapterWritten = chapter.lessons.filter((l) => l.written);
   const chapterRead = chapterWritten.filter((l) => progressMap[l.id]?.read).length;
-  const idx = chapter.lessons.findIndex((l) => l.id === lesson.id);
-  const prev = idx > 0 && chapter.lessons[idx - 1].written ? chapter.lessons[idx - 1] : undefined;
-  const next =
-    idx < chapter.lessons.length - 1 && chapter.lessons[idx + 1].written
-      ? chapter.lessons[idx + 1]
-      : undefined;
+  // La navegación es lineal por el curso entero, cruzando capítulos: desde la última
+  // lección escrita de un capítulo, «Siguiente lección» entra al primer escrito del
+  // que sigue (y «Lección anterior» sale del revés), para que el lector no se quede
+  // sin salida al cerrar un capítulo.
+  const idx = written.findIndex((l) => l.id === lesson.id);
+  const prev = idx > 0 ? written[idx - 1] : undefined;
+  const next = idx >= 0 && idx < written.length - 1 ? written[idx + 1] : undefined;
 
   return (
     <div className="learn-grid course-grid" data-testid={TESTID.introCourseScreen}>
       <div className="lesson-list-wrap">
+        {/* Selector de capítulo: cada chip abre la primera lección escrita sin leer
+            de ese capítulo (o la primera, si ya están todas leídas). */}
+        <div className="intro-chapters" role="group" aria-label="Capítulos del curso inicial">
+          {INTRO_CHAPTERS.map((c) => {
+            const available = c.lessons.filter((l) => l.written);
+            const target = available.find((l) => !progressMap[l.id]?.read) ?? available[0];
+            const active = c.num === chapter.num;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                data-testid={TESTID.introChapter}
+                data-chapter-id={c.id}
+                className={`intro-chapter ${active ? 'is-active' : ''}`}
+                aria-pressed={active}
+                disabled={!target}
+                onClick={() => {
+                  if (!active && target) onSelectLesson(target.id);
+                }}
+              >
+                <span className="intro-chapter__num" aria-hidden="true">
+                  {c.num}
+                </span>
+                {c.title}
+              </button>
+            );
+          })}
+        </div>
         <div className="intro-progress" data-testid={TESTID.introReadCount}>
           <span className="pill pill-good">
             {chapterRead} de {chapterWritten.length} leídas

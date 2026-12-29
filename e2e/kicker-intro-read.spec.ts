@@ -1,7 +1,8 @@
 // Curso inicial — seguimiento de lectura del capítulo escrito: el contador «N de M leídas»
 // y el estado por pestaña (check + «Leída»), el marcado manual con «Marcar como leída»,
-// su persistencia en `lesson_progress` tras recargar y la retomada en la primera lección
-// escrita no leída. Vive en un archivo propio porque R8-C14 congela
+// su persistencia en `lesson_progress` tras recargar, la retomada en la primera lección
+// escrita no leída y el selector de capítulos (llegada a la 2.1 y navegación que cruza
+// capítulos). Vive en un archivo propio porque R8-C14 congela
 // `e2e/kicker-experience.spec.ts` como WIP ajeno (ver kicker-table-visual-r8.spec.ts).
 
 import { expect, test, type Page } from '@playwright/test';
@@ -70,5 +71,63 @@ test('marcar leídas en el curso inicial persiste y retoma donde quedaste', asyn
   await page.getByTestId('intro-toggle-read').click();
   await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 8 leídas');
   await expect(page.getByTestId('intro-lesson').nth(1)).not.toHaveClass(/is-done/);
+  expect(await visibleJargonHits(page)).toEqual([]);
+});
+
+test('el selector de capítulos llega a la 2.1 y el marcado del capítulo 2 persiste', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByTestId('tab-aprender').click();
+  await page.getByTestId('modo-curso-inicial').click();
+  await expect(page.getByTestId('curso-inicial')).toBeVisible();
+
+  // Dos chips, capítulo 1 activo por defecto y contador del capítulo 1.
+  await expect(page.getByTestId('intro-chapter')).toHaveCount(2);
+  await expect(page.getByTestId('intro-chapter').first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('intro-read-count')).toHaveText('0 de 8 leídas');
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // El chip del capítulo 2 abre la 2.1: ocho pestañas (siete «Próximamente») y el
+  // contador del capítulo, que hoy solo cuenta la 2.1.
+  await page.getByTestId('intro-chapter').nth(1).click();
+  await expect(page.getByTestId('curso-inicial').locator('.reader-title')).toHaveText(
+    'El asiento que manda: el botón',
+  );
+  await expect(page.getByTestId('intro-lesson')).toHaveCount(8);
+  await expect(page.getByTestId('intro-lesson').first()).toHaveAttribute(
+    'data-lesson-id',
+    'c02l01',
+  );
+  await expect(page.getByTestId('intro-read-count')).toHaveText('0 de 1 leídas');
+  await expect(page.getByTestId('intro-chapter').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // Marcar la 2.1 como leída cambia el contador y la pestaña de su capítulo.
+  await page.getByTestId('intro-toggle-read').click();
+  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 1 leídas');
+  await expect(page.getByTestId('intro-lesson').first()).toHaveClass(/is-done/);
+
+  // La navegación cruza capítulos: atrás a la 1.8 y adelante de vuelta a la 2.1.
+  await page.getByRole('button', { name: 'Lección anterior' }).click();
+  await expect(page.getByTestId('curso-inicial').locator('.reader-title')).toHaveText(
+    'Repaso y examen del capítulo',
+  );
+  await expect(page.getByTestId('intro-read-count')).toHaveText('0 de 8 leídas');
+  await page.getByRole('button', { name: /Siguiente lección/ }).click();
+  await expect(page.getByTestId('curso-inicial').locator('.reader-title')).toHaveText(
+    'El asiento que manda: el botón',
+  );
+  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 1 leídas');
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // Persiste al recargar: el chip del capítulo 2 sigue mostrando «1 de 1 leídas».
+  await page.reload();
+  await page.getByTestId('tab-aprender').click();
+  await page.getByTestId('modo-curso-inicial').click();
+  await expect(page.getByTestId('curso-inicial')).toBeVisible();
+  await page.getByTestId('intro-chapter').nth(1).click();
+  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 1 leídas');
+  await expect(page.getByTestId('intro-lesson').first()).toHaveClass(/is-done/);
   expect(await visibleJargonHits(page)).toEqual([]);
 });

@@ -337,6 +337,60 @@ describe('App Kicker — Aprender y Desafíos', () => {
     expect(afterTabs[1].getAttribute('aria-pressed')).toBe('true');
   }, 20000);
 
+  it('curso inicial: el selector de capítulos abre la 2.1 y la navegación cruza capítulos', async () => {
+    const user = userEvent.setup({ delay: null });
+    const storage = createMemoryStorage();
+    renderApp(storage);
+    await screen.findByTestId(TESTID.pantallaJugar);
+
+    await user.click(screen.getByTestId(TESTID.tabAprender));
+    await screen.findByTestId(TESTID.pantallaAprender);
+    await user.click(await screen.findByTestId(TESTID.modoCursoInicial));
+    await screen.findByTestId(TESTID.introCourseScreen);
+
+    // Capítulo 1 activo por defecto: dos chips y el contador del capítulo 1.
+    const chapters = screen.getAllByTestId(TESTID.introChapter);
+    expect(chapters).toHaveLength(2);
+    expect(chapters[0].getAttribute('aria-pressed')).toBe('true');
+    expect(chapters[1].getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByTestId(TESTID.introReadCount).textContent).toContain('0 de 8 leídas');
+
+    // El chip del capítulo 2 abre la 2.1 con la lista y el contador de su capítulo.
+    await user.click(chapters[1]);
+    await waitFor(() => {
+      expect(screen.getByTestId(TESTID.introReadCount).textContent).toContain('0 de 1 leídas');
+    });
+    const tabs2 = screen.getAllByTestId(TESTID.introLesson);
+    expect(tabs2).toHaveLength(8);
+    expect(tabs2[0].getAttribute('data-lesson-id')).toBe('c02l01');
+    expect(tabs2[0].getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getAllByTestId(TESTID.introChapter)[1].getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId(TESTID.introCourseScreen).textContent).toContain(
+      'El asiento que manda: el botón',
+    );
+
+    // «Lección anterior» sale del capítulo 2 hacia la 1.8 y la lista vuelve al capítulo 1.
+    await user.click(screen.getByRole('button', { name: 'Lección anterior' }));
+    await waitFor(() => {
+      expect(screen.getAllByTestId(TESTID.introLesson)[0].getAttribute('data-lesson-id')).toBe(
+        'c01l01',
+      );
+    });
+    expect(screen.getByTestId(TESTID.introCourseScreen).textContent).toContain(
+      'Repaso y examen del capítulo',
+    );
+    expect(screen.getAllByTestId(TESTID.introChapter)[0].getAttribute('aria-pressed')).toBe('true');
+
+    // «Siguiente lección» vuelve a entrar al capítulo 2 en la 2.1.
+    await user.click(screen.getByRole('button', { name: /Siguiente lección/ }));
+    await waitFor(() => {
+      expect(screen.getByTestId(TESTID.introReadCount).textContent).toContain('0 de 1 leídas');
+    });
+    expect(screen.getByTestId(TESTID.introCourseScreen).textContent).toContain(
+      'El asiento que manda: el botón',
+    );
+  }, 20000);
+
   it('Desafíos se alcanza sólo desde Aprender y monta spot sellado con TableExercise + FeedbackPanel', async () => {
     const user = userEvent.setup({ delay: null });
     const storage = createMemoryStorage();
