@@ -1,8 +1,8 @@
 // Curso inicial — seguimiento de lectura del capítulo escrito: el contador «N de M leídas»
 // y el estado por pestaña (check + «Leída»), el marcado manual con «Marcar como leída»,
 // su persistencia en `lesson_progress` tras recargar, la retomada en la primera lección
-// escrita no leída y el selector de capítulos (llegada a la 2.1 y navegación que cruza
-// capítulos). Vive en un archivo propio porque R8-C14 congela
+// escrita no leída y el selector de capítulos (llegada a la 2.1 y a la 2.2, y
+// navegación que cruza capítulos). Vive en un archivo propio porque R8-C14 congela
 // `e2e/kicker-experience.spec.ts` como WIP ajeno (ver kicker-table-visual-r8.spec.ts).
 
 import { expect, test, type Page } from '@playwright/test';
@@ -88,8 +88,8 @@ test('el selector de capítulos llega a la 2.1 y el marcado del capítulo 2 pers
   await expect(page.getByTestId('intro-read-count')).toHaveText('0 de 8 leídas');
   expect(await visibleJargonHits(page)).toEqual([]);
 
-  // El chip del capítulo 2 abre la 2.1: ocho pestañas (siete «Próximamente») y el
-  // contador del capítulo, que hoy solo cuenta la 2.1.
+  // El chip del capítulo 2 abre la 2.1: ocho pestañas (seis «Próximamente») y el
+  // contador del capítulo, que hoy cuenta la 2.1 y la 2.2.
   await page.getByTestId('intro-chapter').nth(1).click();
   await expect(page.getByTestId('curso-inicial').locator('.reader-title')).toHaveText(
     'El asiento que manda: el botón',
@@ -99,13 +99,13 @@ test('el selector de capítulos llega a la 2.1 y el marcado del capítulo 2 pers
     'data-lesson-id',
     'c02l01',
   );
-  await expect(page.getByTestId('intro-read-count')).toHaveText('0 de 1 leídas');
+  await expect(page.getByTestId('intro-read-count')).toHaveText('0 de 2 leídas');
   await expect(page.getByTestId('intro-chapter').nth(1)).toHaveAttribute('aria-pressed', 'true');
   expect(await visibleJargonHits(page)).toEqual([]);
 
   // Marcar la 2.1 como leída cambia el contador y la pestaña de su capítulo.
   await page.getByTestId('intro-toggle-read').click();
-  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 1 leídas');
+  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 2 leídas');
   await expect(page.getByTestId('intro-lesson').first()).toHaveClass(/is-done/);
 
   // La navegación cruza capítulos: atrás a la 1.8 y adelante de vuelta a la 2.1.
@@ -118,16 +118,35 @@ test('el selector de capítulos llega a la 2.1 y el marcado del capítulo 2 pers
   await expect(page.getByTestId('curso-inicial').locator('.reader-title')).toHaveText(
     'El asiento que manda: el botón',
   );
-  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 1 leídas');
+  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 2 leídas');
   expect(await visibleJargonHits(page)).toEqual([]);
 
-  // Persiste al recargar: el chip del capítulo 2 sigue mostrando «1 de 1 leídas».
+  // Persiste al recargar: el chip del capítulo 2 abre la primera no leída de ese
+  // capítulo —ahora la 2.2— y el contador sigue en «1 de 2 leídas».
   await page.reload();
   await page.getByTestId('tab-aprender').click();
   await page.getByTestId('modo-curso-inicial').click();
   await expect(page.getByTestId('curso-inicial')).toBeVisible();
   await page.getByTestId('intro-chapter').nth(1).click();
-  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 1 leídas');
+  await expect(page.getByTestId('curso-inicial').locator('.reader-title')).toHaveText(
+    'Quién habla primero: el orden de apuestas',
+  );
+  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 2 leídas');
   await expect(page.getByTestId('intro-lesson').first()).toHaveClass(/is-done/);
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // La 2.2 es lectura completa: su desarrollo se revela al tocar el ejercicio y el
+  // texto visible no trae jerga.
+  const exercise22 = page.getByTestId('intro-ejercicio-1');
+  await exercise22.locator('summary').click();
+  await expect(exercise22.locator('.course-answer')).toBeVisible();
+  expect(await visibleJargonHits(page)).toEqual([]);
+
+  // «Lección anterior» desde la 2.2 vuelve a la 2.1 dentro del mismo capítulo.
+  await page.getByRole('button', { name: 'Lección anterior' }).click();
+  await expect(page.getByTestId('curso-inicial').locator('.reader-title')).toHaveText(
+    'El asiento que manda: el botón',
+  );
+  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 2 leídas');
   expect(await visibleJargonHits(page)).toEqual([]);
 });

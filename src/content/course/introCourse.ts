@@ -953,7 +953,80 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
         num: 2,
         title: 'Quién habla primero: el orden de apuestas',
         minutes: 12,
-        written: false,
+        written: true,
+        idea: 'Cada ronda sigue un orden fijo: antes de las tres cartas comunes arranca el primer asiento y cierra la ciega grande; con cartas en la mesa arrancan las ciegos y cierra el botón.',
+        sections: [
+          {
+            heading: 'Un orden fijo para hablar',
+            body: [
+              'En la lección «Las cuatro rondas de apuestas» viste que las decisiones se toman una tras otra y que nadie salta su turno. Ese orden es el orden de apuestas: la fila en la que se habla cada ronda, conocida por todos y siempre igual dentro de una misma ronda.',
+              'La fila se cuenta a partir del botón: la ficha que viste en la lección anterior marca el punto de referencia de la mesa, y desde su asiento se cuentan los demás asientos en sentido de aguja del reloj. Por eso, en la misma mesa, mover la ficha cambia quién habla antes y quién habla después.',
+              'Solo una cosa cambia de una ronda a otra: en qué momento de la mano se hace la pregunta. La ronda que sigue al reparto tiene su propia fila, y las rondas con cartas en el medio tienen otra distinta. Son dos filas y se aprenden de memoria.',
+            ],
+          },
+          {
+            heading: 'La primera ronda: arranca el primer asiento',
+            body: [
+              'La primera ronda es la que viene después del reparto, con solo las dos cartas propias en la mano y todavía nada en el medio. Ahí arranca el primer asiento: el que queda inmediatamente después de la ciega grande, contando en sentido de aguja del reloj.',
+              'Después le siguen los asientos del medio y el corte, en ese mismo sentido; después el botón; después la ciega chica; y por último la ciega grande, que cierra la ronda. La fila completa es: primer asiento → asientos del medio → corte → botón → ciega chica → ciega grande.',
+              'Las ciegos cierran esta primera ronda. Pusieron sus fichas antes del reparto sin preguntar, y recién cuando todos los demás decidieron llega el momento de que respondan: cierran con la información más completa de la ronda.',
+            ],
+          },
+          {
+            heading: 'Con cartas en el medio: arrancan las ciegos',
+            body: [
+              'En las rondas siguientes —la que llega con las tres cartas comunes, después la de la cuarta carta común y al final la de la quinta— la fila se da vuelta en los extremos: arranca la ciega chica, le sigue la ciega grande, después vienen el primer asiento, los asientos del medio y el corte, y cierra el botón.',
+              'Es la misma fila de siempre con los dos extremos cruzados: las ciegos pasan del final al principio y el botón pasa del principio al final. El medio de la fila no se mueve. Por eso el botón es el asiento que manda: en cada ronda con cartas en el medio es el último en decidir, con todas las decisiones anteriores ya sobre la mesa.',
+              'Ejemplo con la mesa de la lección anterior —Ana en el botón, Bruno ciega chica, Carla ciega grande, Diego primer asiento, Elena asiento del medio y Federico corte—: en la primera ronda hablan Diego, Elena, Federico, Ana, Bruno y Carla; con las tres cartas comunes hablan Bruno, Carla, Diego, Elena, Federico y Ana.',
+            ],
+          },
+          {
+            heading: 'Llegar tarde a decidir',
+            body: [
+              'Quien habla primero decide sin haber visto nada de los demás; quien habla al final ya vio todas las decisiones anteriores a la suya. Nadie decide con información completa: siempre queda la decisión de los que siguen después en la fila. Lo que cambia es cuánta información tenés cuando te toca elegir.',
+              'Por eso conviene saber dónde estás antes de decidir: si quedan asientos por hablar, falta información; si no queda ninguno, tenés la ronda entera a la vista. Preguntarte «¿quién ya habló y quién falta?» antes de elegir es suficiente para no perder el hilo de la mano.',
+              'Cada asiento gana la última palabra en alguna ronda y la pierde en otra. La ciega grande cierra la primera y el botón cierra las demás: por eso en la lección anterior el botón era el asiento con más ventaja, y por eso también lo es llegar al final de cualquier fila.',
+            ],
+          },
+        ],
+        mistake:
+          'Creer que el orden es el mismo en las cuatro rondas, o que el botón habla primero en todas. Los extremos se cruzan: en la primera ronda arranca el primer asiento y cierra la ciega grande; en las demás arranca la ciega chica y cierra el botón. Y es común pensar que la ciega grande arranca la mano por ser la que pone más fichas: es, en cambio, la última en decidir la primera ronda.',
+        exercises: [
+          {
+            q: 'Mesa de seis asientos: Ana en el botón, Bruno ciega chica, Carla ciega grande, Diego primer asiento, Elena asiento del medio y Federico corte. En la ronda que sigue al reparto, ¿quién decide primero y quién cierra?',
+            a: [
+              'Esa ronda arranca en el primer asiento, el que sigue a la ciega grande, y avanza en sentido de aguja del reloj: Diego, Elena, Federico, Ana, Bruno y Carla.',
+              'La ciega grande es la última de la fila, así que cierra la ronda.',
+              'Respuesta: decide primero Diego y cierra Carla.',
+            ],
+          },
+          {
+            q: 'En la misma mesa, ¿quién decide primero y quién cierra la ronda que llega con las tres cartas comunes?',
+            a: [
+              'Con cartas en el medio la fila se da vuelta en los extremos: arranca en la ciega chica y termina en el botón.',
+              'El orden completo es Bruno, Carla, Diego, Elena, Federico y Ana.',
+              'Respuesta: decide primero Bruno y cierra Ana.',
+            ],
+          },
+          {
+            q: 'En la mano siguiente la ficha del botón pasó a Bruno. ¿Quién cierra la ronda que sigue al reparto y quién cierra la ronda con las tres cartas comunes?',
+            a: [
+              'Con el botón en Bruno, la ciega chica es Carla y la ciega grande es Diego; la primera ronda la cierra la ciega grande.',
+              'Las rondas con cartas en el medio las cierra el botón, que ahora es Bruno.',
+              'Respuesta: cierra la primera ronda Diego y cierra la de las tres cartas comunes Bruno.',
+            ],
+          },
+          {
+            q: 'En una ronda, los tres jugadores que hablan antes que vos se retiran todos. ¿Qué sabés en tu decisión que no sabían los que hablaron primero, y qué sigue sin saberse?',
+            a: [
+              'Sabés sus tres decisiones: ya están tomadas y son dato de la ronda en curso.',
+              'Sigue sin saberse la de los que hablan después de vos: esa nunca la podés ver por adelantado.',
+              'Respuesta: sabés las decisiones ya tomadas y falta la de los que siguen; por eso quien cierra la ronda tiene más información y quien abre, menos.',
+            ],
+          },
+        ],
+        bridge:
+          'Para seguir: en la lección «Las cinco decisiones de una ronda» vas a ver qué opciones tenés cuando llega tu momento en la fila, vengas del asiento que vengas.',
       },
       {
         id: 'c02l03',
