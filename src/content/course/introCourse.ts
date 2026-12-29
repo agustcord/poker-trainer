@@ -1201,7 +1201,76 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
         num: 5,
         title: 'Seis o nueve asientos: las posiciones',
         minutes: 12,
-        written: false,
+        written: true,
+        idea: 'Las mesas se juegan con 6 o 9 asientos y cada asiento tiene nombre: del primer asiento al botón, la distancia al botón define tu posición.',
+        sections: [
+          {
+            heading: 'Mesas de seis y de nueve',
+            body: [
+              'Las mesas se arman con distinta cantidad de asientos: las más comunes son de seis y de nueve, y también hay de ocho. La diferencia cambia cuántos rivales tenés enfrente, no las reglas: el reparto, las ciegas y las rondas son los mismos en todas.',
+              'Con menos asientos hay menos rivales y las manos se resuelven más seguido entre pocos; con más, cada mano tiene más gente metida. Para lo que sigue, la cantidad importa solo porque los asientos del medio se acortan o se alargan.',
+            ],
+          },
+          {
+            heading: 'El mapa de asientos',
+            body: [
+              'Todos los asientos tienen nombre y el orden alrededor de la mesa es siempre el mismo. En sentido de aguja del reloj: ciega chica, ciega grande, primer asiento, asientos del medio, corte y botón; después vuelve a empezar.',
+              'El primer asiento es el que sigue a la ciega grande. Los asientos del medio son todos los que quedan entre el primer asiento y el corte. El corte es el asiento a la derecha del botón, el que habla justo antes que él. Y el botón cierra, como ya viste en el orden de apuestas.',
+              'Mismo nombre, distinta mesa: en la mesa de seis de siempre —Ana en el botón, Bruno ciega chica, Carla ciega grande, Diego primer asiento, Elena asiento del medio y Federico corte—, el tramo del medio es solo Elena. En una de nueve habría más asientos entre Diego y Federico, pero los nombres no cambian.',
+            ],
+          },
+          {
+            heading: 'Quién es el corte',
+            body: [
+              'El corte es el asiento a la derecha del botón: si el botón está en Ana, el corte es el asiento inmediato a su derecha, que en la mesa de siempre es Federico.',
+              'En las dos filas de apuestas habla justo antes del botón: en la primera ronda, después de los asientos del medio; con cartas en el medio, después del último asiento del medio. En ambos casos, antes del botón.',
+              'Es el último en hablar antes del botón, y el botón es el último de la fila. Por eso el corte ve casi toda la ronda antes de decidir: solo le falta la decisión del botón, que viene después de la suya.',
+            ],
+          },
+          {
+            heading: 'La posición se mide contra el botón',
+            body: [
+              'Con los nombres puestos, cualquier asiento se describe por su distancia al botón. El corte queda pegado al botón, el primer asiento queda del otro lado de la mesa y los asientos del medio están, como dice su nombre, en el medio.',
+              'Esa distancia no es solo geográfica: es la que después va a decidir cuánta información tenés cuando te toca hablar. Saber en qué asiento estás y a cuántos pasos del botón es el primer paso para entender por qué unos asientos son mejores que otros.',
+            ],
+          },
+        ],
+        mistake:
+          'Creer que «asiento del medio» es un asiento con nombre propio, o que el corte va después del botón. El medio es el tramo entre el primer asiento y el corte, y el corte habla justo antes del botón: después del botón en la fila vienen las ciegos.',
+        exercises: [
+          {
+            q: 'Una mesa de nueve tiene ciega chica, ciega grande, primer asiento, cuatro asientos del medio, corte y botón. ¿Cuántos asientos en total y qué tramo ocupan los del medio?',
+            a: [
+              'Sumando todos los nombrados: dos ciegos, un primer asiento, cuatro del medio, un corte y un botón.',
+              'El tramo del medio va del primer asiento hasta el corte, es decir, entre esos dos asientos.',
+              'Respuesta: nueve asientos en total; los del medio ocupan el tramo entre el primer asiento y el corte.',
+            ],
+          },
+          {
+            q: 'Mesa de seis de siempre: Ana botón, Bruno chica, Carla grande, Diego primer asiento, Elena del medio y Federico corte. Si la ficha del botón pasa a Diego, ¿quiénes quedan en el asiento del medio y en el corte?',
+            a: [
+              'Con el botón en Diego, el orden sigue igual alrededor de la mesa: la chica es Elena, la grande Federico y el primer asiento Ana.',
+              'El medio es el tramo entre el primer asiento —Ana— y el corte: en esa mesa solo queda Bruno en el medio.',
+              'Respuesta: el asiento del medio es Bruno y el corte es Carla.',
+            ],
+          },
+          {
+            q: 'Ordená la primera ronda de una mesa de seis con estos nombres: ciega chica · corte · primer asiento · botón · ciega grande · asiento del medio.',
+            a: [
+              'La primera ronda arranca en el primer asiento y avanza en sentido de aguja del reloj hasta la ciega grande.',
+              'El orden de los nombres alrededor de la mesa es: primer asiento, asientos del medio, corte, botón, ciega chica, ciega grande.',
+              'Respuesta: primer asiento, asiento del medio, corte, botón, ciega chica, ciega grande.',
+            ],
+          },
+          {
+            q: 'Dos mesas vecinas: una de seis asientos y otra de nueve. ¿Cambian las reglas, las ciegas o las rondas al pasar de una a la otra?',
+            a: [
+              'Lo que cambia es la cantidad de asientos y, con ellos, la cantidad de rivales en cada mano.',
+              'Las reglas —reparto, ciegas, filas de apuestas y rondas— son las mismas en las dos mesas.',
+              'Respuesta: no cambia nada de eso; solo cambia cuántos rivales hay, porque los asientos del medio se acortan o se alargan.',
+            ],
+          },
+        ],
       },
       {
         id: 'c02l06',
