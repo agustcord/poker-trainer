@@ -17,7 +17,7 @@ npm run verify
 
 - **Local-first:** el progreso se guarda en el navegador; no requiere backend ni cuenta.
 - **PWA instalable:** puede instalarse y funcionar sin conexión.
-- **Aprender:** 3 pestañas (*Lecciones*, *Curso inicial* y *Curso de matemáticas*): 17 lecciones cortas en orden pedagógico (`LESSON_ORDER`) con ejemplo en mesa y mini-reto; el capítulo 1 del **Curso inicial** completo con 8 lecciones escritas `c01l01..c01l08` (1.1–1.8, `src/content/course/introCourse.ts`) y un examen de 9 preguntas en la lección 1.8, más el capítulo 2 en escritura —2.1 «El asiento que manda: el botón» (`c02l01`) y 2.2 «Quién habla primero: el orden de apuestas» (`c02l02`), con sus seis lecciones siguientes como «Próximamente», navegables con chips de capítulo—; y un curso de matemáticas de 8 módulos con ejercicios y respuestas desarrolladas y marcado de leídas propio (contador, persistencia y retomada, `src/content/course/mathCourse.ts`).
+- **Aprender:** 3 pestañas (*Lecciones*, *Curso inicial* y *Curso de matemáticas*): 17 lecciones cortas en orden pedagógico (`LESSON_ORDER`) con ejemplo en mesa y mini-reto; el capítulo 1 del **Curso inicial** completo con 8 lecciones escritas `c01l01..c01l08` (1.1–1.8, `src/content/course/introCourse.ts`) y un examen de 9 preguntas en la lección 1.8, más el capítulo 2 en escritura —2.1 «El asiento que manda: el botón» (`c02l01`), 2.2 «Quién habla primero: el orden de apuestas» (`c02l02`) y 2.3 «Las cinco decisiones de una ronda» (`c02l03`), con sus cinco lecciones siguientes como «Próximamente», navegables con chips de capítulo—; y un curso de matemáticas de 8 módulos con ejercicios y respuestas desarrolladas y marcado de leídas propio (contador, persistencia y retomada, `src/content/course/mathCourse.ts`).
 
 ## Licencias
 
