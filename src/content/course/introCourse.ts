@@ -1034,7 +1034,86 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
         num: 3,
         title: 'Las cinco decisiones de una ronda',
         minutes: 12,
-        written: false,
+        written: true,
+        idea: 'Cada decisión del póquer es una de cinco: pasar, apostar, igualar, subir o retirarse; cuál te toca depende de si alguien apostó antes en la ronda.',
+        sections: [
+          {
+            heading: 'Cinco decisiones para un solo momento',
+            body: [
+              'En la lección «Las cuatro rondas de apuestas» viste cuatro decisiones: pasar, igualar, subir y retirarse. Hay una quinta —apostar— y las cinco juntas cubren todo lo que puede pasar cuando llega tu turno en la fila.',
+              'La lista no crece: sea cual sea la etapa, el asiento o tu cantidad de fichas, tu decisión termina en una de esas cinco. Lo que cambia no es el menú, sino cuáles están abiertas en ese momento.',
+              'La regla que abre o cierra cada puerta es una sola: si alguien ya apostó antes que vos en esta ronda. Nadie apostó → quedan dos caminos; alguien apostó → quedan tres.',
+            ],
+          },
+          {
+            heading: 'Cuando nadie apostó: pasar o apostar',
+            body: [
+              'Si nadie puso fichas antes que vos en la ronda, solo podés pasar o apostar. Pasar es avanzar sin poner nada, como viste en la lección anterior; apostar es poner fichas y dejar a los demás con la pregunta abierta.',
+              'La primera apuesta de la ronda tiene nombre propio: es apostar. No existe «subir sin apuesta previa»: si nadie había puesto nada, poner fichas abre la ronda, sea la cantidad que sea.',
+              'Ejemplo: en la primera ronda todavía no puso fichas nadie. Diego, a quien le toca, puede pasar o apostar; si Diego apuesta 10, la ronda deja de estar vacía y ya no se puede pasar.',
+            ],
+          },
+          {
+            heading: 'Cuando alguien ya apostó: igualar, subir o retirarse',
+            body: [
+              'Si antes que vos alguien puso fichas, pasar deja de estar disponible: no podés avanzar gratis mientras hay una apuesta sin respuesta. Te quedan tres caminos.',
+              'Igualar es poner exactamente la misma cantidad que puso el último que apostó. Subir es poner más, superando lo que ya está sobre la mesa: cualquier apuesta previa hay que superarla. Retirarse es salir de la mano.',
+              'Ejemplo: Ana apostó 20. Vos podés igualar con 20, subir a más de 20 o retirarte; pasar no está en la lista.',
+            ],
+          },
+          {
+            heading: 'Cómo se encadenan las cinco',
+            body: [
+              'Las decisiones se toman una por turno, en el orden de la lección anterior, y la ronda avanza hasta que todos hacen lo mismo o se retiran: pasar mientras nadie apuesta, o igualar cuando hay apuesta.',
+              'Cada subir vuelve a abrir la pregunta para los que siguen: ahora hay que igualar la cantidad nueva, subir aún más o retirarse. Por eso una ronda encadena varias decisiones antes de cerrarse.',
+              'Ejemplo: Diego pasa, Elena apuesta 10, Federico iguala, Ana sube a 30, Bruno iguala 30, Carla se retira, Diego iguala 30, Elena iguala 30 y Federico se retira. Nadie quedó sin responder la subida de Ana: la ronda cierra.',
+            ],
+          },
+        ],
+        mistake:
+          'Llamar «subir» a la primera apuesta de la ronda: si nadie había apostado, poner fichas es apostar, aunque pongas el triple que nadie. Y creer que pasar sigue disponible cuando ya hay una apuesta: después de alguien que apostó solo quedan igualar, subir o retirarse.',
+        exercises: [
+          {
+            q: 'Clasificá cada escena en una de las cinco decisiones: (a) nadie puso fichas y vos ponés 15; (b) nadie puso fichas y no ponés ninguna; (c) Bruno puso 20 y vos ponés 20; (d) Carla puso 20 y vos ponés 40; (e) la apuesta de Carla está sobre la mesa y salís de la mano.',
+            a: [
+              'La pregunta es la misma en las cinco escenas: ¿alguien apostó antes que vos en esta ronda?',
+              'Sin apuesta previa hay dos caminos —pasar o apostar— y con apuesta previa, tres —igualar, subir o retirarse—.',
+              'Respuesta: (a) apostar, (b) pasar, (c) igualar, (d) subir, (e) retirarse.',
+            ],
+          },
+          {
+            q: 'En una ronda ya apostó Ana. ¿Qué decisiones te quedan disponibles y por qué pasar no está entre ellas?',
+            a: [
+              'Pasar solo existe cuando nadie apuesta en la ronda; Ana puso fichas, así que esa puerta está cerrada.',
+              'Te quedan las tres de la lista con apuesta previa: igualar su cantidad, subir más que ella o retirarte.',
+              'Respuesta: te quedan igualar, subir o retirarse; pasar no está porque hay una apuesta sin respuesta.',
+            ],
+          },
+          {
+            q: 'Encontrá el error en esta frase: «Ana subió a 40 cuando nadie había apostado en la ronda».',
+            a: [
+              'Subir significa poner más que el último que apostó; si nadie apostó, no hay cantidad previa que superar.',
+              'Lo que hizo Ana fue abrir la ronda con 40: eso se llama apostar, sea 40 o 4.000.',
+              'Respuesta: el error es decir «subió»; Ana apostó 40, porque no había apuesta previa.',
+            ],
+          },
+          {
+            q: 'Diego pasó, Elena apostó 10 y Federico igualó. ¿Sigue la ronda? ¿Qué decisiones le quedan a Ana, a la que le toca ahora?',
+            a: [
+              'Elena y Federico pusieron lo mismo, pero la fila no terminó: siguen Ana, Bruno y Carla con decisión pendiente.',
+              'A Ana la apuesta la tiene frente: no puede pasar y le quedan igualar con 10, subir a más de 10 o retirarse.',
+              'Respuesta: sigue la ronda; a Ana le quedan igualar, subir o retirarse.',
+            ],
+          },
+          {
+            q: 'Primera ronda: Diego pasa, Elena apuesta 10, Federico iguala, Ana sube a 30, Bruno iguala 30, Carla se retira, Diego iguala 30, Elena iguala 30 y Federico se retira. ¿Se cierra la ronda?',
+            a: [
+              'Ana puso la cantidad más alta de la ronda: a partir de su subida, cada uno que habla debe igualar esa cantidad, subir más o retirarse.',
+              'La fila avanzó hasta el final y volvió a empezar: todos los que siguen en la mano respondieron a la subida de Ana.',
+              'Respuesta: sí, se cierra: todos igualaron 30 o se retiraron y no queda ninguna decisión pendiente.',
+            ],
+          },
+        ],
       },
       {
         id: 'c02l04',
