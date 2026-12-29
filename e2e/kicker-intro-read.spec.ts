@@ -89,8 +89,8 @@ test('el selector de capítulos llega a la 2.1 y el marcado del capítulo 2 pers
   await expect(page.getByTestId('intro-read-count')).toHaveText('0 de 8 leídas');
   expect(await visibleJargonHits(page)).toEqual([]);
 
-  // El chip del capítulo 2 abre la 2.1: ocho pestañas (una «Próximamente») y el
-  // contador del capítulo, que hoy cuenta la 2.1 a la 2.7.
+  // El chip del capítulo 2 abre la 2.1: ocho pestañas, todas escritas (el capítulo
+  // está completo) y el contador del capítulo, que hoy cuenta la 2.1 a la 2.8.
   await page.getByTestId('intro-chapter').nth(1).click();
   await expect(page.getByTestId('curso-inicial').locator('.reader-title')).toHaveText(
     'El asiento que manda: el botón',
@@ -100,13 +100,13 @@ test('el selector de capítulos llega a la 2.1 y el marcado del capítulo 2 pers
     'data-lesson-id',
     'c02l01',
   );
-  await expect(page.getByTestId('intro-read-count')).toHaveText('0 de 7 leídas');
+  await expect(page.getByTestId('intro-read-count')).toHaveText('0 de 8 leídas');
   await expect(page.getByTestId('intro-chapter').nth(1)).toHaveAttribute('aria-pressed', 'true');
   expect(await visibleJargonHits(page)).toEqual([]);
 
   // Marcar la 2.1 como leída cambia el contador y la pestaña de su capítulo.
   await page.getByTestId('intro-toggle-read').click();
-  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 7 leídas');
+  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 8 leídas');
   await expect(page.getByTestId('intro-lesson').first()).toHaveClass(/is-done/);
 
   // La navegación cruza capítulos: atrás a la 1.8 y adelante de vuelta a la 2.1.
@@ -119,11 +119,11 @@ test('el selector de capítulos llega a la 2.1 y el marcado del capítulo 2 pers
   await expect(page.getByTestId('curso-inicial').locator('.reader-title')).toHaveText(
     'El asiento que manda: el botón',
   );
-  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 7 leídas');
+  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 8 leídas');
   expect(await visibleJargonHits(page)).toEqual([]);
 
   // Persiste al recargar: el chip del capítulo 2 abre la primera no leída de ese
-  // capítulo —ahora la 2.2— y el contador sigue en «1 de 2 leídas».
+  // capítulo —ahora la 2.2— y el contador sigue en «1 de 8 leídas».
   await page.reload();
   await page.getByTestId('tab-aprender').click();
   await page.getByTestId('modo-curso-inicial').click();
@@ -132,7 +132,7 @@ test('el selector de capítulos llega a la 2.1 y el marcado del capítulo 2 pers
   await expect(page.getByTestId('curso-inicial').locator('.reader-title')).toHaveText(
     'Quién habla primero: el orden de apuestas',
   );
-  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 7 leídas');
+  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 8 leídas');
   await expect(page.getByTestId('intro-lesson').first()).toHaveClass(/is-done/);
   expect(await visibleJargonHits(page)).toEqual([]);
 
@@ -148,7 +148,7 @@ test('el selector de capítulos llega a la 2.1 y el marcado del capítulo 2 pers
   await expect(page.getByTestId('curso-inicial').locator('.reader-title')).toHaveText(
     'El asiento que manda: el botón',
   );
-  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 7 leídas');
+  await expect(page.getByTestId('intro-read-count')).toHaveText('1 de 8 leídas');
   expect(await visibleJargonHits(page)).toEqual([]);
 });
 

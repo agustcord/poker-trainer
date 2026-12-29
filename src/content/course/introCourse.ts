@@ -1464,7 +1464,118 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
         num: 8,
         title: 'Repaso y examen del capítulo',
         minutes: 6,
-        written: false,
+        written: true,
+        idea: 'Si respondés estas nueve preguntas sin mirar, el capítulo 2 está aprendido; si dudás en alguna, volvé a esa lección antes de seguir.',
+        sections: [
+          {
+            heading: 'Checklist: qué deberías poder hacer',
+            body: [
+              'Lección 2.1: explicás qué marca la ficha del botón, en qué sentido rota la mesa y por qué moverla cambia quién decide primero. Lección 2.2: nombrás las dos filas de habla —del primer asiento a la ciega grande antes de las tres cartas comunes, y de la ciega chica al botón con cartas en el medio—.',
+              'Lección 2.3: nombrás las cinco decisiones —pasar, apostar, igualar, subir y retirarse— y sabés cuál está disponible en cada momento. Lección 2.4: explicás por qué rotan las ciegas, cuánto pone la chica y qué puede hacer la grande cuando todos igualan sin subir.',
+              'Lección 2.5: dibujás el mapa de asientos de una mesa de seis y de nueve, con los mismos nombres y distinta cantidad de asientos del medio. Lección 2.6: explicás qué es la posición relativa y por qué el botón es la mejor posición de la mesa.',
+              'Lección 2.7: seguís una mano entera desde el botón, ronda por ronda, y encontrás el error escondido en la narración. Si alguna de estas frases te suena ajena, esa es la lección a la que hay que volver antes de rendir.',
+            ],
+          },
+          {
+            heading: 'Cómo rendir el examen',
+            body: [
+              'Son nueve preguntas con la respuesta plegable. Respondé antes de abrir cada respuesta: el valor del examen está en intentarlo primero, no en leer la solución.',
+              'Si acertás sin dudar, esa pregunta está aprendida. Si dudás o te equivocás, marcála y volvé a la lección correspondiente; no hace falta repetir el capítulo entero, solo esa parte.',
+              'El examen no tiene prisa ni nota: es un diagnóstico para saber dónde seguir. Podés rendirlo hoy y volver a rendirlo cuando termines el curso entero, para comparar.',
+            ],
+          },
+          {
+            heading: 'Lo que cubre el examen',
+            body: [
+              'Las nueve preguntas recorren el capítulo entero: el botón y su rotación, las dos filas del orden de apuestas, las cinco decisiones, la rotación y las opciones de las ciegas, el mapa de asientos de seis y de nueve, la ventaja de posición y una mano completa narrada.',
+              'Ninguna pregunta sale de lo que se explicó en las lecciones anteriores. Si alguna te toma por sorpresa, esa es una señal de que falta práctica en esa lección, no de que falte memoria.',
+            ],
+          },
+          {
+            heading: 'Después del capítulo',
+            body: [
+              'Cuando respondas las nueve sin mirar, el capítulo 2 está cerrado: ya sabés quién decide primero en cada ronda, qué significa cada decisión y por qué importa dónde estás sentado.',
+              'En el capítulo 3, «Manos iniciales», aprendés qué manos jugar desde cada asiento: con lo que ya sabés de orden, decisiones y posición, ahora llega el momento de elegir con qué cartas entrás.',
+            ],
+          },
+        ],
+        mistake:
+          'Rendir el examen leyendo las respuestas de una: solo mide lo que sabés si respondés antes de abrir la plegada. Y pasar de capítulo con una pregunta sin responder: cada duda señala la lección exacta a la que hay que volver.',
+        exercises: [
+          {
+            q: '¿Qué marca la ficha del botón y en qué sentido se cuentan los asientos desde su asiento?',
+            a: [
+              'La ficha del botón marca el punto de referencia de la mesa: desde su asiento se cuentan todos los demás asientos.',
+              'Ese conteo va en sentido de aguja del reloj, y la rotación de la ficha de mano en mano sigue el mismo sentido.',
+              'Respuesta: marca el punto de referencia de la mesa y desde ahí se cuentan los asientos en sentido de aguja del reloj.',
+            ],
+          },
+          {
+            q: 'Nombrá las dos filas de habla: quién abre y quién cierra antes de las tres cartas comunes, y quién abre y quién cierra con cartas en el medio.',
+            a: [
+              'Antes de las tres cartas comunes la fila arranca en el primer asiento y cierra en la ciega grande.',
+              'Con cartas en el medio la fila se da vuelta en los extremos: arranca en la ciega chica y cierra en el botón.',
+              'Respuesta: primera ronda, del primer asiento a la ciega grande; rondas con cartas en el medio, de la ciega chica al botón.',
+            ],
+          },
+          {
+            q: 'Nombrá las cinco decisiones de una ronda y decí cuál no agrega fichas y cuál pone justo lo que falta para igualar.',
+            a: [
+              'Las cinco son pasar, apostar, igualar, subir y retirarse; cada una responde a un momento distinto de la ronda.',
+              'Pasar avanza sin fichas nuevas y solo está disponible cuando nadie apostó; igualar pone sobre la mesa la misma cantidad que ya está en juego.',
+              'Respuesta: pasar, apostar, igualar, subir y retirarse; no agrega fichas pasar, e igualar completa la cantidad que falta.',
+            ],
+          },
+          {
+            q: '¿En qué sentido rotan las ciegas, cuánto pone la chica y qué puede hacer la grande cuando todos igualan sin subir?',
+            a: [
+              'Rotan en sentido de aguja del reloj: la ficha avanza de asiento en asiento y las ciegos la siguen en el mismo orden.',
+              'La chica pone la mitad de la grande —en esta mesa, 100 contra 200— y completa la diferencia cuando le toca decidir.',
+              'La grande puede pasar o apostar: su puesta es anterior al reparto, así que cuando todos igualan sin subir, pasar sigue disponible para ella.',
+              'Respuesta: rotan en sentido de aguja del reloj, la chica pone la mitad de la grande y la grande puede pasar o apostar en su opción.',
+            ],
+          },
+          {
+            q: 'Mesa de seis: Ana en el botón, Bruno ciega chica, Carla ciega grande, Diego primer asiento, Elena asiento del medio y Federico corte. Nombrá los asientos en sentido de aguja del reloj empezando en el botón.',
+            a: [
+              'Desde el botón: Ana, Bruno, Carla, Diego, Elena y Federico, y el ciclo se vuelve a cerrar en Ana.',
+              'Los nombres no cambian de mano en mano; lo que cambia es dónde está la ficha del botón.',
+              'Respuesta: botón, ciega chica, ciega grande, primer asiento, asiento del medio y corte.',
+            ],
+          },
+          {
+            q: 'Una mesa de nueve tiene ciega chica, ciega grande, primer asiento, cuatro asientos del medio, corte y botón. ¿Cuántos asientos hay en total y en qué se diferencia de una de seis?',
+            a: [
+              'Nueve en total: los cuatro asientos del medio ocupan el tramo entre el primer asiento y el corte.',
+              'En la de seis ese tramo es solo un asiento —el de Elena—; las reglas, las ciegas y las rondas son las mismas en las dos.',
+              'Respuesta: nueve asientos; la diferencia es cuántos asientos del medio hay entre el primer asiento y el corte.',
+            ],
+          },
+          {
+            q: '¿Qué es la posición relativa y por qué el botón es la mejor posición de la mesa?',
+            a: [
+              'La posición relativa no es dónde está tu silla: es cuántos rivales hablan antes que vos y cuánta decisión viste antes de actuar.',
+              'El botón es la mejor posición porque con cartas en el medio cierra la fila: siempre decide después de ver más decisiones que las que ve su rival.',
+              'Respuesta: posición relativa = cuánta información tenés antes de decidir; el botón es la mejor porque siempre decide al final.',
+            ],
+          },
+          {
+            q: 'El narrador de la mano de la 2.7 escribió: «En la primera ronda, el botón abrió apostando 300 fichas y el primer asiento igualó». ¿Es correcto?',
+            a: [
+              'No: la primera ronda arranca en el primer asiento; en esa mano abrió Diego con sus 300, desde su asiento.',
+              'El botón hablaba cuarto en esa fila —después de Diego, Elena y Federico— y su movimiento fue subir a 800, no abrir.',
+              'Respuesta: no es correcto; la primera ronda la abre el primer asiento y el botón subió después de tres decisiones.',
+            ],
+          },
+          {
+            q: 'En la primera ronda de la 2.7: Diego apuesta 300, Elena se retira, Federico iguala, vos subís a 800, Bruno se retira, Carla completa y Diego iguala. ¿Cuánto hay en el bote y quiénes siguen en la mano?',
+            a: [
+              'Siguen tres jugadores: Diego, vos y Carla, cada uno con 800 fichas comprometidas en la ronda.',
+              'La ciega grande de 200 de Carla ya está contada dentro de su total, y la suma es 800 de los tres: 2.400 fichas.',
+              'Respuesta: 2.400 fichas en el bote y siguen Diego, vos y Carla.',
+            ],
+          },
+        ],
       },
     ],
   },
