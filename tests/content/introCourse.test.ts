@@ -49,7 +49,7 @@ describe('content/course/introCourse — estructura', () => {
     expect(new Set(INTRO_LESSONS.map((l) => l.id)).size).toBe(INTRO_LESSONS.length);
   });
 
-  it('capítulo 2: 8 lecciones c02l01..c02l08 en orden y solo la 2.1 a la 2.6 están escritas', () => {
+  it('capítulo 2: 8 lecciones c02l01..c02l08 en orden y solo la 2.1 a la 2.7 están escritas', () => {
     const c02 = INTRO_CHAPTERS.find((chapter) => chapter.id === 'c02');
     expect(c02, 'capítulo c02').toBeDefined();
     expect(c02!.lessons.map((l) => l.id)).toEqual([
@@ -64,6 +64,7 @@ describe('content/course/introCourse — estructura', () => {
       'c02l04',
       'c02l05',
       'c02l06',
+      'c02l07',
     ]);
   });
 

@@ -1367,7 +1367,96 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
         num: 7,
         title: 'Una mano completa desde el botón',
         minutes: 13,
-        written: false,
+        written: true,
+        idea: 'Ahora narrá una mano entera mirando solo el asiento y el orden: cada decisión sale de dónde estás parado.',
+        sections: [
+          {
+            heading: 'La mesa, vos en el botón y el reparto',
+            body: [
+              'Ana no se sentó esta vez: vos tomaste su lugar en el botón. La mesa queda así, en sentido de aguja del reloj: vos en el botón, Bruno ciega chica, Carla ciega grande, Diego primer asiento, Elena asiento del medio y Federico corte. Las ciegos son 100 y 200, como siempre en esta mesa.',
+              'El reparto arranca con la ciega chica de Bruno y la ciega grande de Carla: el bote nace en 300. Vos recibís K♥ Q♥. Las cartas de los demás se verán cuando haga falta, porque la mano se cuenta primero por asientos y recién después por nombres.',
+              'Para seguirla, acordate de las dos filas de la lección «Quién habla primero: el orden de apuestas»: la primera ronda arranca en el primer asiento y cierra la ciega grande; las rondas con cartas en el medio arrancan en la ciega chica y cierran el botón.',
+            ],
+          },
+          {
+            heading: 'Primera ronda: la fila del reparto',
+            body: [
+              'La fila completa, de principio a fin: primer asiento, asientos del medio, corte, botón, ciega chica y ciega grande. Traducido a nombres: Diego, Elena, Federico, vos, Bruno y Carla. Nadie salta su turno: cada decisión espera la anterior.',
+              'Diego, el primer asiento, apuesta 300. Elena se retira. Federico iguala 300. A vos, el botón, te toca después de ver esas tres decisiones: subís a 800. Bruno se retira. Carla completa la diferencia con otros 600 sobre su ciega; Diego iguala los 800. La ronda cierra con tres jugadores en juego.',
+              'En una sola ronda pasaron cuatro de las cinco decisiones de la lección «Las cinco decisiones de una ronda»: apostar, retirarse, igualar y subir. El bote quedó en 2.400: los 800 de Diego, los 800 tuyos y los 800 de Carla, que incluyen su ciega de 200.',
+            ],
+          },
+          {
+            heading: 'Las tres cartas comunes: el botón cierra',
+            body: [
+              'Llegan las tres cartas comunes: Q♠ 7♦ 2♣. La fila se da vuelta en los extremos: arranca la ciega chica, sigue la ciega grande, después el primer asiento, los medios, el corte y cierra el botón. De los que siguen en la mano hablan Carla, Diego, Federico y vos, en ese orden.',
+              'Carla pasa. Diego pasa. Federico pasa. Te toca a vos, último: ya viste tres decisiones y apostás 600. Carla iguala; Diego y Federico se retiran. Quedan vos y Carla, y el bote sube a 3.600: los 2.400 de antes más 600 de cada uno.',
+              'Con la Q♠ de la mesa y tu Q♥ formás par de damas, con el rey como carta de apoyo. Y notá lo que pasó: la quinta decisión —pasar— apareció tres veces en esta ronda, y la tuya fue la única apuesta, la última de la fila.',
+            ],
+          },
+          {
+            heading: 'Cuarta y quinta carta común',
+            body: [
+              'Cuarta carta común: 4♠. La fila vuelve a empezar en la ciega chica y a terminar en el botón, pero solo vos y Carla siguen en la mano: habla primero Carla y cerrás vos. Carla pasa y vos también pasás: nadie apostó, así que pasar está disponible.',
+              'Quinta carta común: J♦. Carla pasa de nuevo. Vos, que decidís después, apostás 1.000; Carla iguala. El bote queda en 5.600 fichas. Tu apuesta salió después de ver su decisión: esa es la ventaja de la lección «Por qué importa la posición».',
+              'En esta mano las cinco decisiones aparecieron todas: pasar, apostar, igualar, subir y retirarse. Y aparecieron repartidas según la fila: quien cierra la ronda eligió después de mirar, quien la abrió eligió a ciegas.',
+            ],
+          },
+          {
+            heading: 'El descubrimiento y el error del narrador',
+            body: [
+              'Mostrás K♥ Q♥: con la Q♠ de la mesa armás par de damas, con el rey de apoyo. Carla muestra 9♥ 9♠: par de nueves. Las dos son categoría pareja, pero las damas son más altas que las nueves: ganás vos y te llevás el bote de 5.600 fichas.',
+              'Hasta acá la mano entera con las lecciones del capítulo en marcha: las ciegas que arrancaron el bote, el orden de las dos filas, las cinco decisiones y la ventaja de hablar al final.',
+              'Pero el narrador de esta mano escribió: «En la primera ronda, el botón abrió apostando 300 fichas y el primer asiento igualó». Encontrá el error antes de seguir: mirá quién abre esa fila y quién era el botón en esta mano.',
+            ],
+          },
+          {
+            heading: 'La variante: la misma mano desde el primer asiento',
+            body: [
+              'Ahora la misma mano con un cambio de asientos: vos pasás al primer asiento y Diego toma el botón. Bruno, Carla, Elena y Federico quedan donde estaban. El reparto es el mismo, con tus mismas K♥ Q♥ y las mismas ciegos de 100 y 200.',
+              'Todo se mueve con vos: en la primera ronda la fila arranca en tu asiento, así que abrís sin haber visto ninguna decisión —antes, en el botón, ya habías visto la apuesta de Diego, la retirada de Elena y la igualada de Federico—. Con cartas en el medio hablan primero Bruno y Carla, y recién después vos: Elena, Federico y Diego quedan detrás de tu decisión.',
+              'Misma mano, mismos rivales, decisiones distintas: si en la quinta carta Carla apuesta, respondés antes de ver qué harán los tres que siguen, y aún pueden subir después de vos. Ese es todo el cambio: dónde estás parado decide cuánta información tenés.',
+            ],
+          },
+        ],
+        mistake:
+          'Creer que la mano cambia de reglas según el asiento, o leer la narración sin seguir la fila: el error del narrador era hacer abrir la primera ronda al botón, que en esa fila es el cuarto en hablar. Las decisiones salen del orden, y el orden sale del botón.',
+        exercises: [
+          {
+            q: 'En la mano original, ¿quién abre y quién cierra la primera ronda y la ronda con las tres cartas comunes?',
+            a: [
+              'Primera ronda: la fila arranca en el primer asiento y cierra en la ciega grande —abrió Diego y cerró Carla—.',
+              'Con las tres cartas comunes: la fila arranca en la ciega chica y cierra en el botón —de los que siguen en la mano, abrió Carla y cerraste vos—.',
+              'Respuesta: en la primera ronda abrió Diego y cerró Carla; con cartas en el medio abrió Carla y cerraste vos.',
+            ],
+          },
+          {
+            q: 'El narrador escribió: «En la primera ronda, el botón abrió apostando 300 fichas y el primer asiento igualó». ¿Cuál es el error?',
+            a: [
+              'La primera ronda arranca en el primer asiento: en esta mano abrió Diego, que era el primer asiento, con sus 300.',
+              'El botón hablaba cuarto en esa fila —después de Diego, Elena y Federico— y su movimiento fue subir a 800, no abrir.',
+              'Respuesta: el error es hacer hablar primero al botón; la primera ronda la abre el primer asiento y el botón subió después.',
+            ],
+          },
+          {
+            q: 'Compará la decisión de la quinta carta común en la mano original y en la variante: ¿qué cambia para vos?',
+            a: [
+              'Original, vos en el botón: Carla pasa y vos apostás 1.000 como última decisión de la ronda: ya no queda nadie detrás que pueda responder.',
+              'Variante, vos en el primer asiento: si Carla apuesta, respondés antes de Elena, Federico y Diego, que pueden subir después de tu igualada.',
+              'Respuesta: en el botón decidís al final, con todo visto y sin nadie detrás; en el primer asiento decidís antes de los demás y tu decisión puede recibir otra subida.',
+            ],
+          },
+          {
+            q: 'La cuarta carta común está en la mesa y la ronda empieza con Carla. Si Carla apuesta 600 en lugar de pasar, ¿qué decisiones te quedan y quién cierra?',
+            a: [
+              'Con una apuesta sobre la mesa ya no podés pasar: te quedan igualar 600 o retirarte de la mano.',
+              'La fila con cartas en el medio cierra en el botón, que sos vos: después de tu decisión no queda nadie por hablar.',
+              'Respuesta: te quedan igualar o retirarse, y cerrás la ronda vos porque el botón es el último en hablar.',
+            ],
+          },
+        ],
+        bridge:
+          'Para seguir: en «Repaso y examen del capítulo» volvés sobre las siete lecciones anteriores —con esta mano como hilo— y cerrás el capítulo con el examen.',
       },
       {
         id: 'c02l08',
