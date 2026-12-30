@@ -1,8 +1,9 @@
 // Curso inicial dentro de la pantalla Aprender (modo «Curso inicial»): los capítulos
-// del curso —se eligen con chips sobre la lista— y, para el capítulo activo, sus
-// lecciones —cada una de 10 a 15 min—, idea clave, desarrollo por secciones, error
-// típico y ejercicios plegables cuyo desarrollo se revela al tocar. Las lecciones
-// planificadas pero todavía sin escribir aparecen deshabilitadas como «Próximamente».
+// del curso —se eligen con chips en la columna de la derecha, junto al lector— y, para
+// el capítulo activo, sus lecciones —cada una de 10 a 15 min—, idea clave, desarrollo
+// por secciones, error típico y ejercicios plegables cuyo desarrollo se revela al
+// tocar. Las lecciones planificadas pero todavía sin escribir aparecen deshabilitadas
+// como «Próximamente».
 // Cada lección escrita se puede marcar como leída a mano: el estado queda en
 // `lesson_progress` (flag `read`), se muestra en la pestaña y en el contador del
 // capítulo «N de M leídas», y al reabrir sin selección se retoma en la primera no
@@ -64,36 +65,8 @@ export function IntroCourseView({
   const next = idx >= 0 && idx < written.length - 1 ? written[idx + 1] : undefined;
 
   return (
-    <div className="learn-grid course-grid" data-testid={TESTID.introCourseScreen}>
+    <div className="learn-grid course-grid intro-grid" data-testid={TESTID.introCourseScreen}>
       <div className="lesson-list-wrap">
-        {/* Selector de capítulo: cada chip abre la primera lección escrita sin leer
-            de ese capítulo (o la primera, si ya están todas leídas). */}
-        <div className="intro-chapters" role="group" aria-label="Capítulos del curso inicial">
-          {INTRO_CHAPTERS.map((c) => {
-            const available = c.lessons.filter((l) => l.written);
-            const target = available.find((l) => !progressMap[l.id]?.read) ?? available[0];
-            const active = c.num === chapter.num;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                data-testid={TESTID.introChapter}
-                data-chapter-id={c.id}
-                className={`intro-chapter ${active ? 'is-active' : ''}`}
-                aria-pressed={active}
-                disabled={!target}
-                onClick={() => {
-                  if (!active && target) onSelectLesson(target.id);
-                }}
-              >
-                <span className="intro-chapter__num" aria-hidden="true">
-                  {c.num}
-                </span>
-                {c.title}
-              </button>
-            );
-          })}
-        </div>
         <div className="intro-progress" data-testid={TESTID.introReadCount}>
           <span className="pill pill-good">
             {chapterRead} de {chapterWritten.length} leídas
@@ -244,6 +217,36 @@ export function IntroCourseView({
           </button>
         </div>
       </article>
+      {/* Selector de capítulo: columna propia a la derecha del lector (en pantallas
+          angostas la grilla lo devuelve como fila arriba de la lista). Cada chip abre
+          la primera lección escrita sin leer de ese capítulo (o la primera, si ya
+          están todas leídas). */}
+      <div className="intro-chapters" role="group" aria-label="Capítulos del curso inicial">
+        {INTRO_CHAPTERS.map((c) => {
+          const available = c.lessons.filter((l) => l.written);
+          const target = available.find((l) => !progressMap[l.id]?.read) ?? available[0];
+          const active = c.num === chapter.num;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              data-testid={TESTID.introChapter}
+              data-chapter-id={c.id}
+              className={`intro-chapter ${active ? 'is-active' : ''}`}
+              aria-pressed={active}
+              disabled={!target}
+              onClick={() => {
+                if (!active && target) onSelectLesson(target.id);
+              }}
+            >
+              <span className="intro-chapter__num" aria-hidden="true">
+                {c.num}
+              </span>
+              {c.title}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

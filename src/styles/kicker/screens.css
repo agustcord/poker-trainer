@@ -613,12 +613,19 @@
   flex-wrap: wrap;
   margin-bottom: 10px;
 }
-/* Selector de capítulo del curso inicial: chips sobre la lista de lecciones. */
+/* Curso inicial: tres columnas —lista a la izquierda, lector al medio y el selector
+   de capítulo en columna propia a la derecha. El gap va más apretado que el grid
+   común para devolverle ancho al lector. */
+.kicker-surface .intro-grid {
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) minmax(170px, 210px);
+  gap: 14px;
+}
+/* Selector de capítulo del curso inicial: columna de chips a la derecha del lector. */
 .kicker-surface .intro-chapters {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 6px;
-  margin-bottom: 8px;
+  align-self: start;
 }
 .kicker-surface .intro-chapter {
   display: inline-flex;
@@ -1189,6 +1196,23 @@
   margin-top: 22px;
   padding-top: 18px;
   border-top: 1px solid rgba(29, 40, 36, 0.15);
+}
+
+/* El Curso inicial colapsa antes que el resto (1240px) porque su rail de capítulos
+   le roba ancho al lector: en una sola columna los chips vuelven a fila arriba de
+   todo y la lista, que acá es ancha, se muestra en dos columnas. */
+@media (max-width: 1240px) {
+  .kicker-surface .intro-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kicker-surface .intro-chapters {
+    order: -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .kicker-surface .intro-grid .lesson-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 1100px) {
