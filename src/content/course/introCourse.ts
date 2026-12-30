@@ -1579,6 +1579,158 @@ export const INTRO_CHAPTERS: IntroChapter[] = [
       },
     ],
   },
+  {
+    id: 'c03',
+    num: 3,
+    title: 'Manos iniciales',
+    summary: 'Qué son las manos iniciales, en qué bandas caen y por qué el asiento cambia el veredicto.',
+    lessons: [
+      {
+        id: 'c03l01',
+        chapter: 3,
+        num: 1,
+        title: 'La mano inicial y su primera decisión',
+        minutes: 10,
+        written: true,
+        idea: 'Tus dos cartas propias son la mano inicial: con ellas decidís antes de que aparezca la primera carta común, y esa decisión es la que más se repite en el póker.',
+        sections: [
+          {
+            heading: 'La mano inicial',
+            body: [
+              'En el reparto cada jugador recibe dos cartas propias. Esas dos son tu mano inicial: son tuyas, las ve solo vos y llegan al comienzo de la mano, antes de que haya una sola carta común en el medio.',
+              'Se llaman iniciales porque de ellas sale todo lo demás: con ellas entrás o no en la mano, y recién después aparecen las cartas comunes que se mezclan con las de todos.',
+              'A diferencia de las cartas del medio, que sirven para todos por igual, las iniciales son exclusivamente tuyas: nadie más puede usarlas para armar su mano.',
+            ],
+          },
+          {
+            heading: 'Dónde se toma la decisión',
+            body: [
+              'La primera ronda es la que ocurre con solo las cartas propias en la mano, antes de que aparezcan las tres cartas comunes. Ahí, y solo ahí, se toma la decisión de entrada: si tu mano inicial entra en la mano o no.',
+              'El capítulo entero vive en esa ronda. Durante las lecciones que siguen vas a mirar tus dos cartas iniciales y a elegir entre entrar en la mano o retirarse; nada de lo que pase después cambia esa primera decisión.',
+              'Ya conocés las cinco decisiones y el orden en que se dan en la ronda. Lo nuevo no es la mecánica: es con qué criterio mirar tus cartas para decidir.',
+            ],
+          },
+          {
+            heading: 'Por qué tanto cuidado',
+            body: [
+              'Casi todos los errores con los que un principiante pierde fichas ocurren en esa primera decisión: entrar con cartas que no darían para jugar, o seguir en una mano que no da para eso.',
+              'Es fácil subestimar el momento porque todavía no hay nada en el medio: parece una apuesta chica, casi un trámite. Pero la primera ronda es la que más se repite en el póker: cada mano la atraviesa.',
+              'Si ahí tomás decisiones cuidadas, el resto de la mano te resulta más fácil: ya partís de una mano que vale la pena jugar, en vez de intentar rescatar una que no daba.',
+            ],
+          },
+          {
+            heading: 'Los tres veredictos posibles',
+            body: [
+              'Con tu mano inicial hay tres veredictos. El primero: entrar en la mano, es decir, seguir jugando poniendo las fichas que haga falta. El segundo: retirarse, salir de la mano para siempre.',
+              'El tercero es el que da todo el capítulo: entrar según el asiento. A veces la misma mano conviene jugarla desde un asiento y no desde otro, porque cambia quiénes hablan antes que vos y cuánta decisión vas a ver antes de actuar.',
+              'Por ahora alcanza con saber que los tres existen. Las próximas lecciones te dan el criterio para elegir uno u otro con las cartas en la mano.',
+            ],
+          },
+          {
+            heading: 'Palabras de hoy',
+            body: [
+              'Mano inicial: las dos cartas propias que recibís en el reparto y que ve solo vos. Entrar en la mano: seguir jugando, poniendo las fichas que haga falta; lo opuesto es retirarse.',
+              'Primera ronda: la ronda de decisiones que ocurre antes de que aparezcan las tres cartas comunes. Es donde se decide si tu mano inicial entra o se retira.',
+            ],
+          },
+        ],
+        mistake:
+          'Tratar la primera ronda como un trámite: entrar en la mano con cualquier pareja de cartas para ver qué sale, y recién después darse cuenta de que la mano no daba. La decisión de entrada es la que más se repite en el póker y la que más fichas cuesta si se toma sin mirar.',
+        exercises: [
+          {
+            q: 'En un reparto, Ana recibe K♠ J♦, Bruno 9♣ 3♠ y Carla A♥ A♠. ¿Cuál es la mano inicial de cada jugador y quién más ve esas cartas?',
+            a: [
+              'Cada jugador recibe dos cartas propias en el reparto; esas dos son la mano inicial de ese jugador.',
+              'Son exclusivas: cada uno ve las suyas y nadie ve las de los demás.',
+              'Respuesta: la mano inicial de Ana es K♠ J♦, la de Bruno 9♣ 3♠ y la de Carla A♥ A♠; las ve solo cada jugador en su propia mano.',
+            ],
+          },
+          {
+            q: 'Mano narrada: todos recibieron sus dos cartas, se pusieron tres cartas comunes en el medio, Ana apostó y Bruno igualó. ¿En qué momento se tomó la decisión de entrada de Ana?',
+            a: [
+              'La decisión de entrada se toma en la primera ronda, con solo las cartas propias en la mano y todavía sin cartas comunes.',
+              'Cuando aparecieron las tres cartas comunes la mano ya estaba en su segunda ronda: la decisión de entrada había pasado.',
+              'Respuesta: en la primera ronda, antes de que aparezcan las tres cartas comunes.',
+            ],
+          },
+          {
+            q: 'En una mano, Diego recibe 8♦ 4♣, iguala la ciega grande en la primera ronda y después se retira cuando aparecen las tres cartas comunes. ¿Cuál fue su decisión de entrada?',
+            a: [
+              'La decisión de entrada es la de la primera ronda: Diego igualó y siguió en la mano, así que ahí entró.',
+              'Su retirada viene en una ronda posterior, cuando las cartas comunes ya estaban en el medio: es otra decisión, no la de entrada.',
+              'Respuesta: su decisión de entrada fue entrar en la mano, igualando en la primera ronda.',
+            ],
+          },
+          {
+            q: 'Cuando recibís tus dos cartas propias y todavía no hay cartas en el medio, ¿cuántas cartas propias ves para decidir y cuántas cartas comunes existen?',
+            a: [
+              'En la primera ronda el medio está vacío: las tres cartas comunes todavía no aparecieron.',
+              'Tus dos cartas iniciales son toda la información con la que contás para decidir en ese momento.',
+              'Respuesta: ves tus dos cartas propias y todavía no existe ninguna carta común.',
+            ],
+          },
+        ],
+        bridge:
+          'Para seguir: en la lección «Manos y posición» ya se ven ejemplos de manos fuertes y débiles; en este capítulo vas a aprender por qué lo son.',
+      },
+      {
+        id: 'c03l02',
+        chapter: 3,
+        num: 2,
+        title: 'De las manos fuertes a la papelera',
+        minutes: 12,
+        written: false,
+      },
+      {
+        id: 'c03l03',
+        chapter: 3,
+        num: 3,
+        title: 'Mismo palo, seguidas y manos dominadas',
+        minutes: 13,
+        written: false,
+      },
+      {
+        id: 'c03l04',
+        chapter: 3,
+        num: 4,
+        title: 'Rango: la lista con la que entrás',
+        minutes: 11,
+        written: false,
+      },
+      {
+        id: 'c03l05',
+        chapter: 3,
+        num: 5,
+        title: 'Rangos por posición',
+        minutes: 13,
+        written: false,
+      },
+      {
+        id: 'c03l06',
+        chapter: 3,
+        num: 6,
+        title: 'Subir en vez de pagar: la iniciativa',
+        minutes: 12,
+        written: false,
+      },
+      {
+        id: 'c03l07',
+        chapter: 3,
+        num: 7,
+        title: 'Una mano completa: ¿quién entra?',
+        minutes: 13,
+        written: false,
+      },
+      {
+        id: 'c03l08',
+        chapter: 3,
+        num: 8,
+        title: 'Repaso y examen del capítulo',
+        minutes: 6,
+        written: false,
+      },
+    ],
+  },
 ];
 
 /** Lecciones del curso en orden de lectura, aplanadas. */

@@ -69,6 +69,17 @@ describe('content/course/introCourse — estructura', () => {
     ]);
   });
 
+  it('capítulo 3 en curso: 8 lecciones c03l01..c03l08 en orden y solo la 3.1 escrita', () => {
+    const c03 = INTRO_CHAPTERS.find((chapter) => chapter.id === 'c03');
+    expect(c03, 'capítulo c03').toBeDefined();
+    expect(c03!.lessons.map((l) => l.id)).toEqual([
+      'c03l01', 'c03l02', 'c03l03', 'c03l04', 'c03l05', 'c03l06', 'c03l07', 'c03l08',
+    ]);
+    expect(c03!.lessons.map((l) => l.num)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(c03!.lessons.every((l) => l.chapter === 3)).toBe(true);
+    expect(c03!.lessons.filter((l) => l.written).map((l) => l.id)).toEqual(['c03l01']);
+  });
+
   it('capítulos y lecciones respetan títulos, resumen y minutos', () => {
     for (const chapter of INTRO_CHAPTERS) {
       expect(chapter.title.length, `${chapter.id} title`).toBeLessThanOrEqual(42);

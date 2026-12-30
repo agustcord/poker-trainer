@@ -350,9 +350,9 @@ describe('App Kicker — Aprender y Desafíos', () => {
     await user.click(await screen.findByTestId(TESTID.modoCursoInicial));
     await screen.findByTestId(TESTID.introCourseScreen);
 
-    // Capítulo 1 activo por defecto: dos chips y el contador del capítulo 1.
+    // Capítulo 1 activo por defecto: tres chips y el contador del capítulo 1.
     const chapters = screen.getAllByTestId(TESTID.introChapter);
-    expect(chapters).toHaveLength(2);
+    expect(chapters).toHaveLength(3);
     expect(chapters[0].getAttribute('aria-pressed')).toBe('true');
     expect(chapters[1].getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByTestId(TESTID.introReadCount).textContent).toContain('0 de 8 leídas');

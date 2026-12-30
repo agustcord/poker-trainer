@@ -83,8 +83,8 @@ test('el selector de capítulos llega a la 2.1 y el marcado del capítulo 2 pers
   await page.getByTestId('modo-curso-inicial').click();
   await expect(page.getByTestId('curso-inicial')).toBeVisible();
 
-  // Dos chips, capítulo 1 activo por defecto y contador del capítulo 1.
-  await expect(page.getByTestId('intro-chapter')).toHaveCount(2);
+  // Tres chips, capítulo 1 activo por defecto y contador del capítulo 1.
+  await expect(page.getByTestId('intro-chapter')).toHaveCount(3);
   await expect(page.getByTestId('intro-chapter').first()).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('intro-read-count')).toHaveText('0 de 8 leídas');
   expect(await visibleJargonHits(page)).toEqual([]);
